@@ -70,9 +70,20 @@ This is very helpful to understand what kind of issue the **PR** is going to sol
 Bugfixes: Please describe what kind of bug your fix solve and give us feedback how to reproduce the issue. We're going
 to accept only bugfixes if we can reproduce the issue.
 
-Features: Not every feature is relevant for the bulk of `paste_reference` users. In addition: We don't want to make ``paste_reference``
+Features: Not every feature is relevant for the bulk of `paste_reference` users. In addition: We don't want to make `paste_reference`
 even more complicated in usability for an edge case feature. It helps to have a discussion about a new feature before you open a pull request.
 
+## 5 Help
+
+### 5.1 Known issues
+
+#### Downloads on Apache server with iOS browsers
+
+Since Apache server version 2.4.59 and later the Content-Length header will be removed by default.
+
+On iOS devices this could cause problems with downloads. If so you can allow it again with the option `ap_trust_cgilike_cl`, [documented in the official Apache documentation][4].
+
+You can find a [blog entry about this here][8].
 
 [1]: https://docs.typo3.org/p/renolit/reint-downloadmanager/master/en-us/
 [2]: https://getcomposer.org/
@@ -80,3 +91,5 @@ even more complicated in usability for an edge case feature. It helps to have a 
 [4]: https://docs.typo3.org/p/renolit/reint-downloadmanager/master/en-us/ChangeLog/Index.html
 [5]: https://semver.org/
 [6]: https://github.com/Kephson/reint_downloadmanager
+[7]: https://httpd.apache.org/docs/current/env.html#cgilike
+[8]: https://cweiske.de/tagebuch/content-length-header-missing.htm
