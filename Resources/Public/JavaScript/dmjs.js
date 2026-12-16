@@ -1,30 +1,28 @@
 document.addEventListener(
   "DOMContentLoaded", () => {
-    var typingTimer;
-    var typeInterval = 500;
+    const typeInterval = 500;
 
-    document.querySelectorAll(".dmSearchFileField").forEach(function (item) {
-      item.addEventListener('keyup', () => {
+    document.querySelectorAll(".dmSearchFileField").forEach((item) => {
+      /* one timer per search field, so several file search elements on a page do not interfere */
+      let typingTimer;
+      /* "input" also covers paste, cut, autocomplete and mobile keyboards */
+      item.addEventListener("input", () => {
         clearTimeout(typingTimer);
-        typingTimer = setTimeout(liveDownSearch(item), typeInterval);
+        typingTimer = setTimeout(() => liveDownSearch(item), typeInterval);
       });
     });
 
     function liveDownSearch(item) {
-      var currentSearchVal = item.value;
-      var currentSearchValToLower = currentSearchVal.toLowerCase();
-      var searchWrapId = item.dataset.searchid;
-      var items = document.querySelectorAll('#' + searchWrapId + ' .list-item')
-      items.forEach(function (i) {
-        var filterText = i.dataset.filtertext;
-        var filterTextToLower = i.dataset.filtertext.toLowerCase();
-        if (currentSearchVal === '') {
-          i.classList.add("d-none");
-        } else if (currentSearchVal === '' || filterText.includes(currentSearchVal) || filterTextToLower.includes(currentSearchValToLower)) {
-          i.classList.remove("d-none");
-        } else {
-          i.classList.add("d-none");
-        }
+      const searchValue = item.value.trim().toLowerCase();
+      const searchWrap = document.getElementById(item.dataset.searchid);
+      if (!searchWrap) {
+        return;
+      }
+      searchWrap.querySelectorAll(".list-item").forEach((listItem) => {
+        const filterText = (listItem.dataset.filtertext || "").toLowerCase();
+        /* hide everything as long as nothing is searched */
+        const isVisible = searchValue !== "" && filterText.includes(searchValue);
+        listItem.classList.toggle("d-none", !isVisible);
       });
     }
   }
