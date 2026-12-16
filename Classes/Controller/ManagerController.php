@@ -649,23 +649,17 @@ class ManagerController extends ActionController
      * checks the public uri for params or extension reint_file_timestamp
      *
      * @param string $publicUri
-     * @param bool $fileModDate
+     * @param int $fileModDate modification timestamp of the file, 0 = do not add
      * @return string
      */
-    protected function checkPublicUriForParams(string $publicUri, bool $fileModDate = false): string
+    protected function checkPublicUriForParams(string $publicUri, int $fileModDate = 0): string
     {
         /* do not add timestamp if EXT:reint_file_timestamp is installed */
-        if (ExtensionManagementUtility::isLoaded('reint_file_timestamp')) {
-            $uri = $publicUri;
-        } elseif (stripos($publicUri, '?') > 0 && $fileModDate) {
-            $uri = $publicUri . '&v=' . $fileModDate;
-        } elseif (stripos($publicUri, '?') === false && $fileModDate) {
-            $uri = $publicUri . '?v=' . $fileModDate;
-        } else {
-            $uri = $publicUri;
+        if ($fileModDate <= 0 || ExtensionManagementUtility::isLoaded('reint_file_timestamp')) {
+            return $publicUri;
         }
 
-        return $uri;
+        return $publicUri . (str_contains($publicUri, '?') ? '&' : '?') . 'v=' . $fileModDate;
     }
 
     /**
@@ -761,7 +755,7 @@ class ManagerController extends ActionController
 
             $publicUri = '';
             $fileName = '';
-            $fileModDate = '';
+            $fileModDate = 0;
 
             if (($recordUid > 0) && $this->isFileAvailable($recordUid)) {
                 $fileRepository = $this->resourceFactory;
@@ -769,9 +763,9 @@ class ManagerController extends ActionController
 
                 $privateUri = '';
                 if (is_object($file)) {
-                    $publicUri = $file->getPublicUrl();
+                    $publicUri = (string)$file->getPublicUrl();
                     $fileName = $file->getName();
-                    $fileModDate = $file->getProperty('tstamp');
+                    $fileModDate = (int)$file->getProperty('tstamp');
                     if (!$file->getStorage()->isPublic() && ExtensionManagementUtility::isLoaded('fal_securedownload')) {
                         /** @var $checkPermissions CheckPermissions */
                         $checkPermissions = GeneralUtility::makeInstance(CheckPermissions::class);
@@ -810,21 +804,23 @@ class ManagerController extends ActionController
      * @param string $privateUri
      * @param string $fileName
      * @param string $publicUri
-     * @param bool $fileModDate
+     * @param int $fileModDate modification timestamp of the file
      *
      * @return ResponseInterface
      * @throws PropagateResponseException
      */
-    protected function downloadFile(string $privateUri, string $fileName, string $publicUri, bool $fileModDate = true): ResponseInterface
+    protected function downloadFile(string $privateUri, string $fileName, string $publicUri, int $fileModDate = 0): ResponseInterface
     {
         /* check if there is a setting to redirect only to the file */
         if (isset($this->settings['redirecttofile']) && (int)$this->settings['redirecttofile'] === 1) {
             /* add modification date when set in setup */
             if (isset($this->settings['addfiletstamp']) && (int)$this->settings['addfiletstamp'] === 1) {
-                $fullPublicUri = GeneralUtility::locationHeaderUrl($this->checkPublicUriForParams($publicUri,
-                    $fileModDate));
+                $fullPublicUri = GeneralUtility::locationHeaderUrl(
+                    $this->checkPublicUriForParams($publicUri, $fileModDate),
+                    $this->request
+                );
             } else {
-                $fullPublicUri = GeneralUtility::locationHeaderUrl($publicUri);
+                $fullPublicUri = GeneralUtility::locationHeaderUrl($publicUri, $this->request);
             }
             return $this->redirectToUri($fullPublicUri);
         } else {
