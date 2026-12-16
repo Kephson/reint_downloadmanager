@@ -38,7 +38,9 @@ use TYPO3\CMS\Core\Database\Connection;
 use TYPO3\CMS\Core\Http\PropagateResponseException;
 use TYPO3\CMS\Core\Messaging\FlashMessage;
 use TYPO3\CMS\Core\Messaging\FlashMessageService;
+use TYPO3\CMS\Core\Resource\Collection\AbstractFileCollection;
 use TYPO3\CMS\Core\Resource\Exception\FileDoesNotExistException;
+use TYPO3\CMS\Core\Resource\Exception\ResourceDoesNotExistException;
 use TYPO3\CMS\Core\Resource\File;
 use TYPO3\CMS\Core\Resource\FileCollectionRepository;
 use TYPO3\CMS\Core\Resource\FileReference;
@@ -480,16 +482,26 @@ class ManagerController extends ActionController
     {
         /* check if there are any collections */
         if (count($this->collectionIds) > 0) {
-            /* Get all existing collections */
             foreach ($this->collectionIds as $uid) {
-                $this->collections[] = $this->fileCollectionRepository->findByUid($uid);
-            }
+                $uid = (int)$uid;
+                if ($uid <= 0) {
+                    continue;
+                }
+                /* skip deleted, hidden or otherwise unavailable collections instead of failing */
+                try {
+                    $collection = $this->fileCollectionRepository->findByUid($uid);
+                } catch (ResourceDoesNotExistException) {
+                    continue;
+                }
+                if (!$collection instanceof AbstractFileCollection) {
+                    continue;
+                }
 
-            /* Load the records in each file collection */
-            foreach ($this->collections as $c) {
-                $c->loadContents();
+                /* Load the records of the file collection */
+                $collection->loadContents();
                 /* load and set description of file collection which is not loaded by default */
-                $c->setDescription($this->getSysFileCollectionData($c->getIdentifier()));
+                $collection->setDescription($this->getSysFileCollectionData($collection->getIdentifier()));
+                $this->collections[] = $collection;
             }
         }
     }
