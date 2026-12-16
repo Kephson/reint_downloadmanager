@@ -53,6 +53,23 @@ Configuration
 #. Style the output like you want it
 
 
+.. _admin-file-collection-changes:
+
+Changes to file collections
+---------------------------
+
+The extension changes the table ``sys_file_collection`` for all file collections
+of the installation:
+
+*  **Manual sorting:** file collections get a ``sorting`` field and can be
+   sorted via drag & drop in the list module. The download list and the file
+   search use this order for collections loaded from pages or folders. Without
+   the extension, TYPO3 sorts file collections by their creation date.
+*  **Frontend description:** the new rich text field
+   "Description (used in frontend of website)" (``description_frontend``)
+   is shown in the download list.
+
+
 .. _admin-faq:
 
 FAQ

@@ -40,6 +40,14 @@ Download and install the [extension][3] with the extension manager module.
 
 Just install the extension, include the TypoScript constants and setup and you are done.
 
+### 2.3 Changes to file collections
+
+The extension makes **all** file collections (`sys_file_collection`) of the
+installation manually sortable (field `sorting`, drag & drop in the list module)
+instead of the core default sorting by creation date. The download list uses
+this order. It also adds a rich text field
+"Description (used in frontend of website)" which is shown in the download list.
+
 ## 3 Report issues
 
 Please report issue directly in the [issue tracker in the Github repository][6].

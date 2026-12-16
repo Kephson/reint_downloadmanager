@@ -2,29 +2,11 @@
 
 use TYPO3\CMS\Core\Utility\ExtensionManagementUtility;
 
-(static function ($table) {
-    /* add columns for file collections */
-    $newSysCategoryColumns = [
-        'sorting' => [
-            'label' => 'sorting',
-            'config' => [
-                'type' => 'passthrough'
-            ]
-        ],
-        'description' => [
-            'l10n_mode' => 'prefixLangTitle',
-            'exclude' => true,
-            'label' => 'LLL:EXT:reint_downloadmanager/Resources/Private/Language/locallang_db.xlf:sys_file_collection.description',
-            'config' => [
-                'type' => 'text',
-                'cols' => 20,
-                'rows' => 5,
-                'nullable' => true,
-                'placeholder' => '__row|uid_local|metadata|description',
-                'mode' => 'useOrOverridePlaceholder',
-                'default' => null,
-            ]
-        ],
+defined('TYPO3') or die();
+
+(static function (string $table): void {
+    /* additional RTE description which is shown in the frontend list view */
+    $additionalColumns = [
         'description_frontend' => [
             'l10n_mode' => 'prefixLangTitle',
             'exclude' => true,
@@ -36,17 +18,22 @@ use TYPO3\CMS\Core\Utility\ExtensionManagementUtility;
                 'rows' => 5,
                 'nullable' => true,
                 'default' => null,
-            ]
+            ],
         ],
     ];
-    ExtensionManagementUtility::addTCAcolumns($table, $newSysCategoryColumns);
+    ExtensionManagementUtility::addTCAcolumns($table, $additionalColumns);
     ExtensionManagementUtility::addToAllTCAtypes(
-        'sys_file_collection',
+        $table,
         'description_frontend',
         '',
         'after:description'
     );
-    /* order the file collections default by the sorting field */
-    $GLOBALS['TCA'][$table]['ctrl']['default_sortby'] = 'ORDER BY sorting';
+
+    /*
+     * Make file collections manually sortable (drag & drop in the list module).
+     * The download list uses this order for collections loaded from pages/folders.
+     * Note: this applies to all file collections of the installation, the core default
+     * would be sorting by creation date. The "sorting" column is created by TYPO3 automatically.
+     */
     $GLOBALS['TCA'][$table]['ctrl']['sortby'] = 'sorting';
 })('sys_file_collection');
