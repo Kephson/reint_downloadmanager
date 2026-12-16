@@ -92,16 +92,15 @@ class MigrateFlexformWizard implements UpgradeWizardInterface
         }
         $entries = $this->getEntriesToMigrate(false);
         if (count($entries) > 0) {
-            $queryBuilder = $this->connectionPool->getQueryBuilderForTable($this->table);
-
+            /* Connection::update() per record, a shared QueryBuilder would accumulate SET parts and parameters */
+            $connection = $this->connectionPool->getConnectionForTable($this->table);
             foreach ($entries as $entry) {
-                $queryBuilder
-                    ->update($this->table, 't')
-                    ->where(
-                        $queryBuilder->expr()->eq('t.uid', $queryBuilder->createNamedParameter($entry['uid'], Connection::PARAM_INT))
-                    )
-                    ->set('t.pi_flexform', str_replace($this->search, $this->replace, $entry['pi_flexform']))
-                    ->executeQuery();
+                $connection->update(
+                    $this->table,
+                    ['pi_flexform' => str_replace($this->search, $this->replace, (string)$entry['pi_flexform'])],
+                    ['uid' => (int)$entry['uid']],
+                    ['pi_flexform' => Connection::PARAM_STR]
+                );
             }
         }
 

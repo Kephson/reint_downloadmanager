@@ -9,7 +9,7 @@ use TYPO3\CMS\Core\Database\Connection;
 use Doctrine\DBAL\Exception as DbalException;
 use Symfony\Component\Console\Output\OutputInterface;
 use TYPO3\CMS\Core\Database\ConnectionPool;
-use TYPO3\CMS\Core\Service\FlexFormService;
+use TYPO3\CMS\Core\Configuration\FlexForm\FlexFormTools;
 
 #[UpgradeWizard('migratePluginToContentElement')]
 class MigratePluginToContentElement implements UpgradeWizardInterface
@@ -25,7 +25,7 @@ class MigratePluginToContentElement implements UpgradeWizardInterface
      * @var string
      */
     protected string $table = 'tt_content';
-    public function __construct(private readonly ConnectionPool $connectionPool, private readonly FlexFormService $flexFormService)
+    public function __construct(private readonly ConnectionPool $connectionPool, private readonly FlexFormTools $flexFormTools)
     {
     }
 
@@ -75,21 +75,26 @@ class MigratePluginToContentElement implements UpgradeWizardInterface
         $entries = $this->getEntriesToMigrate(false);
 
         if (count($entries) > 0) {
-            $queryBuilder = $this->connectionPool->getQueryBuilderForTable($this->table);
-            $flexFormService = $this->flexFormService;
+            /* Connection::update() per record, a shared QueryBuilder would accumulate SET parts and parameters */
+            $connection = $this->connectionPool->getConnectionForTable($this->table);
             foreach ($entries as $entry) {
-                $flexFormData = $flexFormService->convertFlexFormContentToArray($entry['pi_flexform']);
+                $flexFormData = $this->flexFormTools->convertFlexFormContentToArray((string)$entry['pi_flexform']);
                 $migratedEntry = $this->getMigratedData($entry, $flexFormData);
-                if ($migratedEntry) {
-                    $queryBuilder
-                        ->update($this->table, 't')
-                        ->where(
-                            $queryBuilder->expr()->eq('t.uid', $queryBuilder->createNamedParameter($migratedEntry['uid'], Connection::PARAM_INT))
-                        )
-                        ->set('t.list_type', $migratedEntry['list_type'])
-                        ->set('t.CType', $migratedEntry['CType'])
-                        ->set('t.pi_flexform', $migratedEntry['pi_flexform'])
-                        ->executeQuery();
+                if ($migratedEntry !== []) {
+                    $connection->update(
+                        $this->table,
+                        [
+                            'list_type' => $migratedEntry['list_type'],
+                            'CType' => $migratedEntry['CType'],
+                            'pi_flexform' => $migratedEntry['pi_flexform'],
+                        ],
+                        ['uid' => (int)$migratedEntry['uid']],
+                        [
+                            'list_type' => Connection::PARAM_STR,
+                            'CType' => Connection::PARAM_STR,
+                            'pi_flexform' => Connection::PARAM_STR,
+                        ]
+                    );
                 }
             }
         }
@@ -153,97 +158,85 @@ class MigratePluginToContentElement implements UpgradeWizardInterface
      * @param array $oldEntry
      * @param array $flexFormData
      *
-     * @return array $newEntry
+     * @return array $newEntry, empty if the record can not be migrated
      */
     protected function getMigratedData(array $oldEntry, array $flexFormData): array
     {
-        $newEntry = [
-            'uid' => $oldEntry['uid'],
-            'CType' => '',
-            'list_type' => '',
-            'pi_flexform' => '',
-        ];
+        $settings = $flexFormData['settings'] ?? [];
         if (!empty($oldEntry['pages'])) {
-            $folder = $oldEntry['pages'];
-        } else if (!empty($flexFormData['settings']['dfolder'])) {
-            $folder = $flexFormData['settings']['dfolder'];
+            $folder = (string)$oldEntry['pages'];
+        } elseif (!empty($settings['dfolder'])) {
+            $folder = (string)$settings['dfolder'];
         } else {
             $folder = '';
         }
-        $searchPlaceholder = $flexFormData['settings']['searchplaceholder'] ?: htmlentities($flexFormData['settings']['searchplaceholder']);
-        $topdtitle = $flexFormData['settings']['topdtitle'] ?: htmlentities($flexFormData['settings']['topdtitle']);
-        $topdnum = $flexFormData['settings']['topdnum'] ?: htmlentities($flexFormData['settings']['topdnum']);
-        $lbpid = $flexFormData['settings']['lbpid'] ?: htmlentities($flexFormData['settings']['lbpid']);
 
-        if (isset($flexFormData['switchableControllerActions']) &&
-            ($flexFormData['switchableControllerActions'] === 'Manager->list;Manager->download' ||
-                $flexFormData['switchableControllerActions'] === 'Manager->list')) {
-            $newEntry['CType'] = '';
-            $newEntry['pi_flexform'] = '<?xml version="1.0" encoding="utf-8" standalone="yes" ?>
-<T3FlexForms>
-    <data>
-        <sheet index="element">
-            <language index="lDEF">
-                <field index="settings.lbpid">
-                    <value index="vDEF">' . $lbpid . '</value>
-                </field>
-                <field index="settings.dfolder">
-                    <value index="vDEF">' . $folder . '</value>
-                </field>
-            </language>
-        </sheet>
-    </data>
-</T3FlexForms>';
-        } else if (isset($flexFormData['switchableControllerActions']) &&
-            ($flexFormData['switchableControllerActions'] === 'Manager->topdownloads;Manager->download' ||
-                $flexFormData['switchableControllerActions'] === 'Manager->topdownloads')) {
-            $newEntry['CType'] = 'reintdownloadmanager_dmtopdownloads';
-            $newEntry['pi_flexform'] = '<?xml version="1.0" encoding="utf-8" standalone="yes" ?>
-<T3FlexForms>
-    <data>
-        <sheet index="element">
-            <language index="lDEF">
-                <field index="settings.topdnum">
-                    <value index="vDEF">' . $topdnum . '</value>
-                </field>
-                <field index="settings.topdtitle">
-                    <value index="vDEF">' . $topdtitle . '</value>
-                </field>
-                <field index="settings.lbpid">
-                    <value index="vDEF">' . $lbpid . '</value>
-                </field>
-                <field index="settings.dfolder">
-                    <value index="vDEF">' . $folder . '</value>
-                </field>
-            </language>
-        </sheet>
-    </data>
-</T3FlexForms>';
-        } else if (isset($flexFormData['switchableControllerActions']) &&
-            ($flexFormData['switchableControllerActions'] === 'Manager->filesearch;Manager->download' ||
-                $flexFormData['switchableControllerActions'] === 'Manager->filesearch')) {
-            $newEntry['CType'] = 'reintdownloadmanager_dmfilesearch';
-            $newEntry['pi_flexform'] = '<?xml version="1.0" encoding="utf-8" standalone="yes" ?>
-<T3FlexForms>
-    <data>
-        <sheet index="element">
-            <language index="lDEF">
-                <field index="settings.searchplaceholder">
-                    <value index="vDEF">' . $searchPlaceholder . '</value>
-                </field>
-                <field index="settings.lbpid">
-                    <value index="vDEF">' . $lbpid . '</value>
-                </field>
-                <field index="settings.dfolder">
-                    <value index="vDEF">' . $folder . '</value>
-                </field>
-            </language>
-        </sheet>
-    </data>
-</T3FlexForms>';
-        } else {
-            $newEntry = [];
+        /* old switchable controller action => new CType and the FlexForm fields to keep */
+        $mapping = [
+            'list' => [
+                'CType' => 'reintdownloadmanager_dmlist',
+                'fields' => ['lbpid'],
+            ],
+            'topdownloads' => [
+                'CType' => 'reintdownloadmanager_dmtopdownloads',
+                'fields' => ['topdnum', 'topdtitle', 'lbpid'],
+            ],
+            'filesearch' => [
+                'CType' => 'reintdownloadmanager_dmfilesearch',
+                'fields' => ['searchplaceholder', 'lbpid'],
+            ],
+        ];
+
+        $switchableControllerActions = (string)($flexFormData['switchableControllerActions'] ?? '');
+        $action = null;
+        foreach (array_keys($mapping) as $mappedAction) {
+            if ($switchableControllerActions === 'Manager->' . $mappedAction
+                || $switchableControllerActions === 'Manager->' . $mappedAction . ';Manager->download') {
+                $action = $mappedAction;
+                break;
+            }
         }
-        return $newEntry;
+        if ($action === null) {
+            return [];
+        }
+
+        $fieldValues = [];
+        foreach ($mapping[$action]['fields'] as $field) {
+            $fieldValues['settings.' . $field] = (string)($settings[$field] ?? '');
+        }
+        $fieldValues['settings.dfolder'] = $folder;
+
+        return [
+            'uid' => $oldEntry['uid'],
+            'CType' => $mapping[$action]['CType'],
+            'list_type' => '',
+            'pi_flexform' => $this->buildFlexFormXml($fieldValues),
+        ];
+    }
+
+    /**
+     * builds the FlexForm XML for the new content element with escaped values
+     *
+     * @param array<string, string> $fieldValues
+     */
+    protected function buildFlexFormXml(array $fieldValues): string
+    {
+        $fields = '';
+        foreach ($fieldValues as $fieldName => $value) {
+            $fields .= '
+                <field index="' . htmlspecialchars($fieldName, ENT_XML1 | ENT_QUOTES, 'UTF-8') . '">
+                    <value index="vDEF">' . htmlspecialchars($value, ENT_XML1 | ENT_QUOTES, 'UTF-8') . '</value>
+                </field>';
+        }
+
+        return '<?xml version="1.0" encoding="utf-8" standalone="yes" ?>
+<T3FlexForms>
+    <data>
+        <sheet index="sDEF">
+            <language index="lDEF">' . $fields . '
+            </language>
+        </sheet>
+    </data>
+</T3FlexForms>';
     }
 }
