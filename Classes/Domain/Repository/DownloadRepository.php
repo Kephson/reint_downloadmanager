@@ -80,12 +80,15 @@ class DownloadRepository extends Repository
     }
 
     /**
+     * counter record of a file, hidden records are included to never create a second counter for the same file
+     *
      * @param int $uid
      * @return ?object
      */
     public function getOneBySysFileUid(int $uid): ?object
     {
         $query = $this->createQuery();
+        $query->getQuerySettings()->setIgnoreEnableFields(true);
         $query->matching(
             $query->equals('sys_file_uid', $uid)
         );

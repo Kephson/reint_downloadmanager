@@ -11,3 +11,7 @@ services:
   # instantiated by the backend via GeneralUtility::makeInstance()
   RENOLIT\ReintDownloadmanager\Preview\DownloadManagerPreviewRenderer:
     public: true
+
+  # TCA label_userFunc, instantiated via GeneralUtility::makeInstance()
+  RENOLIT\ReintDownloadmanager\Backend\DownloadRecordLabel:
+    public: true
