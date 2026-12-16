@@ -46,7 +46,6 @@ use TYPO3\CMS\Core\Resource\Exception\ResourceDoesNotExistException;
 use TYPO3\CMS\Core\Resource\File;
 use TYPO3\CMS\Core\Resource\FileCollectionRepository;
 use TYPO3\CMS\Core\Resource\FileReference;
-use TYPO3\CMS\Core\Resource\FileRepository;
 use TYPO3\CMS\Core\Resource\ResourceFactory;
 use TYPO3\CMS\Core\Resource\Security\FileNameValidator;
 use TYPO3\CMS\Core\Http\NormalizedParams;
@@ -132,11 +131,6 @@ class ManagerController extends ActionController
      * @var FileCollectionRepository
      */
     protected FileCollectionRepository $fileCollectionRepository;
-
-    /**
-     * @var FileRepository
-     */
-    protected FileRepository $fileRepository;
 
     /**
      * Collections ids to display
@@ -225,11 +219,6 @@ class ManagerController extends ActionController
         $this->fileCollectionRepository = $fileCollectionRepository;
     }
 
-    public function injectFileRepository(FileRepository $fileRepository): void
-    {
-        $this->fileRepository = $fileRepository;
-    }
-
     public function injectPersistenceManager(
         PersistenceManager $persistenceManager
     ): void
@@ -284,6 +273,8 @@ class ManagerController extends ActionController
      * shows a list of the top downloads
      *
      * @return ResponseInterface
+     * @throws Exception
+     * @throws FileDoesNotExistException
      */
     public function topdownloadsAction(): ResponseInterface
     {
@@ -305,21 +296,30 @@ class ManagerController extends ActionController
         $filesArray = [];
         $index = 1;
 
-        if (is_object($files)) {
-            foreach ($files as $f) {
-                /* skip counter records of deleted files, they are removed by the event listener
-                 * RemoveDownloadCounterOfDeletedFile or the command reintdownloadmanager:cleanup */
-                try {
-                    $file = $this->fileRepository->findByUid($f->getSysFileUid());
-                } catch (RuntimeException) {
-                    continue;
-                }
-                if ($file->isMissing()) {
-                    continue;
-                }
-                $filesArray[$index] = $file;
-                $index++;
+        /* load all sys_file records of the list with one query instead of one per file */
+        $downloads = is_object($files) ? $files->toArray() : [];
+        $fileRows = $this->getSysFileRows(array_map(
+            static fn(Download $download): int => $download->getSysFileUid(),
+            $downloads
+        ));
+
+        foreach ($downloads as $download) {
+            /* skip counter records of deleted files, they are removed by the event listener
+             * RemoveDownloadCounterOfDeletedFile or the command reintdownloadmanager:cleanup */
+            $fileRow = $fileRows[$download->getSysFileUid()] ?? null;
+            if ($fileRow === null) {
+                continue;
             }
+            try {
+                $file = $this->resourceFactory->getFileObject($download->getSysFileUid(), $fileRow);
+            } catch (RuntimeException) {
+                continue;
+            }
+            if ($file->isMissing()) {
+                continue;
+            }
+            $filesArray[$index] = $file;
+            $index++;
         }
 
         $contentObject = $this->request->getAttribute('currentContentObject');
@@ -595,6 +595,37 @@ class ManagerController extends ActionController
     }
 
     /**
+     * gets the sys_file records of the given uids with one query
+     *
+     * @param int[] $uids
+     * @return array<int, array<string, mixed>> sys_file rows by uid
+     * @throws Exception
+     */
+    protected function getSysFileRows(array $uids): array
+    {
+        $uids = array_values(array_unique(array_filter($uids, static fn(int $uid): bool => $uid > 0)));
+        if ($uids === []) {
+            return [];
+        }
+        $queryBuilder = $this->connectionPool->getQueryBuilderForTable('sys_file');
+        $rows = $queryBuilder->select('*')->from('sys_file')
+            ->where(
+                $queryBuilder->expr()->in(
+                    'uid',
+                    $queryBuilder->createNamedParameter($uids, Connection::PARAM_INT_ARRAY)
+                )
+            )
+            ->executeQuery()->fetchAllAssociative();
+
+        $rowsByUid = [];
+        foreach ($rows as $row) {
+            $rowsByUid[(int)$row['uid']] = $row;
+        }
+
+        return $rowsByUid;
+    }
+
+    /**
      * gets the frontend descriptions of the given file collections with one query
      *
      * @param int[] $uids
@@ -855,8 +886,7 @@ class ManagerController extends ActionController
             $fileModDate = 0;
 
             if (($recordUid > 0) && $this->isFileAvailable($recordUid)) {
-                $fileRepository = $this->resourceFactory;
-                $file = $fileRepository->getFileObject($recordUid);
+                $file = $this->resourceFactory->getFileObject($recordUid);
 
                 if (is_object($file)) {
                     $publicUri = (string)$file->getPublicUrl();
