@@ -617,19 +617,6 @@ class ManagerController extends ActionController
     }
 
     /**
-     * return the private path to the file if storage is not public
-     *
-     * @param File $file
-     * @return string
-     */
-    protected function getPrivateUrlForNonPublic(File $file): string
-    {
-        $storageConfiguration = $file->getStorage()->getConfiguration();
-        $storageBasePath = $storageConfiguration['basePath'];
-        return $storageBasePath . $file->getIdentifier();
-    }
-
-    /**
      * sets the FlashMessage for not found file
      */
     protected function setFileNotFound(): void
@@ -880,7 +867,6 @@ class ManagerController extends ActionController
                 $fileRepository = $this->resourceFactory;
                 $file = $fileRepository->getFileObject($recordUid);
 
-                $privateUri = '';
                 if (is_object($file)) {
                     $publicUri = (string)$file->getPublicUrl();
                     $fileName = $file->getName();
@@ -890,7 +876,6 @@ class ManagerController extends ActionController
                         $checkPermissions = GeneralUtility::makeInstance(CheckPermissions::class);
                         $this->feUserFileAccess = $checkPermissions->checkFileAccessForCurrentFeUser($file);
                     }
-                    $privateUri = $this->getPrivateUrlForNonPublic($file);
                 } else {
                     $this->setFileNotFound();
                     return $this->redirect($returnToAction);
@@ -900,10 +885,13 @@ class ManagerController extends ActionController
                     $this->setFileNoAccess();
                     return $this->redirect($returnToAction);
                 }
-                if (!$file->isMissing() && is_file($privateUri) && $this->feUserFileAccess) {
+                /* exists() asks the storage driver, so this works for local and remote storages,
+                 * the read permission is checked again by ResourceStorage::streamFile() */
+                if (!$file->isMissing() && $file->exists() && $this->feUserFileAccess
+                    && $file->getStorage()->checkFileActionPermission('read', $file)) {
                     /* update counter or set new */
                     $this->updateUserSessionDownloads($recordUid);
-                    return $this->downloadFile($privateUri, $fileName, $publicUri, $fileModDate);
+                    return $this->downloadFile($file, $publicUri, $fileModDate);
                 } else {
                     if (!$this->feUserFileAccess) {
                         $this->setFileNoAccess();
@@ -925,15 +913,14 @@ class ManagerController extends ActionController
      * set download headers and download a file
      * @see https://brot.krue.ml/extbase-controller-action-responses-in-typo3
      *
-     * @param string $privateUri
-     * @param string $fileName
+     * @param File $file
      * @param string $publicUri
      * @param int $fileModDate modification timestamp of the file
      *
      * @return ResponseInterface
      * @throws PropagateResponseException
      */
-    protected function downloadFile(string $privateUri, string $fileName, string $publicUri, int $fileModDate = 0): ResponseInterface
+    protected function downloadFile(File $file, string $publicUri, int $fileModDate = 0): ResponseInterface
     {
         /* check if there is a setting to redirect only to the file */
         if (isset($this->settings['redirecttofile']) && (int)$this->settings['redirecttofile'] === 1) {
@@ -948,28 +935,21 @@ class ManagerController extends ActionController
             }
             return $this->redirectToUri($fullPublicUri);
         } else {
-            if (is_file($privateUri)) {
-                $fileLen = (string)filesize($privateUri);
+            /* let the storage driver stream the file (local: memory saving self emitting stream,
+             * remote storages like S3: driver specific stream), headers are set below */
+            $response = $file->getStorage()->streamFile($file, true, null, 'application/octet-stream')
                 /* should be better than 'application/force-download' */
-                $cType = 'application/octet-stream';
-
-                $response = $this->responseFactory->createResponse()
-                    ->withHeader('Content-Type', $cType)
-                    /* never store downloads in shared caches (proxies, CDNs): files may be access
-                     * restricted (fal_securedownload), the response may carry the session cookie
-                     * and every request has to reach the download counter */
-                    ->withHeader('Cache-Control', 'private, no-store, max-age=0')
-                    ->withHeader('Pragma', 'no-cache')
-                    ->withHeader('Expires', '0')
-                    ->withHeader('Content-Disposition', $this->buildContentDisposition($fileName))
-                    /* the browser must not guess another type (e.g. text/html) from the content */
-                    ->withHeader('X-Content-Type-Options', 'nosniff')
-                    ->withHeader('Content-Length', $fileLen)
-                    ->withBody($this->streamFactory->createStreamFromFile($privateUri));
-                throw new PropagateResponseException($this->addSessionCookieToResponse($response), 200);
-            }
+                ->withHeader('Content-Type', 'application/octet-stream')
+                /* never store downloads in shared caches (proxies, CDNs): files may be access
+                 * restricted (fal_securedownload), the response may carry the session cookie
+                 * and every request has to reach the download counter */
+                ->withHeader('Cache-Control', 'private, no-store, max-age=0')
+                ->withHeader('Pragma', 'no-cache')
+                ->withHeader('Expires', '0')
+                ->withHeader('Content-Disposition', $this->buildContentDisposition($file->getName()))
+                /* the browser must not guess another type (e.g. text/html) from the content */
+                ->withHeader('X-Content-Type-Options', 'nosniff');
+            throw new PropagateResponseException($this->addSessionCookieToResponse($response), 200);
         }
-
-        return $this->responseFactory->createResponse();
     }
 }
