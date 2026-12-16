@@ -457,13 +457,14 @@ class ManagerController extends ActionController
      */
     protected function loadCollectionsFromDb(): void
     {
+        /* the frontend description is not loaded by the core, fetch it for all collections at once */
+        $descriptions = $this->getSysFileCollectionDescriptions(array_map('intval', $this->collectionIds));
         foreach ($this->collectionIds as $uid) {
             $collection = $this->loadCollection((int)$uid);
             if ($collection === null) {
                 continue;
             }
-            /* load and set description of file collection which is not loaded by default */
-            $collection->setDescription($this->getSysFileCollectionData($collection->getIdentifier()));
+            $collection->setDescription($descriptions[(int)$collection->getIdentifier()] ?? '');
             $this->collections[] = $collection;
         }
     }
@@ -594,22 +595,35 @@ class ManagerController extends ActionController
     }
 
     /**
-     * gets additional data for file collection
+     * gets the frontend descriptions of the given file collections with one query
      *
-     * @param int $uid
-     * @param string $fieldname
-     * @return string
+     * @param int[] $uids
+     * @return array<int, string> description by collection uid
      * @throws Exception
      */
-    protected function getSysFileCollectionData(int $uid, string $fieldname = 'description_frontend'): string
+    protected function getSysFileCollectionDescriptions(array $uids): array
     {
+        $uids = array_values(array_unique(array_filter($uids, static fn(int $uid): bool => $uid > 0)));
+        if ($uids === []) {
+            return [];
+        }
         $table = 'sys_file_collection';
         $queryBuilder = $this->connectionPool->getQueryBuilderForTable($table);
-        $value = $queryBuilder->select($fieldname)->from($table)
-            ->where($queryBuilder->expr()->eq('uid', $queryBuilder->createNamedParameter($uid, Connection::PARAM_INT)))
-            ->setMaxResults(1)
-            ->executeQuery()->fetchOne();
-        return is_string($value) ? $value : '';
+        $rows = $queryBuilder->select('uid', 'description_frontend')->from($table)
+            ->where(
+                $queryBuilder->expr()->in(
+                    'uid',
+                    $queryBuilder->createNamedParameter($uids, Connection::PARAM_INT_ARRAY)
+                )
+            )
+            ->executeQuery()->fetchAllAssociative();
+
+        $descriptions = [];
+        foreach ($rows as $row) {
+            $descriptions[(int)$row['uid']] = (string)($row['description_frontend'] ?? '');
+        }
+
+        return $descriptions;
     }
 
     /**
