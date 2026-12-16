@@ -892,9 +892,12 @@ class ManagerController extends ActionController
 
                 $response = $this->responseFactory->createResponse()
                     ->withHeader('Content-Type', $cType)
-                    ->withHeader('Pragma', 'public')
-                    ->withHeader('Expires', '-1')
-                    ->withHeader('Cache-Control', 'public')
+                    /* never store downloads in shared caches (proxies, CDNs): files may be access
+                     * restricted (fal_securedownload), the response may carry the session cookie
+                     * and every request has to reach the download counter */
+                    ->withHeader('Cache-Control', 'private, no-store, max-age=0')
+                    ->withHeader('Pragma', 'no-cache')
+                    ->withHeader('Expires', '0')
                     ->withHeader('Content-Disposition', 'attachment; filename="' . $fileNameValid . '"')
                     ->withHeader('Content-Length', $fileLen)
                     ->withBody($this->streamFactory->createStreamFromFile($privateUri));
