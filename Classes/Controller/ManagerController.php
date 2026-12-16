@@ -46,6 +46,7 @@ use TYPO3\CMS\Core\Resource\FileCollectionRepository;
 use TYPO3\CMS\Core\Resource\FileReference;
 use TYPO3\CMS\Core\Resource\FileRepository;
 use TYPO3\CMS\Core\Resource\ResourceFactory;
+use TYPO3\CMS\Core\Resource\Security\FileNameValidator;
 use TYPO3\CMS\Core\Http\NormalizedParams;
 use TYPO3\CMS\Core\Http\SetCookieService;
 use TYPO3\CMS\Core\Type\ContextualFeedbackSeverity;
@@ -70,6 +71,39 @@ class ManagerController extends ActionController
      * key for the downloaded files in the frontend user session
      */
     protected const SESSION_KEY = 'reint_downloadmanager';
+
+    /**
+     * file extensions which are never delivered, additionally to the TYPO3 file deny pattern
+     */
+    protected const FORBIDDEN_FILE_EXTENSIONS = [
+        'inc',
+        'conf',
+        'config',
+        'ini',
+        'env',
+        'sql',
+        'sh',
+        'bash',
+        'cgi',
+        'pl',
+        'py',
+        'asp',
+        'aspx',
+        'jsp',
+        'htaccess',
+        'htpasswd',
+        'php',
+        'php3',
+        'php4',
+        'php5',
+        'php7',
+        'php8',
+        'phps',
+        'phtml',
+        'pht',
+        'phar',
+        'shtml',
+    ];
 
     /**
      * feUserFileAccess
@@ -133,7 +167,7 @@ class ManagerController extends ActionController
     ];
 
 
-    public function __construct(ResponseFactoryInterface $responseFactory, private readonly ConnectionPool $connectionPool, private readonly Context $context, private readonly FlashMessageService $flashMessageService, private readonly ResourceFactory $resourceFactory)
+    public function __construct(ResponseFactoryInterface $responseFactory, private readonly ConnectionPool $connectionPool, private readonly Context $context, private readonly FlashMessageService $flashMessageService, private readonly ResourceFactory $resourceFactory, private readonly FileNameValidator $fileNameValidator)
     {
         $this->responseFactory = $responseFactory;
     }
@@ -738,6 +772,24 @@ class ManagerController extends ActionController
     }
 
     /**
+     * checks the file name against the TYPO3 file deny pattern
+     * ($GLOBALS['TYPO3_CONF_VARS']['BE']['fileDenyPattern']) and additional
+     * file types which must never be delivered (configuration, sources, dumps)
+     *
+     * @param string $fileName
+     * @return bool
+     */
+    protected function isFileTypeAllowedForDownload(string $fileName): bool
+    {
+        if ($fileName === '' || !$this->fileNameValidator->isValid($fileName)) {
+            return false;
+        }
+        $extension = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
+        return !in_array($extension, self::FORBIDDEN_FILE_EXTENSIONS, true)
+            && !str_starts_with($fileName, '.ht');
+    }
+
+    /**
      * returns the action to redirect to after a failed download,
      * depending on the plugin (content element) the request belongs to
      *
@@ -816,6 +868,11 @@ class ManagerController extends ActionController
                     $this->setFileNotFound();
                     return $this->redirect($returnToAction);
                 }
+                /* deny forbidden file types before anything is counted or delivered */
+                if (!$this->isFileTypeAllowedForDownload($fileName)) {
+                    $this->setFileNoAccess();
+                    return $this->redirect($returnToAction);
+                }
                 if (!$file->isMissing() && is_file($privateUri) && $this->feUserFileAccess) {
                     /* update counter or set new */
                     $this->updateUserSessionDownloads($recordUid);
@@ -866,29 +923,10 @@ class ManagerController extends ActionController
         } else {
             if (is_file($privateUri)) {
                 $fileLen = (string)filesize($privateUri);
-                $ext = strtolower(substr(strrchr($fileName, '.'), 1));
                 $invalidChars = ['<', '>', '?', '"', ':', '|', '\\', '/', '*', '&'];
                 $fileNameValid = str_replace($invalidChars, '', $fileName);
-
-                switch ($ext) {
-
-                    /* forbidden filetypes */
-                    case 'inc':
-                    case 'conf':
-                    case 'sql':
-                    case 'cgi':
-                    case 'htaccess':
-                    case 'php':
-                    case 'php3':
-                    case 'php4':
-                    case 'php5':
-                        exit;
-
-                    default:
-                        /* should be better than 'application/force-download' */
-                        $cType = 'application/octet-stream';
-                        break;
-                }
+                /* should be better than 'application/force-download' */
+                $cType = 'application/octet-stream';
 
                 $response = $this->responseFactory->createResponse()
                     ->withHeader('Content-Type', $cType)
