@@ -27,6 +27,9 @@ namespace RENOLIT\ReintDownloadmanager\Domain\Repository;
  *  This copyright notice MUST APPEAR in all copies of the script!
  * ************************************************************* */
 
+use TYPO3\CMS\Core\Context\Context;
+use TYPO3\CMS\Core\Database\Connection;
+use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Extbase\Persistence\Repository;
 use TYPO3\CMS\Extbase\Persistence\QueryInterface;
 
@@ -35,6 +38,46 @@ use TYPO3\CMS\Extbase\Persistence\QueryInterface;
  */
 class DownloadRepository extends Repository
 {
+    private const TABLE = 'tx_reintdownloadmanager_domain_model_download';
+
+    protected ConnectionPool $connectionPool;
+
+    protected Context $context;
+
+    public function injectConnectionPool(ConnectionPool $connectionPool): void
+    {
+        $this->connectionPool = $connectionPool;
+    }
+
+    public function injectContext(Context $context): void
+    {
+        $this->context = $context;
+    }
+
+    /**
+     * increments the counter of a download record atomically in the database
+     * (no read-modify-write, so parallel downloads are not lost)
+     *
+     * @param int $downloadUid uid of the download record
+     * @return bool true if the record was updated
+     */
+    public function incrementDownloads(int $downloadUid): bool
+    {
+        if ($downloadUid <= 0) {
+            return false;
+        }
+        $queryBuilder = $this->connectionPool->getQueryBuilderForTable(self::TABLE);
+        $affectedRows = $queryBuilder
+            ->update(self::TABLE)
+            ->set('downloads', $queryBuilder->quoteIdentifier('downloads') . ' + 1', false)
+            ->set('tstamp', (int)$this->context->getPropertyFromAspect('date', 'timestamp'), true, Connection::PARAM_INT)
+            ->where(
+                $queryBuilder->expr()->eq('uid', $queryBuilder->createNamedParameter($downloadUid, Connection::PARAM_INT))
+            )
+            ->executeStatement();
+
+        return $affectedRows > 0;
+    }
 
     /**
      * @param int $uid

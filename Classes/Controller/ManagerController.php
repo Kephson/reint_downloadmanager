@@ -671,19 +671,17 @@ class ManagerController extends ActionController
             return;
         }
 
+        /* find the record via Extbase (storage pid and enable fields), but increment it atomically */
         $countEntry = $this->downloadRepository->getOneBySysFileUid($recordUid);
-        if ($countEntry instanceof Download) {
-            $countEntry->setDownloads($countEntry->getDownloads() + 1);
-            $this->downloadRepository->update($countEntry);
-        } else {
+        if (!$countEntry instanceof Download
+            || !$this->downloadRepository->incrementDownloads((int)$countEntry->getUid())) {
             $countEntry = GeneralUtility::makeInstance(Download::class);
             $countEntry->setSysFileUid($recordUid);
             $countEntry->setDownloads(1);
             $this->downloadRepository->add($countEntry);
+            /* persist now, because the file response is propagated directly */
+            $this->persistenceManager->persistAll();
         }
-
-        /* persist now, because the file response is propagated directly */
-        $this->persistenceManager->persistAll();
 
         if ($frontendUser instanceof FrontendUserAuthentication) {
             $downloadedUids[] = $recordUid;
