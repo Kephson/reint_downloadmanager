@@ -253,7 +253,7 @@ class ManagerController extends ActionController
     {
         /* check if there is a file download request */
         if ($this->request->hasArgument('downloaduid')) {
-            return $this->checkFileDownloadRequest('topdownloads');
+            return $this->checkFileDownloadRequest();
         }
 
         /* remove old and deleted files */
@@ -308,7 +308,7 @@ class ManagerController extends ActionController
     {
         /* check if there is a file download request */
         if ($this->request->hasArgument('downloaduid')) {
-            return $this->checkFileDownloadRequest('filesearch');
+            return $this->checkFileDownloadRequest();
         }
 
         /* load the configured collections from flexform */
@@ -349,16 +349,14 @@ class ManagerController extends ActionController
 
     /**
      * check if there is a file download request
-     * @param string $action
      *
      * @return ResponseInterface
      */
-    protected function checkFileDownloadRequest(string $action = 'list'): ResponseInterface
+    protected function checkFileDownloadRequest(): ResponseInterface
     {
         /* download file and exit */
         $arguments = [
-            'downloaduid' => $this->request->getArgument('downloaduid'),
-            'actionfrom' => $action,
+            'downloaduid' => (int)$this->request->getArgument('downloaduid'),
         ];
         $uri = $this->uriBuilder->uriFor('download', $arguments);
         return $this->responseFactory->createResponse(307)->withHeader('Location', $uri);
@@ -738,6 +736,21 @@ class ManagerController extends ActionController
     }
 
     /**
+     * returns the action to redirect to after a failed download,
+     * depending on the plugin (content element) the request belongs to
+     *
+     * @return string
+     */
+    protected function getReturnAction(): string
+    {
+        return match (strtolower($this->request->getPluginName())) {
+            'dmtopdownloads' => 'topdownloads',
+            'dmfilesearch' => 'filesearch',
+            default => 'list',
+        };
+    }
+
+    /**
      * sends a file to download if download param is set
      *
      * @return ResponseInterface
@@ -749,8 +762,9 @@ class ManagerController extends ActionController
      */
     protected function downloadAction(): ResponseInterface
     {
-        if ($this->request->hasArgument('downloaduid') && $this->request->hasArgument('actionfrom')) {
-            $returnToAction = $this->request->getArgument('actionfrom');
+        if ($this->request->hasArgument('downloaduid')) {
+            /* never trust the request for the redirect target, see getReturnAction() */
+            $returnToAction = $this->getReturnAction();
             $recordUid = (int)$this->request->getArgument('downloaduid');
 
             $this->loadCollectionsFromFlexform();
@@ -774,7 +788,7 @@ class ManagerController extends ActionController
             }
             if (!in_array($recordUid, $files)) {
                 $this->setFileNotFound();
-                return $this->redirect('list');
+                return $this->redirect($returnToAction);
             }
 
             $publicUri = '';
@@ -815,7 +829,7 @@ class ManagerController extends ActionController
                 }
             } else {
                 $this->setFileNotFound();
-                return $this->redirect('list');
+                return $this->redirect($returnToAction);
             }
         }
         return $this->responseFactory->createResponse();
