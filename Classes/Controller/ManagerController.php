@@ -44,7 +44,8 @@ use TYPO3\CMS\Core\Resource\FileCollectionRepository;
 use TYPO3\CMS\Core\Resource\FileReference;
 use TYPO3\CMS\Core\Resource\FileRepository;
 use TYPO3\CMS\Core\Resource\ResourceFactory;
-use TYPO3\CMS\Core\Session\UserSessionManager;
+use TYPO3\CMS\Core\Http\NormalizedParams;
+use TYPO3\CMS\Core\Http\SetCookieService;
 use TYPO3\CMS\Core\Type\ContextualFeedbackSeverity;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Extbase\Configuration\Exception\NoServerRequestGivenException;
@@ -56,12 +57,17 @@ use TYPO3\CMS\Core\Utility\ExtensionManagementUtility;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Extbase\Mvc\Controller\ActionController;
 use TYPO3\CMS\Extbase\Configuration\ConfigurationManagerInterface;
+use TYPO3\CMS\Frontend\Authentication\FrontendUserAuthentication;
 
 /**
  * ManagerController
  */
 class ManagerController extends ActionController
 {
+    /**
+     * key for the downloaded files in the frontend user session
+     */
+    protected const SESSION_KEY = 'reint_downloadmanager';
 
     /**
      * feUserFileAccess
@@ -671,46 +677,64 @@ class ManagerController extends ActionController
      */
     protected function updateUserSessionDownloads(int $recordUid): void
     {
-        $countEntry = $this->downloadRepository->getOneBySysFileUid($recordUid);
-        $loginType = 'FE';
-        $userSessionManager = UserSessionManager::create($loginType);
-        $session = $userSessionManager->createAnonymousSession();
-        $sessionData = $session->get('reint_downloadmanager');
+        /* use the session of the current frontend user (anonymous or logged in) */
+        $frontendUser = $this->request->getAttribute('frontend.user');
+        $downloadedUids = [];
+        if ($frontendUser instanceof FrontendUserAuthentication) {
+            $sessionData = $frontendUser->getSessionData(self::SESSION_KEY);
+            if (is_array($sessionData) && isset($sessionData['downloads'])) {
+                $downloadedUids = is_array($sessionData['downloads'])
+                    ? $sessionData['downloads']
+                    : explode(',', (string)$sessionData['downloads']);
+                $downloadedUids = array_map('intval', $downloadedUids);
+            }
+        }
 
-        $newEntry = false;
-        if (!$countEntry) {
+        /* file was already downloaded in this session, do not count again */
+        if (in_array($recordUid, $downloadedUids, true)) {
+            return;
+        }
+
+        $countEntry = $this->downloadRepository->getOneBySysFileUid($recordUid);
+        if ($countEntry instanceof Download) {
+            $countEntry->setDownloads($countEntry->getDownloads() + 1);
+            $this->downloadRepository->update($countEntry);
+        } else {
             $countEntry = GeneralUtility::makeInstance(Download::class);
             $countEntry->setSysFileUid($recordUid);
-            $countEntry->setDownloads(0);
-            $newEntry = true;
-        }
-
-        /* check session for user downloads */
-        if (!empty($sessionData) && isset($sessionData['downloads'])) {
-            $data = explode(',', $sessionData['downloads']);
-            /* check if download is not set in session then update counter */
-            if (!in_array($recordUid, $data) && !empty($data)) {
-                $sessionData['downloads'] .= ',' . $recordUid;
-                $countEntry->setDownloads($countEntry->getDownloads() + 1);
-            }
-        } else {
-            $sessionData = [
-                'downloads' => $recordUid,
-            ];
-            $countEntry->setDownloads($countEntry->getDownloads() + 1);
-        }
-
-        if ($newEntry) {
+            $countEntry->setDownloads(1);
             $this->downloadRepository->add($countEntry);
-        } else {
-            $this->downloadRepository->update($countEntry);
         }
 
-        /* persist the database updates because of exit() in download function */
+        /* persist now, because the file response is propagated directly */
         $this->persistenceManager->persistAll();
 
-        /*$sessionData = []; to reset session */
-        $session->set('reint_downloadmanager', $sessionData);
+        if ($frontendUser instanceof FrontendUserAuthentication) {
+            $downloadedUids[] = $recordUid;
+            /* stores the session (and fixates an anonymous one) in the session backend */
+            $frontendUser->setAndSaveSessionData(self::SESSION_KEY, ['downloads' => $downloadedUids]);
+        }
+    }
+
+    /**
+     * Adds the frontend session cookie to a response that is propagated directly
+     * (PropagateResponseException skips the FrontendUserAuthenticator middleware,
+     * which would set the cookie otherwise).
+     */
+    protected function addSessionCookieToResponse(ResponseInterface $response): ResponseInterface
+    {
+        $frontendUser = $this->request->getAttribute('frontend.user');
+        $normalizedParams = $this->request->getAttribute('normalizedParams');
+        if (!$frontendUser instanceof FrontendUserAuthentication || !$normalizedParams instanceof NormalizedParams) {
+            return $response;
+        }
+        /* same as in \TYPO3\CMS\Frontend\Middleware\FrontendUserAuthenticator::process() */
+        return SetCookieService::create($frontendUser->name, $frontendUser->loginType)->applyCookieToResponse(
+            $response,
+            $frontendUser->getSession(),
+            $frontendUser->getCookieBehavior(),
+            $normalizedParams
+        );
     }
 
     /**
@@ -858,7 +882,7 @@ class ManagerController extends ActionController
                     ->withHeader('Content-Disposition', 'attachment; filename="' . $fileNameValid . '"')
                     ->withHeader('Content-Length', $fileLen)
                     ->withBody($this->streamFactory->createStreamFromFile($privateUri));
-                throw new PropagateResponseException($response, 200);
+                throw new PropagateResponseException($this->addSessionCookieToResponse($response), 200);
             }
         }
 
