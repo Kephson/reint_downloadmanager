@@ -922,8 +922,11 @@ class ManagerController extends ActionController
      */
     protected function downloadFile(File $file, string $publicUri, int $fileModDate = 0): ResponseInterface
     {
-        /* check if there is a setting to redirect only to the file */
-        if (isset($this->settings['redirecttofile']) && (int)$this->settings['redirecttofile'] === 1) {
+        /* check if there is a setting to redirect only to the file,
+         * only possible for public storages: files of non-public storages (e.g. protected by
+         * EXT:fal_securedownload) are always delivered by this action after the access check */
+        if (isset($this->settings['redirecttofile']) && (int)$this->settings['redirecttofile'] === 1
+            && $publicUri !== '' && $file->getStorage()->isPublic()) {
             /* add modification date when set in setup */
             if (isset($this->settings['addfiletstamp']) && (int)$this->settings['addfiletstamp'] === 1) {
                 $fullPublicUri = GeneralUtility::locationHeaderUrl(

@@ -18,7 +18,9 @@ $EM_CONF[$_EXTKEY] = [
             'php' => '8.2.0-8.5.99',
         ],
         'conflicts' => [],
-        'suggests' => [],
+        'suggests' => [
+            'fal_securedownload' => '',
+        ],
     ],
     'state' => 'stable',
     'author' => 'Ephraim Härer',

@@ -35,6 +35,7 @@
 		"typo3-ter/reint-downloadmanager": "self.version"
 	},
 	"suggest": {
+		"beechit/fal-securedownload": "Access restriction for files in non-public storages, checked before each download",
 		"typo3/cms-filemetadata": "^14.3"
 	},
 	"autoload": {
