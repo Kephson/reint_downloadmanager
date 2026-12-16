@@ -313,7 +313,6 @@ class ManagerController extends ActionController
             foreach ($files as $f) {
                 $file = $this->fileRepository->findByUid($f->getSysFileUid());
                 if (is_object($file) && !is_null($file)) {
-                    $file->getContents();
                     $filesArray[$index] = $file;
                     $index++;
                 }
@@ -446,8 +445,6 @@ class ManagerController extends ActionController
                 $searchItems = [];
                 foreach ($col as $file) {
                     if (is_object($file)) {
-                        $file->getContents();
-
                         /* check if there is a title set for file */
                         if (method_exists($file, 'getTitle')) {
                             $title = $file->getTitle();
