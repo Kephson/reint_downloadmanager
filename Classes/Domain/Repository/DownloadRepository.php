@@ -71,16 +71,4 @@ class DownloadRepository extends Repository
         );
         return $query->execute();
     }
-
-    /**
-     * return all entries without page id specified
-     *
-     * @return object
-     */
-    public function findAllWithoutPid(): object
-    {
-        $query = $this->createQuery();
-        $query->getQuerySettings()->setRespectStoragePage(false);
-        return $query->execute();
-    }
 }

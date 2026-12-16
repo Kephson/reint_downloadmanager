@@ -31,6 +31,7 @@ use BeechIt\FalSecuredownload\Security\CheckPermissions;
 use Doctrine\DBAL\Exception;
 use Psr\Http\Message\ResponseFactoryInterface;
 use Psr\Http\Message\ResponseInterface;
+use RuntimeException;
 use Symfony\Component\HttpFoundation\HeaderUtils;
 use RENOLIT\ReintDownloadmanager\Domain\Model\Download;
 use RENOLIT\ReintDownloadmanager\Domain\Repository\DownloadRepository;
@@ -283,8 +284,6 @@ class ManagerController extends ActionController
      * shows a list of the top downloads
      *
      * @return ResponseInterface
-     * @throws Exception
-     * @throws IllegalObjectTypeException
      */
     public function topdownloadsAction(): ResponseInterface
     {
@@ -292,9 +291,6 @@ class ManagerController extends ActionController
         if ($this->request->hasArgument('downloaduid')) {
             return $this->checkFileDownloadRequest();
         }
-
-        /* remove old and deleted files */
-        $this->cleanupTopDownloads();
 
         $storagePids = [];
         if (isset($this->settings['dfolder']) && !empty($this->settings['dfolder'])) {
@@ -311,11 +307,18 @@ class ManagerController extends ActionController
 
         if (is_object($files)) {
             foreach ($files as $f) {
-                $file = $this->fileRepository->findByUid($f->getSysFileUid());
-                if (is_object($file) && !is_null($file)) {
-                    $filesArray[$index] = $file;
-                    $index++;
+                /* skip counter records of deleted files, they are removed by the event listener
+                 * RemoveDownloadCounterOfDeletedFile or the command reintdownloadmanager:cleanup */
+                try {
+                    $file = $this->fileRepository->findByUid($f->getSysFileUid());
+                } catch (RuntimeException) {
+                    continue;
                 }
+                if ($file->isMissing()) {
+                    continue;
+                }
+                $filesArray[$index] = $file;
+                $index++;
             }
         }
 
@@ -385,53 +388,6 @@ class ManagerController extends ActionController
         ];
         $uri = $this->uriBuilder->uriFor('download', $arguments);
         return $this->responseFactory->createResponse(307)->withHeader('Location', $uri);
-    }
-
-    /**
-     * cleanup the top download table if file was deleted
-     * @throws IllegalObjectTypeException
-     * @throws Exception
-     */
-    protected function cleanupTopDownloads(): void
-    {
-        $topdownloads = $this->downloadRepository->findAllWithoutPid()->toArray();
-        if ($topdownloads === []) {
-            return;
-        }
-
-        $fileUids = [];
-        foreach ($topdownloads as $d) {
-            $fileUids[] = $d->getSysFileUid();
-        }
-
-        /* fetch all existing files at once instead of one query per download record */
-        $existingFileUids = [];
-        foreach (array_chunk(array_unique($fileUids), 1000) as $fileUidChunk) {
-            $queryBuilder = $this->connectionPool->getQueryBuilderForTable('sys_file');
-            $rows = $queryBuilder->select('uid')
-                ->from('sys_file')
-                ->where(
-                    $queryBuilder->expr()->in(
-                        'uid',
-                        $queryBuilder->createNamedParameter($fileUidChunk, Connection::PARAM_INT_ARRAY)
-                    )
-                )
-                ->executeQuery()->fetchFirstColumn();
-            foreach ($rows as $uid) {
-                $existingFileUids[(int)$uid] = true;
-            }
-        }
-
-        $removed = false;
-        foreach ($topdownloads as $d) {
-            if (!isset($existingFileUids[$d->getSysFileUid()])) {
-                $this->downloadRepository->remove($d);
-                $removed = true;
-            }
-        }
-        if ($removed) {
-            $this->persistenceManager->persistAll();
-        }
     }
 
     /**
