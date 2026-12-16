@@ -24,7 +24,9 @@ return [
     ],
     'types' => [
         '1' => [
-            'showitem' => 'sys_language_uid, l10n_parent, l10n_diffsource, hidden, --palette--;;1, sys_file_uid, downloads, --div--;LLL:EXT:frontend/Resources/Private/Language/locallang_ttc.xlf:tabs.access, starttime, endtime'
+            'showitem' => 'sys_file_uid, downloads, '
+                . '--div--;LLL:EXT:core/Resources/Private/Language/Form/locallang_tabs.xlf:language, --palette--;;language, '
+                . '--div--;LLL:EXT:frontend/Resources/Private/Language/locallang_ttc.xlf:tabs.access, hidden, --palette--;;timeRestriction'
         ],
     ],
     'palettes' => [
@@ -51,8 +53,8 @@ return [
                         'value' => 0,
                     ],
                 ],
-                'foreign_table' => 'sys_category',
-                'foreign_table_where' => 'AND sys_category.uid=###REC_FIELD_l10n_parent### AND sys_category.sys_language_uid IN (-1,0)',
+                'foreign_table' => 'tx_reintdownloadmanager_domain_model_download',
+                'foreign_table_where' => 'AND {#tx_reintdownloadmanager_domain_model_download}.{#pid}=###CURRENT_PID### AND {#tx_reintdownloadmanager_domain_model_download}.{#sys_language_uid} IN (-1,0)',
                 'default' => 0
             ]
         ],
