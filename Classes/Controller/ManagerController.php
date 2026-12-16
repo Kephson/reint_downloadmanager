@@ -457,30 +457,72 @@ class ManagerController extends ActionController
      */
     protected function loadCollectionsFromDb(): void
     {
-        /* check if there are any collections */
-        if (count($this->collectionIds) > 0) {
-            foreach ($this->collectionIds as $uid) {
-                $uid = (int)$uid;
-                if ($uid <= 0) {
-                    continue;
-                }
-                /* skip deleted, hidden or otherwise unavailable collections instead of failing */
-                try {
-                    $collection = $this->fileCollectionRepository->findByUid($uid);
-                } catch (ResourceDoesNotExistException) {
-                    continue;
-                }
-                if (!$collection instanceof AbstractFileCollection) {
-                    continue;
-                }
+        foreach ($this->collectionIds as $uid) {
+            $collection = $this->loadCollection((int)$uid);
+            if ($collection === null) {
+                continue;
+            }
+            /* load and set description of file collection which is not loaded by default */
+            $collection->setDescription($this->getSysFileCollectionData($collection->getIdentifier()));
+            $this->collections[] = $collection;
+        }
+    }
 
-                /* Load the records of the file collection */
-                $collection->loadContents();
-                /* load and set description of file collection which is not loaded by default */
-                $collection->setDescription($this->getSysFileCollectionData($collection->getIdentifier()));
-                $this->collections[] = $collection;
+    /**
+     * loads one file collection including its files
+     *
+     * @param int $uid
+     * @return AbstractFileCollection|null null for deleted, hidden or otherwise unavailable collections
+     */
+    protected function loadCollection(int $uid): ?AbstractFileCollection
+    {
+        if ($uid <= 0) {
+            return null;
+        }
+        try {
+            $collection = $this->fileCollectionRepository->findByUid($uid);
+        } catch (ResourceDoesNotExistException) {
+            return null;
+        }
+        if (!$collection instanceof AbstractFileCollection) {
+            return null;
+        }
+        $collection->loadContents();
+
+        return $collection;
+    }
+
+    /**
+     * checks if a file is part of one of the configured collections (lbpid, dfolder),
+     * collections are loaded one by one and the check stops at the first match
+     *
+     * @param int $fileUid uid of the sys_file record
+     * @return bool
+     */
+    protected function isFileInConfiguredCollections(int $fileUid): bool
+    {
+        if ($fileUid <= 0) {
+            return false;
+        }
+        foreach ($this->collectionIds as $uid) {
+            $collection = $this->loadCollection((int)$uid);
+            if ($collection === null) {
+                continue;
+            }
+            /** @var FileReference|File $fileObject */
+            foreach ($collection as $fileObject) {
+                $collectionFileUid = match (true) {
+                    $fileObject instanceof FileReference => $fileObject->getOriginalFile()->getUid(),
+                    $fileObject instanceof File => $fileObject->getUid(),
+                    default => null,
+                };
+                if ($collectionFileUid !== null && (int)$collectionFileUid === $fileUid) {
+                    return true;
+                }
             }
         }
+
+        return false;
     }
 
     /**
@@ -787,26 +829,9 @@ class ManagerController extends ActionController
             $returnToAction = $this->getReturnAction();
             $recordUid = (int)$this->request->getArgument('downloaduid');
 
+            /* only allow files of the configured collections, without loading descriptions etc. */
             $this->loadCollectionsFromFlexform();
-            $this->loadCollectionsFromDb();
-            $files = [];
-            foreach ($this->collections as $collection) {
-                /** @var FileReference|File $fileObject */
-                foreach ($collection as $fileObject) {
-                    $fUid = null;
-                    if ($fileObject instanceof File) {
-                        $fUid = $fileObject->getUid();
-                    }
-                    if ($fileObject instanceof FileReference) {
-                        $fUid = $fileObject->getOriginalFile()->getUid();
-                    }
-                    if ($fUid === null) {
-                        continue;
-                    }
-                    $files[$fUid] = $fUid;
-                }
-            }
-            if (!in_array($recordUid, $files)) {
+            if (!$this->isFileInConfiguredCollections($recordUid)) {
                 $this->setFileNotFound();
                 return $this->redirect($returnToAction);
             }
