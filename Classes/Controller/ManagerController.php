@@ -610,10 +610,11 @@ class ManagerController extends ActionController
     {
         $table = 'sys_file_collection';
         $queryBuilder = $this->connectionPool->getQueryBuilderForTable($table);
-        $res = $queryBuilder->select('*')->from($table)
-            ->where($queryBuilder->expr()->eq('uid', $uid))
-            ->executeQuery()->fetchAllAssociative();
-        return $res[0][$fieldname] ?? '';
+        $value = $queryBuilder->select($fieldname)->from($table)
+            ->where($queryBuilder->expr()->eq('uid', $queryBuilder->createNamedParameter($uid, Connection::PARAM_INT)))
+            ->setMaxResults(1)
+            ->executeQuery()->fetchOne();
+        return is_string($value) ? $value : '';
     }
 
     /**
