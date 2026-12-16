@@ -1,7 +1,5 @@
 <?php
 
-use TYPO3\CMS\Core\Utility\GeneralUtility;
-use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
 use TYPO3\CMS\Extbase\Utility\ExtensionUtility;
 use RENOLIT\ReintDownloadmanager\Controller\ManagerController;
 
@@ -10,14 +8,6 @@ if (!defined('TYPO3')) {
 }
 
 (static function ($extKey = 'reint_downloadmanager') {
-    /***************
-     * Make the extension configuration accessible
-     */
-    $extensionConfiguration = GeneralUtility::makeInstance(
-        ExtensionConfiguration::class
-    );
-    $dmManagerPackageConfiguration = $extensionConfiguration->get($extKey);
-
     ExtensionUtility::configurePlugin(
         $extKey,
         'DmList',

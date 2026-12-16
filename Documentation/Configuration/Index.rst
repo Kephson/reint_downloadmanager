@@ -89,24 +89,3 @@ When redirecting to file (redirecttofile = 1) is set, it is possible to add the 
 **plugin.tx_reintdownloadmanager.settings.includedefaultjs = 1** (default: 1)
 
 As default a JS file is included which uses jQuery Mobile for a simple search. File could be removed with this option or in the Fluid template.
-
-
-
-Extension settings
-------------------
-
-There are two options in the "Admin Tools" -> "Settings" --> "Extension Configuration" area.
-
-**config.disableDefaultPageTs** (default: false)
-
-This allows to disable including the default PageTS for the content elements of the extension.
-If disabled the PageTS has to be down by your own.
-
------------------------
-
-**config.disableDefaultPlugin** (default: true)
-
-The old and deprecated plugin with the Switchable Controller Actions
-(selectbox with the option to select the output) is now disabled by default.
-With this option it is possible to enable it again.
-Please use the migration wizard to migrate old list plugins to the new content elements.

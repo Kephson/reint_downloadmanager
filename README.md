@@ -46,23 +46,18 @@ Please report issue directly in the [issue tracker in the Github repository][6].
 
 ## 4 Administration corner
 
-### 4.1 Settings in extension configuration
-
-* **disableDefaultPageTs** - You can disable the automatic including of the default pageTS for the extension.
-* **disableDefaultPlugin** - You can enable the default plugin, but this is deprecated since TYPO3 11.5.
-
-### 4.2 Changelog
+### 4.1 Changelog
 
 Please look into the [official extension documentation in changelog chapter][4].
 
-### 4.3 Release Management
+### 4.2 Release Management
 
 Paste reference uses [**semantic versioning**][5], which means, that
 * **bugfix updates** (e.g. 1.0.0 => 1.0.1) just includes small bugfixes or security relevant stuff without breaking changes,
 * **minor updates** (e.g. 1.0.0 => 1.1.0) includes new features and smaller tasks without breaking changes,
 * and **major updates** (e.g. 1.0.0 => 2.0.0) breaking changes wich can be refactorings, features or bugfixes.
 
-### 4.4 Contribution
+### 4.3 Contribution
 
 **Pull Requests** are gladly welcome! Nevertheless please don't forget to add an issue and connect it to your pull requests.
 This is very helpful to understand what kind of issue the **PR** is going to solve.
