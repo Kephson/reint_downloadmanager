@@ -643,6 +643,8 @@ class ManagerController extends ActionController
     }
 
     /**
+     * checks if there is a sys_file record with the given uid
+     *
      * @param int $uid
      * @return bool
      * @throws Exception
@@ -651,14 +653,13 @@ class ManagerController extends ActionController
     {
         $table = 'sys_file';
         $queryBuilder = $this->connectionPool->getQueryBuilderForTable($table);
-        $existingFileRecord = $queryBuilder->select('uid')->from($table)
-            ->where($queryBuilder->expr()->eq('uid', $uid))
+        $existingFileUid = $queryBuilder->select('uid')->from($table)
+            ->where($queryBuilder->expr()->eq('uid', $queryBuilder->createNamedParameter($uid, Connection::PARAM_INT)))
+            ->setMaxResults(1)
             ->executeQuery()->fetchOne();
-        if ($uid === $existingFileRecord) {
-            return true;
-        } else {
-            return false;
-        }
+
+        /* depending on the database driver, the uid is returned as int or string, false if not found */
+        return $existingFileUid !== false && (int)$existingFileUid === $uid;
     }
 
     /**
