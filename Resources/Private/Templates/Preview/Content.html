@@ -1,0 +1,80 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:variable name="ll" value="LLL:EXT:reint_downloadmanager/Resources/Private/Language/locallang_be.xlf:" />
+
+<f:if condition="{contentTypeLabel}">
+    <p><strong><f:translate key="LLL:EXT:reint_downloadmanager/Resources/Private/Language/locallang.xlf:{contentTypeLabel}" /></strong></p>
+</f:if>
+
+<f:if condition="{contentType} == 'reintdownloadmanager_dmtopdownloads'">
+    <dl class="mb-2">
+        <dt><f:translate key="{ll}preview.topdtitle" /></dt>
+        <dd>{f:if(condition: settings.topdtitle, then: settings.topdtitle, else: '{f:translate(key: \'{ll}preview.default\')}')}</dd>
+        <dt><f:translate key="{ll}preview.topdnum" /></dt>
+        <dd>{f:if(condition: settings.topdnum, then: settings.topdnum, else: '10')}</dd>
+    </dl>
+</f:if>
+
+<f:if condition="{contentType} == 'reintdownloadmanager_dmfilesearch'">
+    <dl class="mb-2">
+        <dt><f:translate key="{ll}preview.searchplaceholder" /></dt>
+        <dd>{f:if(condition: settings.searchplaceholder, then: settings.searchplaceholder, else: '{f:translate(key: \'{ll}preview.default\')}')}</dd>
+    </dl>
+</f:if>
+
+<f:if condition="{hasSource}">
+    <f:then>
+        <f:if condition="{collections}">
+            <p class="mb-1"><strong><f:translate key="{ll}preview.collections" /></strong></p>
+            <ul class="mb-2">
+                <f:for each="{collections}" as="collection">
+                    <li>
+                        <f:if condition="{collection.missing}">
+                            <f:then>
+                                [{collection.uid}]
+                                <span class="badge badge-danger"><f:translate key="{ll}preview.missing" /></span>
+                            </f:then>
+                            <f:else>
+                                {collection.title} [{collection.uid}]
+                                <f:if condition="{collection.type}">
+                                    <span class="badge badge-default"><f:translate key="{ll}preview.type.{collection.type}" default="{collection.type}" /></span>
+                                </f:if>
+                                <f:if condition="{collection.hidden}">
+                                    <span class="badge badge-warning"><f:translate key="{ll}preview.hidden" /></span>
+                                </f:if>
+                            </f:else>
+                        </f:if>
+                    </li>
+                </f:for>
+            </ul>
+        </f:if>
+
+        <f:if condition="{folders}">
+            <p class="mb-1"><strong><f:translate key="{ll}preview.folders" /></strong></p>
+            <ul class="mb-2">
+                <f:for each="{folders}" as="folder">
+                    <li>
+                        <f:if condition="{folder.missing}">
+                            <f:then>
+                                [{folder.uid}]
+                                <span class="badge badge-danger"><f:translate key="{ll}preview.missing" /></span>
+                            </f:then>
+                            <f:else>
+                                {folder.title} [{folder.uid}]
+                                <span class="badge badge-default"><f:translate key="{ll}preview.collectionCount" arguments="{0: folder.collectionCount}" /></span>
+                                <f:if condition="{folder.hidden}">
+                                    <span class="badge badge-warning"><f:translate key="{ll}preview.hidden" /></span>
+                                </f:if>
+                            </f:else>
+                        </f:if>
+                    </li>
+                </f:for>
+            </ul>
+        </f:if>
+    </f:then>
+    <f:else>
+        <f:if condition="{contentType} != 'reintdownloadmanager_dmtopdownloads'">
+            <span class="badge badge-warning"><f:translate key="{ll}preview.noSource" /></span>
+        </f:if>
+    </f:else>
+</f:if>
+</html>

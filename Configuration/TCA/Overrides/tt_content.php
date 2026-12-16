@@ -1,5 +1,6 @@
 <?php
 
+use RENOLIT\ReintDownloadmanager\Preview\DownloadManagerPreviewRenderer;
 use TYPO3\CMS\Extbase\Utility\ExtensionUtility;
 
 defined('TYPO3') or die();
@@ -20,7 +21,7 @@ defined('TYPO3') or die();
     ];
 
     foreach ($plugins as $pluginName => $plugin) {
-        ExtensionUtility::registerPlugin(
+        $contentType = ExtensionUtility::registerPlugin(
             $extKey,
             $pluginName,
             $languageFile . $plugin['label'],
@@ -29,5 +30,7 @@ defined('TYPO3') or die();
             $languageFile . $plugin['label'] . '_desc',
             $flexFormPath . $plugin['flexForm']
         );
+        /* backend preview with the selected collections and folders */
+        $GLOBALS['TCA']['tt_content']['types'][$contentType]['previewRenderer'] = DownloadManagerPreviewRenderer::class;
     }
 })();

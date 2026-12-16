@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes" ?>
+<xliff version="1.0">
+	<file source-language="en" datatype="plaintext" original="messages" date="2026-12-16T00:00:00Z"
+		  product-name="reint_downloadmanager">
+		<header/>
+		<body>
+			<trans-unit id="preview.collections">
+				<source>Selected file collections</source>
+			</trans-unit>
+			<trans-unit id="preview.folders">
+				<source>File collections from pages/folders</source>
+			</trans-unit>
+			<trans-unit id="preview.collectionCount">
+				<source>%d collection(s)</source>
+			</trans-unit>
+			<trans-unit id="preview.noSource">
+				<source>No file collection and no page/folder selected, nothing will be displayed.</source>
+			</trans-unit>
+			<trans-unit id="preview.hidden">
+				<source>hidden</source>
+			</trans-unit>
+			<trans-unit id="preview.missing">
+				<source>deleted or not found</source>
+			</trans-unit>
+			<trans-unit id="preview.type.static">
+				<source>static</source>
+			</trans-unit>
+			<trans-unit id="preview.type.folder">
+				<source>folder</source>
+			</trans-unit>
+			<trans-unit id="preview.type.category">
+				<source>category</source>
+			</trans-unit>
+			<trans-unit id="preview.topdtitle">
+				<source>Title</source>
+			</trans-unit>
+			<trans-unit id="preview.topdnum">
+				<source>Number of items</source>
+			</trans-unit>
+			<trans-unit id="preview.searchplaceholder">
+				<source>Search placeholder</source>
+			</trans-unit>
+			<trans-unit id="preview.default">
+				<source>(default)</source>
+			</trans-unit>
+		</body>
+	</file>
+</xliff>

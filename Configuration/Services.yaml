@@ -7,3 +7,7 @@ services:
 
   RENOLIT\ReintDownloadmanager\:
     resource: '../Classes/*'
+
+  # instantiated by the backend via GeneralUtility::makeInstance()
+  RENOLIT\ReintDownloadmanager\Preview\DownloadManagerPreviewRenderer:
+    public: true

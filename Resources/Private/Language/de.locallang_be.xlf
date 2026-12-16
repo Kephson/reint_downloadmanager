@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes" ?>
+<xliff version="1.0">
+	<file source-language="en" target-language="de" datatype="plaintext" original="messages" date="2026-12-16T00:00:00Z"
+		  product-name="reint_downloadmanager">
+		<header/>
+		<body>
+			<trans-unit id="preview.collections">
+				<source>Selected file collections</source>
+				<target state="translated">Ausgewählte Dateisammlungen</target>
+			</trans-unit>
+			<trans-unit id="preview.folders">
+				<source>File collections from pages/folders</source>
+				<target state="translated">Dateisammlungen aus Seiten/Ordnern</target>
+			</trans-unit>
+			<trans-unit id="preview.collectionCount">
+				<source>%d collection(s)</source>
+				<target state="translated">%d Sammlung(en)</target>
+			</trans-unit>
+			<trans-unit id="preview.noSource">
+				<source>No file collection and no page/folder selected, nothing will be displayed.</source>
+				<target state="translated">Keine Dateisammlung und keine Seite bzw. kein Ordner ausgewählt, es wird nichts angezeigt.</target>
+			</trans-unit>
+			<trans-unit id="preview.hidden">
+				<source>hidden</source>
+				<target state="translated">verborgen</target>
+			</trans-unit>
+			<trans-unit id="preview.missing">
+				<source>deleted or not found</source>
+				<target state="translated">gelöscht oder nicht gefunden</target>
+			</trans-unit>
+			<trans-unit id="preview.type.static">
+				<source>static</source>
+				<target state="translated">statisch</target>
+			</trans-unit>
+			<trans-unit id="preview.type.folder">
+				<source>folder</source>
+				<target state="translated">Ordner</target>
+			</trans-unit>
+			<trans-unit id="preview.type.category">
+				<source>category</source>
+				<target state="translated">Kategorie</target>
+			</trans-unit>
+			<trans-unit id="preview.topdtitle">
+				<source>Title</source>
+				<target state="translated">Titel</target>
+			</trans-unit>
+			<trans-unit id="preview.topdnum">
+				<source>Number of items</source>
+				<target state="translated">Anzahl Einträge</target>
+			</trans-unit>
+			<trans-unit id="preview.searchplaceholder">
+				<source>Search placeholder</source>
+				<target state="translated">Platzhalter Suchfeld</target>
+			</trans-unit>
+			<trans-unit id="preview.default">
+				<source>(default)</source>
+				<target state="translated">(Standard)</target>
+			</trans-unit>
+		</body>
+	</file>
+</xliff>

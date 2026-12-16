@@ -1,5 +1,0 @@
-mod {
-    web_layout.tt_content.preview.reintdownloadmanager_dmlist = EXT:reint_downloadmanager/Resources/Private/Templates/CEPreview/List.html
-    web_layout.tt_content.preview.reintdownloadmanager_dmtopdownloads = EXT:reint_downloadmanager/Resources/Private/Templates/CEPreview/Topdownloads.html
-    web_layout.tt_content.preview.reintdownloadmanager_dmfilesearch = EXT:reint_downloadmanager/Resources/Private/Templates/CEPreview/Filesearch.html
-}
