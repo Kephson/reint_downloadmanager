@@ -83,10 +83,10 @@ class Download extends AbstractEntity
     /**
      * Sets the downloads
      *
-     * @param string $downloads
+     * @param int $downloads
      * @return void
      */
-    public function setDownloads(string $downloads): void
+    public function setDownloads(int $downloads): void
     {
         $this->downloads = $downloads;
     }
