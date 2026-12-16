@@ -34,7 +34,7 @@ use Psr\Http\Message\ResponseInterface;
 use RENOLIT\ReintDownloadmanager\Domain\Model\Download;
 use RENOLIT\ReintDownloadmanager\Domain\Repository\DownloadRepository;
 use TYPO3\CMS\Core\Context\Context;
-use TYPO3\CMS\Core\Database\Query\QueryBuilder;
+use TYPO3\CMS\Core\Database\Connection;
 use TYPO3\CMS\Core\Http\PropagateResponseException;
 use TYPO3\CMS\Core\Messaging\FlashMessage;
 use TYPO3\CMS\Core\Messaging\FlashMessageService;
@@ -365,20 +365,44 @@ class ManagerController extends ActionController
      */
     protected function cleanupTopDownloads(): void
     {
-        $topdownloads = $this->downloadRepository->findAllWithoutPid();
-        /** @var $queryBuilder QueryBuilder */
-        $queryBuilder = $this->connectionPool->getQueryBuilderForTable('sys_file');
+        $topdownloads = $this->downloadRepository->findAllWithoutPid()->toArray();
+        if ($topdownloads === []) {
+            return;
+        }
+
+        $fileUids = [];
         foreach ($topdownloads as $d) {
-            $fileUid = $d->getSysFileUid();
-            $res = $queryBuilder->select('uid')
+            $fileUids[] = $d->getSysFileUid();
+        }
+
+        /* fetch all existing files at once instead of one query per download record */
+        $existingFileUids = [];
+        foreach (array_chunk(array_unique($fileUids), 1000) as $fileUidChunk) {
+            $queryBuilder = $this->connectionPool->getQueryBuilderForTable('sys_file');
+            $rows = $queryBuilder->select('uid')
                 ->from('sys_file')
-                ->where($queryBuilder->expr()->eq('uid', $fileUid))
-                ->executeQuery()->fetchAllAssociative();
-            if (!$res) {
-                $this->downloadRepository->remove($d);
+                ->where(
+                    $queryBuilder->expr()->in(
+                        'uid',
+                        $queryBuilder->createNamedParameter($fileUidChunk, Connection::PARAM_INT_ARRAY)
+                    )
+                )
+                ->executeQuery()->fetchFirstColumn();
+            foreach ($rows as $uid) {
+                $existingFileUids[(int)$uid] = true;
             }
         }
-        $this->persistenceManager->persistAll();
+
+        $removed = false;
+        foreach ($topdownloads as $d) {
+            if (!isset($existingFileUids[$d->getSysFileUid()])) {
+                $this->downloadRepository->remove($d);
+                $removed = true;
+            }
+        }
+        if ($removed) {
+            $this->persistenceManager->persistAll();
+        }
     }
 
     /**
@@ -387,7 +411,7 @@ class ManagerController extends ActionController
      */
     protected function writeCollectionTitleSearchfield(): void
     {
-        if (is_array($this->collections) && !empty($this->collections)) {
+        if (!empty($this->collections)) {
             foreach ($this->collections as $key => $col) {
                 $searchItems = [];
                 foreach ($col as $file) {
@@ -502,17 +526,21 @@ class ManagerController extends ActionController
         $table = 'sys_file_collection';
         $languageAspect = $this->context->getAspect('language');
         if (count($pageIds) > 0) {
-            /** @var $queryBuilder QueryBuilder */
-            $queryBuilder = $this->connectionPool->getQueryBuilderForTable($table);
             foreach ($pageIds as $pageId) {
+                /* a fresh QueryBuilder per page, because from() appends tables in Doctrine DBAL 4 */
+                $queryBuilder = $this->connectionPool->getQueryBuilderForTable($table);
                 /* load all file collections in default language and current language if set */
-                $fileCollections = $queryBuilder->select('*')->from($table)
-                    ->where($queryBuilder->expr()->eq('pid', $pageId),
-                        $queryBuilder->expr()->eq('hidden', 0),
-                        $queryBuilder->expr()->eq('deleted', 0),
-                        $queryBuilder->expr()->or(
-                            $queryBuilder->expr()->eq('sys_language_uid', $languageAspect->getId()),
-                            $queryBuilder->expr()->eq('sys_language_uid', 0)
+                $fileCollections = $queryBuilder->select('uid', 'l10n_parent')->from($table)
+                    ->where(
+                        $queryBuilder->expr()->eq('pid', $queryBuilder->createNamedParameter((int)$pageId, Connection::PARAM_INT)),
+                        $queryBuilder->expr()->eq('hidden', $queryBuilder->createNamedParameter(0, Connection::PARAM_INT)),
+                        $queryBuilder->expr()->eq('deleted', $queryBuilder->createNamedParameter(0, Connection::PARAM_INT)),
+                        $queryBuilder->expr()->in(
+                            'sys_language_uid',
+                            $queryBuilder->createNamedParameter(
+                                array_unique([0, (int)$languageAspect->getId()]),
+                                Connection::PARAM_INT_ARRAY
+                            )
                         )
                     )->orderBy('sorting')->executeQuery()->fetchAllAssociative();
                 if (count($fileCollections) > 0) {
