@@ -13,6 +13,8 @@ use TYPO3\CMS\Core\Database\ConnectionPool;
 #[UpgradeWizard('migrateFlexformWizard')]
 class MigrateFlexformWizard implements UpgradeWizardInterface
 {
+    use ListTypeColumnTrait;
+
     /**
      * @var OutputInterface
      */
@@ -84,6 +86,10 @@ class MigrateFlexformWizard implements UpgradeWizardInterface
      */
     public function executeUpdate(): bool
     {
+        /* nothing to migrate, if tt_content.list_type does not exist (anymore) */
+        if (!$this->listTypeColumnExists()) {
+            return true;
+        }
         $entries = $this->getEntriesToMigrate(false);
         if (count($entries) > 0) {
             $queryBuilder = $this->connectionPool->getQueryBuilderForTable($this->table);
@@ -113,7 +119,7 @@ class MigrateFlexformWizard implements UpgradeWizardInterface
      */
     public function updateNecessary(): bool
     {
-        return (bool)$this->getEntriesToMigrate();
+        return $this->listTypeColumnExists() && (bool)$this->getEntriesToMigrate();
     }
 
     /**

@@ -14,6 +14,8 @@ use TYPO3\CMS\Core\Service\FlexFormService;
 #[UpgradeWizard('migratePluginToContentElement')]
 class MigratePluginToContentElement implements UpgradeWizardInterface
 {
+    use ListTypeColumnTrait;
+
     /**
      * @var OutputInterface
      */
@@ -66,6 +68,10 @@ class MigratePluginToContentElement implements UpgradeWizardInterface
      */
     public function executeUpdate(): bool
     {
+        /* nothing to migrate, if tt_content.list_type does not exist (anymore) */
+        if (!$this->listTypeColumnExists()) {
+            return true;
+        }
         $entries = $this->getEntriesToMigrate(false);
 
         if (count($entries) > 0) {
@@ -102,7 +108,7 @@ class MigratePluginToContentElement implements UpgradeWizardInterface
      */
     public function updateNecessary(): bool
     {
-        return (bool)$this->getEntriesToMigrate();
+        return $this->listTypeColumnExists() && (bool)$this->getEntriesToMigrate();
     }
 
     /**
