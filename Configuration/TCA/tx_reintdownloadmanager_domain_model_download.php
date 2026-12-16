@@ -108,19 +108,25 @@ return [
             'exclude' => 1,
             'label' => 'LLL:EXT:reint_downloadmanager/Resources/Private/Language/locallang_db.xlf:tx_reintdownloadmanager_domain_model_download.sys_file_uid',
             'config' => [
-                'type' => 'input',
-                'size' => 30,
-                'eval' => 'trim'
+                'type' => 'number',
+                'size' => 10,
+                'default' => 0,
+                'range' => [
+                    'lower' => 0,
+                ],
             ],
         ],
         'downloads' => [
             'exclude' => 1,
             'label' => 'LLL:EXT:reint_downloadmanager/Resources/Private/Language/locallang_db.xlf:tx_reintdownloadmanager_domain_model_download.downloads',
             'config' => [
-                'type' => 'input',
-                'size' => 30,
-                'eval' => 'trim',
-                'searchable' => false
+                'type' => 'number',
+                'size' => 10,
+                'default' => 0,
+                'range' => [
+                    'lower' => 0,
+                ],
+                'searchable' => false,
             ],
         ],
     ],
