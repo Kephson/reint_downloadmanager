@@ -31,6 +31,7 @@ use BeechIt\FalSecuredownload\Security\CheckPermissions;
 use Doctrine\DBAL\Exception;
 use Psr\Http\Message\ResponseFactoryInterface;
 use Psr\Http\Message\ResponseInterface;
+use Symfony\Component\HttpFoundation\HeaderUtils;
 use RENOLIT\ReintDownloadmanager\Domain\Model\Download;
 use RENOLIT\ReintDownloadmanager\Domain\Repository\DownloadRepository;
 use TYPO3\CMS\Core\Context\Context;
@@ -790,6 +791,32 @@ class ManagerController extends ActionController
     }
 
     /**
+     * builds an "attachment" Content-Disposition header value (RFC 6266) with an
+     * ASCII fallback in "filename" and the UTF-8 name in "filename*" (RFC 5987)
+     *
+     * @param string $fileName
+     * @return string
+     */
+    protected function buildContentDisposition(string $fileName): string
+    {
+        /* remove control characters (header injection), path separators and characters invalid in file names */
+        $fileName = preg_replace('/[\x00-\x1F\x7F]/u', '', $fileName) ?? '';
+        $fileName = trim(str_replace(['/', '\\', '<', '>', ':', '"', '|', '?', '*'], '', $fileName));
+        if ($fileName === '' || !mb_check_encoding($fileName, 'UTF-8')) {
+            $fileName = 'download';
+        }
+
+        /* ASCII fallback for old clients: transliterate German umlauts, replace the rest */
+        $fallback = strtr($fileName, [
+            'ä' => 'ae', 'ö' => 'oe', 'ü' => 'ue', 'Ä' => 'Ae', 'Ö' => 'Oe', 'Ü' => 'Ue', 'ß' => 'ss',
+        ]);
+        $fallback = preg_replace('/[^\x20-\x7E]/u', '_', $fallback) ?? '';
+        $fallback = str_replace('%', '_', $fallback);
+
+        return HeaderUtils::makeDisposition(HeaderUtils::DISPOSITION_ATTACHMENT, $fileName, $fallback);
+    }
+
+    /**
      * returns the action to redirect to after a failed download,
      * depending on the plugin (content element) the request belongs to
      *
@@ -923,8 +950,6 @@ class ManagerController extends ActionController
         } else {
             if (is_file($privateUri)) {
                 $fileLen = (string)filesize($privateUri);
-                $invalidChars = ['<', '>', '?', '"', ':', '|', '\\', '/', '*', '&'];
-                $fileNameValid = str_replace($invalidChars, '', $fileName);
                 /* should be better than 'application/force-download' */
                 $cType = 'application/octet-stream';
 
@@ -936,7 +961,9 @@ class ManagerController extends ActionController
                     ->withHeader('Cache-Control', 'private, no-store, max-age=0')
                     ->withHeader('Pragma', 'no-cache')
                     ->withHeader('Expires', '0')
-                    ->withHeader('Content-Disposition', 'attachment; filename="' . $fileNameValid . '"')
+                    ->withHeader('Content-Disposition', $this->buildContentDisposition($fileName))
+                    /* the browser must not guess another type (e.g. text/html) from the content */
+                    ->withHeader('X-Content-Type-Options', 'nosniff')
                     ->withHeader('Content-Length', $fileLen)
                     ->withBody($this->streamFactory->createStreamFromFile($privateUri));
                 throw new PropagateResponseException($this->addSessionCookieToResponse($response), 200);
