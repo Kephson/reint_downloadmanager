@@ -17,17 +17,9 @@ I will fix the problems as soon as possible and send you feedback.
 
 .. important::
 
-   My plugins appears as **INVALID VALUE ("reintdownloadmanager_reintdlm")** after upgrade to version >= 3.2.0
+   Upgrading from a version older than 4.0.0
 
-  - Please check the upgrade wizard "EXT:reint_downloadmanager - Migrate Plugins to Content elements" in "Admin Tools -> Upgrade" to migrate the plugins to content elements.
-  - To remove the Switchable Controller Actions (future ready) the content elements have to be migrated
-
-
-.. important::
-
-   Flexforms are "broken" after upgrade to version >= 3.1.0
-
-  - Please check the upgrade wizard "EXT:reint_downloadmanager - Migrate Flexforms" in "Admin Tools -> Upgrade" to fix current flexforms.
-  - New action was introduced to download the files, the upgrade wizard will migrate the current flexform values to the new values
-
-
+   Version 6 does not contain the upgrade wizards "Migrate Flexforms" (3.1.0)
+   and "Migrate Plugins to Content elements" (3.2.0) anymore. Please update to
+   version 5.x on TYPO3 13.4 first and run these upgrade wizards in
+   "Admin Tools -> Upgrade" there, before updating to TYPO3 14 and version 6.
