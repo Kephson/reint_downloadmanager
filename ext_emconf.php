@@ -1,11 +1,10 @@
 <?php /** @noinspection PhpUndefinedVariableInspection */
-/* * *************************************************************
- * Extension Manager/Repository config file for ext "reint_downloadmanager".
+/*
+ * Extension configuration for the TYPO3 Extension Repository (TER).
  *
- * Manual updates:
- * Only the data in the array - everything else is removed by next
- * writing. "version" and "dependencies" must not be touched!
- * ************************************************************* */
+ * Deprecated since TYPO3 14.2: TYPO3 reads the metadata from composer.json
+ * ("version" and "providesPackages" in extra.typo3/cms), keep both files in sync.
+ */
 
 $EM_CONF[$_EXTKEY] = [
     'title' => 'Download manager',
@@ -15,11 +14,16 @@ $EM_CONF[$_EXTKEY] = [
     'constraints' => [
         'depends' => [
             'typo3' => '14.3.0-14.3.99',
+            'backend' => '14.3.0-14.3.99',
+            'extbase' => '14.3.0-14.3.99',
+            'fluid' => '14.3.0-14.3.99',
+            'frontend' => '14.3.0-14.3.99',
             'php' => '8.2.0-8.5.99',
         ],
         'conflicts' => [],
         'suggests' => [
             'fal_securedownload' => '',
+            'filemetadata' => '',
         ],
     ],
     'state' => 'stable',

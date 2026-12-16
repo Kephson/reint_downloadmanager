@@ -1,6 +1,6 @@
 {
 	"name": "renolit/reint-downloadmanager",
-	"description": "A simple download manager with different views of file collections as downloadable lists.",
+	"description": "Download manager - A simple download manager with different views of file collections as downloadable lists.",
 	"license": [
 		"GPL-2.0-or-later"
 	],
@@ -23,20 +23,22 @@
 		"php": "^8.2",
 		"typo3/cms-backend": "^14.3",
 		"typo3/cms-core": "^14.3",
-		"typo3/cms-frontend": "^14.3",
-		"typo3/cms-install": "^14.3"
+		"typo3/cms-extbase": "^14.3",
+		"typo3/cms-fluid": "^14.3",
+		"typo3/cms-frontend": "^14.3"
 	},
 	"require-dev": {
 		"ergebnis/composer-normalize": "^2.52",
 		"ssch/typo3-rector": "^3.14",
-		"typo3/cms-filemetadata": "^14.3"
+		"typo3/cms-filemetadata": "^14.3",
+		"typo3/cms-install": "^14.3"
 	},
 	"replace": {
 		"typo3-ter/reint-downloadmanager": "self.version"
 	},
 	"suggest": {
 		"beechit/fal-securedownload": "Access restriction for files in non-public storages, checked before each download",
-		"typo3/cms-filemetadata": "^14.3"
+		"typo3/cms-filemetadata": "Adds keywords to file metadata, which are used by the file search"
 	},
 	"autoload": {
 		"psr-4": {
@@ -58,7 +60,6 @@
 			"Package": {
 				"providesPackages": {}
 			},
-			"cms-package-dir": "{$vendor-dir}/typo3/cms",
 			"extension-key": "reint_downloadmanager",
 			"version": "6.0.0",
 			"web-dir": ".Build/web"
