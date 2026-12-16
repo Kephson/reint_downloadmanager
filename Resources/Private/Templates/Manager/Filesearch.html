@@ -24,7 +24,7 @@ Showing a input field to search for files, search is done with Vanilla JavaScrip
                                 <li data-filtertext="{collection.title} {r:SimpleDisplay(obj:'{collectionSearchStrings}',prop:'{i}')}" class="list-item list-group-item d-none">{collection.title}</li>
                                 <f:for each="{collection.items}" as="record">
                                     <li data-filtertext="{collection.title} {f:if(condition:'{record.properties.title}',then:'{record.properties.title}',else:'{record.properties.name}')}{f:if(condition:'{record.properties.keywords}',then:' {record.properties.keywords}')}" class="list-item list-group-item d-none">
-                                        <f:link.page target="_blank" additionalParams="{r:pluginArgArray(pluginParam:'{extAdditionalParams}',valueArray:'{downloaduid:\'{record.properties.file}\'}')}"><f:if condition="{record.properties.title}"><f:then>{record.properties.title}</f:then><f:else>{record.properties.name}</f:else></f:if> [{record.properties.extension -> r:format.strtolower()}]</f:link.page>
+                                        <f:link.action action="download" arguments="{downloaduid: record.properties.file}" target="_blank"><f:if condition="{record.properties.title}"><f:then>{record.properties.title}</f:then><f:else>{record.properties.name}</f:else></f:if> [{record.properties.extension -> r:format.strtolower()}]</f:link.action>
                                     </li>
                                 </f:for>
                             </ul>
