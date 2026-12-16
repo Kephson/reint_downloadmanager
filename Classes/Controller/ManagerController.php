@@ -867,7 +867,7 @@ class ManagerController extends ActionController
      * @throws PropagateResponseException
      * @throws UnknownObjectException
      */
-    protected function downloadAction(): ResponseInterface
+    public function downloadAction(): ResponseInterface
     {
         if ($this->request->hasArgument('downloaduid')) {
             /* never trust the request for the redirect target, see getReturnAction() */
