@@ -339,17 +339,6 @@ class ManagerController extends ActionController
     }
 
     /**
-     * action empty
-     * nothing selected in flexform
-     *
-     * @return ResponseInterface
-     */
-    public function emptyAction(): ResponseInterface
-    {
-        return $this->htmlResponse();
-    }
-
-    /**
      * check if there is a file download request
      *
      * @return ResponseInterface
