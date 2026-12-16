@@ -6,7 +6,7 @@ namespace RENOLIT\ReintDownloadmanager\Domain\Repository;
  *
  *  Copyright notice
  *
- *  (c) 2017-2020 Ephraim Härer <ephraim.haerer@renolit.com>, RENOLIT SE
+ *  (c) 2017-2026 Ephraim Härer <ephraim.haerer@renolit.com>, RENOLIT SE
  *
  *  All rights reserved
  *
@@ -37,10 +37,10 @@ class DownloadRepository extends Repository
 {
 
     /**
-     * @param integer $uid
-     * @return object
+     * @param int $uid
+     * @return ?object
      */
-    public function getOneBySysFileUid($uid)
+    public function getOneBySysFileUid(int $uid): ?object
     {
         $query = $this->createQuery();
         $query->matching(
@@ -52,13 +52,17 @@ class DownloadRepository extends Repository
     /**
      * find the top ten downloads ordered by the counter
      *
-     * @param integer $limit
+     * @param array $storagePids
+     * @param int $limit
      * @return object
      */
-    public function findTopDownloadList($limit = 10)
+    public function findTopDownloadList(array $storagePids = [], int $limit = 10): object
     {
 
         $query = $this->createQuery();
+        if (!empty($storagePids)) {
+            $query->getQuerySettings()->setStoragePageIds($storagePids);
+        }
         $query->setLimit($limit);
         $query->setOrderings(
             [
@@ -73,7 +77,7 @@ class DownloadRepository extends Repository
      *
      * @return object
      */
-    public function findAllWithoutPid()
+    public function findAllWithoutPid(): object
     {
         $query = $this->createQuery();
         $query->getQuerySettings()->setRespectStoragePage(false);

@@ -6,7 +6,7 @@ namespace RENOLIT\ReintDownloadmanager\Controller;
  *
  *  Copyright notice
  *
- *  (c) 2017-2020 Ephraim Härer <ephraim.haerer@renolit.com>, RENOLIT SE
+ *  (c) 2017-2026 Ephraim Härer <ephraim.haerer@renolit.com>, RENOLIT SE
  *
  *  All rights reserved
  *
@@ -27,17 +27,29 @@ namespace RENOLIT\ReintDownloadmanager\Controller;
  *  This copyright notice MUST APPEAR in all copies of the script!
  * ************************************************************* */
 
+use BeechIt\FalSecuredownload\Security\CheckPermissions;
+use Doctrine\DBAL\Exception;
+use Psr\Http\Message\ResponseFactoryInterface;
+use Psr\Http\Message\ResponseInterface;
 use RENOLIT\ReintDownloadmanager\Domain\Model\Download;
 use RENOLIT\ReintDownloadmanager\Domain\Repository\DownloadRepository;
-use TYPO3\CMS\Core\Collection\RecordCollectionRepository;
 use TYPO3\CMS\Core\Context\Context;
 use TYPO3\CMS\Core\Database\Query\QueryBuilder;
+use TYPO3\CMS\Core\Http\PropagateResponseException;
 use TYPO3\CMS\Core\Messaging\FlashMessage;
+use TYPO3\CMS\Core\Messaging\FlashMessageService;
+use TYPO3\CMS\Core\Resource\Exception\FileDoesNotExistException;
 use TYPO3\CMS\Core\Resource\File;
 use TYPO3\CMS\Core\Resource\FileCollectionRepository;
+use TYPO3\CMS\Core\Resource\FileReference;
 use TYPO3\CMS\Core\Resource\FileRepository;
 use TYPO3\CMS\Core\Resource\ResourceFactory;
+use TYPO3\CMS\Core\Session\UserSessionManager;
+use TYPO3\CMS\Core\Type\ContextualFeedbackSeverity;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
+use TYPO3\CMS\Extbase\Configuration\Exception\NoServerRequestGivenException;
+use TYPO3\CMS\Extbase\Persistence\Exception\IllegalObjectTypeException;
+use TYPO3\CMS\Extbase\Persistence\Exception\UnknownObjectException;
 use TYPO3\CMS\Extbase\Persistence\Generic\PersistenceManager;
 use TYPO3\CMS\Extbase\Utility\LocalizationUtility;
 use TYPO3\CMS\Core\Utility\ExtensionManagementUtility;
@@ -54,131 +66,137 @@ class ManagerController extends ActionController
     /**
      * feUserFileAccess
      *
-     * @var boolean
+     * @var bool
      */
-    protected $feUserFileAccess = true;
+    protected bool $feUserFileAccess = true;
 
     /**
      * persistenceManager
      *
      * @var PersistenceManager
      */
-    protected $persistenceManager;
+    protected PersistenceManager $persistenceManager;
 
     /**
      * downloadRepository
      *
-     * @var DownloadRepository
+     * @var ?DownloadRepository
      */
-    protected $downloadRepository = null;
-
-    /**
-     * @var RecordCollectionRepository
-     */
-    protected $collectionRepository;
+    protected ?DownloadRepository $downloadRepository = null;
 
     /**
      * @var FileCollectionRepository
      */
-    protected $fileCollectionRepository;
+    protected FileCollectionRepository $fileCollectionRepository;
 
     /**
      * @var FileRepository
      */
-    protected $fileRepository;
+    protected FileRepository $fileRepository;
 
     /**
      * Collections ids to display
      *
      * @var array
      */
-    protected $collectionIds = [];
+    protected array $collectionIds = [];
 
     /**
      * The loaded collections to display
      *
      * @var array
      */
-    protected $collections = [];
+    protected array $collections = [];
 
     /**
      * The collection search strings
      *
      * @var array
      */
-    protected $collectionSearchStrings = [];
+    protected array $collectionSearchStrings = [];
 
     /**
      * default TypoScript configuration
      *
      * @var array
      */
-    protected $defaultTsConfig = [
+    protected array $defaultTsConfig = [
         'includedefaultjs' => 1,
-        'includedefaultcss' => 1,
     ];
+
+
+    public function __construct(ResponseFactoryInterface $responseFactory, private readonly ConnectionPool $connectionPool, private readonly Context $context, private readonly FlashMessageService $flashMessageService, private readonly ResourceFactory $resourceFactory)
+    {
+        $this->responseFactory = $responseFactory;
+    }
 
     /**
      * initialize the controller
      *
      * @return void
+     * @throws NoServerRequestGivenException
      */
-    protected function initializeAction()
+    protected function initializeAction(): void
     {
         parent::initializeAction();
 
-        /* fallback to current pid if no storagePid is defined */
+        /* fallback to current pid or settings from FlexForm if no storagePid is defined */
         $configuration = $this->configurationManager->getConfiguration(ConfigurationManagerInterface::CONFIGURATION_TYPE_FRAMEWORK);
         if (empty($configuration['persistence']['storagePid'])) {
-            $currentPid = [];
-            $currentPid['persistence']['storagePid'] = $GLOBALS['TSFE']->id;
-            $this->configurationManager->setConfiguration(array_merge($configuration, $currentPid));
+            if (isset($this->settings['dfolder']) && $this->settings['dfolder'] > 0) {
+                $storagePids = $this->settings['dfolder'];
+            } else {
+                $pageArguments = $this->request->getAttribute('routing');
+                $storagePids = $pageArguments->getPageId();
+            }
+            $configuration['persistence']['storagePid'] = $storagePids;
+            $this->configurationManager->setConfiguration($configuration);
         }
 
-        /* check settings for css and js */
+        /* check settings for default JavaScript */
         if (isset($this->settings['includedefaultjs'])) {
             $this->defaultTsConfig['includedefaultjs'] = (int)$this->settings['includedefaultjs'];
         }
-        if (isset($this->settings['includedefaultcss'])) {
-            $this->defaultTsConfig['includedefaultcss'] = (int)$this->settings['includedefaultcss'];
-        }
-        $this->defaultTsConfig['topdtitle'] = $this->settings['topdtitle'];
-        $this->defaultTsConfig['searchplaceholder'] = $this->settings['searchplaceholder'];
-    }
 
-    public function injectCollectionRepository(
-        RecordCollectionRepository $collectionRepository
-    ) {
-        $this->collectionRepository = $collectionRepository;
+        /* other settings */
+        if (isset($this->settings['topdtitle'])) {
+            $this->defaultTsConfig['topdtitle'] = $this->settings['topdtitle'];
+        }
+        if (isset($this->settings['searchplaceholder'])) {
+            $this->defaultTsConfig['searchplaceholder'] = $this->settings['searchplaceholder'];
+        }
     }
 
     public function injectDownloadRepository(
         DownloadRepository $downloadRepository
-    ) {
+    ): void
+    {
         $this->downloadRepository = $downloadRepository;
     }
 
     public function injectFileCollectionRepository(
         FileCollectionRepository $fileCollectionRepository
-    ) {
+    ): void
+    {
         $this->fileCollectionRepository = $fileCollectionRepository;
     }
 
-    public function injectFileRepository(FileRepository $fileRepository)
+    public function injectFileRepository(FileRepository $fileRepository): void
     {
         $this->fileRepository = $fileRepository;
     }
 
     public function injectPersistenceManager(
         PersistenceManager $persistenceManager
-    ) {
+    ): void
+    {
         $this->persistenceManager = $persistenceManager;
     }
 
     /**
      * @return string
      */
-    protected function getUrlExtParam()
+    protected function getUrlExtParam(): string
     {
         return strtolower('tx_' . $this->request->getControllerExtensionName() . '_' . $this->request->getPluginName());
     }
@@ -187,12 +205,14 @@ class ManagerController extends ActionController
      * action list
      * displays a list with the defined file collections
      *
-     * @return void
+     * @return ResponseInterface
      */
-    public function listAction()
+    public function listAction(): ResponseInterface
     {
         /* check if there is a file download request */
-        $this->checkFileDownloadRequest();
+        if ($this->request->hasArgument('downloaduid')) {
+            return $this->checkFileDownloadRequest();
+        }
 
         /* load the configured collections from flexform */
         $this->loadCollectionsFromFlexform();
@@ -200,7 +220,7 @@ class ManagerController extends ActionController
         /* load the collections from database */
         $this->loadCollectionsFromDb();
 
-        $contentObject = $this->configurationManager->getContentObject()->data;
+        $contentObject = $this->request->getAttribute('currentContentObject');
 
         /* assign the data to fluid */
         $this->view->assignMultiple(
@@ -211,26 +231,36 @@ class ManagerController extends ActionController
                 'contentobj' => $contentObject,
             ]
         );
+
+        return $this->htmlResponse();
     }
 
     /**
      * action topdownloads
      * shows a list of the top downloads
      *
-     * @return void
+     * @return ResponseInterface
+     * @throws Exception
+     * @throws IllegalObjectTypeException
      */
-    public function topdownloadsAction()
+    public function topdownloadsAction(): ResponseInterface
     {
         /* check if there is a file download request */
-        $this->checkFileDownloadRequest();
+        if ($this->request->hasArgument('downloaduid')) {
+            return $this->checkFileDownloadRequest('topdownloads');
+        }
 
         /* remove old and deleted files */
         $this->cleanupTopDownloads();
 
+        $storagePids = [];
+        if (isset($this->settings['dfolder']) && !empty($this->settings['dfolder'])) {
+            $storagePids = explode(',', $this->settings['dfolder']);
+        }
         if (isset($this->settings['topdnum']) && (int)$this->settings['topdnum'] > 0) {
-            $files = $this->downloadRepository->findTopDownloadList((int)$this->settings['topdnum']);
+            $files = $this->downloadRepository->findTopDownloadList($storagePids, (int)$this->settings['topdnum']);
         } else {
-            $files = $this->downloadRepository->findTopDownloadList();
+            $files = $this->downloadRepository->findTopDownloadList($storagePids);
         }
 
         $filesArray = [];
@@ -247,7 +277,7 @@ class ManagerController extends ActionController
             }
         }
 
-        $contentObject = $this->configurationManager->getContentObject()->data;
+        $contentObject = $this->request->getAttribute('currentContentObject');
 
         /* assign the data to fluid */
         $this->view->assignMultiple(
@@ -258,18 +288,22 @@ class ManagerController extends ActionController
                 'contentobj' => $contentObject,
             ]
         );
+
+        return $this->htmlResponse();
     }
 
     /**
      * action filesearch
      * displays a search field for the defined file collections
      *
-     * @return void
+     * @return ResponseInterface
      */
-    public function filesearchAction()
+    public function filesearchAction(): ResponseInterface
     {
         /* check if there is a file download request */
-        $this->checkFileDownloadRequest();
+        if ($this->request->hasArgument('downloaduid')) {
+            return $this->checkFileDownloadRequest('filesearch');
+        }
 
         /* load the configured collections from flexform */
         $this->loadCollectionsFromFlexform();
@@ -280,7 +314,7 @@ class ManagerController extends ActionController
         /* write the search field for collection titles */
         $this->writeCollectionTitleSearchfield();
 
-        $contentObject = $this->configurationManager->getContentObject()->data;
+        $contentObject = $this->request->getAttribute('currentContentObject');
 
         /* assign the data to fluid */
         $this->view->assignMultiple(
@@ -292,31 +326,54 @@ class ManagerController extends ActionController
                 'contentobj' => $contentObject,
             ]
         );
+
+        return $this->htmlResponse();
     }
 
     /**
      * action empty
      * nothing selected in flexform
      *
-     * @return void
+     * @return ResponseInterface
      */
-    public function emptyAction()
+    public function emptyAction(): ResponseInterface
     {
+        return $this->htmlResponse();
+    }
 
+    /**
+     * check if there is a file download request
+     * @param string $action
+     *
+     * @return ResponseInterface
+     */
+    protected function checkFileDownloadRequest(string $action = 'list'): ResponseInterface
+    {
+        /* download file and exit */
+        $arguments = [
+            'downloaduid' => $this->request->getArgument('downloaduid'),
+            'actionfrom' => $action,
+        ];
+        $uri = $this->uriBuilder->uriFor('download', $arguments);
+        return $this->responseFactory->createResponse(307)->withHeader('Location', $uri);
     }
 
     /**
      * cleanup the top download table if file was deleted
+     * @throws IllegalObjectTypeException
+     * @throws Exception
      */
-    protected function cleanupTopDownloads()
+    protected function cleanupTopDownloads(): void
     {
         $topdownloads = $this->downloadRepository->findAllWithoutPid();
         /** @var $queryBuilder QueryBuilder */
-        $queryBuilder = GeneralUtility::makeInstance(ConnectionPool::class)->getQueryBuilderForTable('sys_file');
+        $queryBuilder = $this->connectionPool->getQueryBuilderForTable('sys_file');
         foreach ($topdownloads as $d) {
             $fileUid = $d->getSysFileUid();
-            $res = $queryBuilder->select('uid')->from('sys_file')->where($queryBuilder->expr()->eq('uid',
-                $fileUid))->execute()->fetch();
+            $res = $queryBuilder->select('uid')
+                ->from('sys_file')
+                ->where($queryBuilder->expr()->eq('uid', $fileUid))
+                ->executeQuery()->fetchAllAssociative();
             if (!$res) {
                 $this->downloadRepository->remove($d);
             }
@@ -328,9 +385,8 @@ class ManagerController extends ActionController
      * write a search field for each file collection as string
      * includes the *file titles*, *file extensions* and *file keywords*
      */
-    protected function writeCollectionTitleSearchfield()
+    protected function writeCollectionTitleSearchfield(): void
     {
-
         if (is_array($this->collections) && !empty($this->collections)) {
             foreach ($this->collections as $key => $col) {
                 $searchItems = [];
@@ -392,12 +448,10 @@ class ManagerController extends ActionController
      * @return void
      * @throws
      */
-    protected function loadCollectionsFromDb()
+    protected function loadCollectionsFromDb(): void
     {
-
         /* check if there are any collections */
         if (count($this->collectionIds) > 0) {
-            //$this->fileCollectionRepository->
             /* Get all existing collections */
             foreach ($this->collectionIds as $uid) {
                 $this->collections[] = $this->fileCollectionRepository->findByUid($uid);
@@ -417,7 +471,7 @@ class ManagerController extends ActionController
      *
      * @return true
      */
-    protected function loadCollectionsFromFlexform()
+    protected function loadCollectionsFromFlexform(): bool
     {
         /* check if single collections are set */
         if (isset($this->settings['lbpid']) && !empty($this->settings['lbpid'])) {
@@ -443,24 +497,24 @@ class ManagerController extends ActionController
      * @param array $pageIds
      * @throws
      */
-    protected function getCollectionsFromPages($pageIds)
+    protected function getCollectionsFromPages(array $pageIds): void
     {
         $table = 'sys_file_collection';
-        $languageAspect = GeneralUtility::makeInstance(Context::class)->getAspect('language');
+        $languageAspect = $this->context->getAspect('language');
         if (count($pageIds) > 0) {
             /** @var $queryBuilder QueryBuilder */
-            $queryBuilder = GeneralUtility::makeInstance(ConnectionPool::class)->getQueryBuilderForTable($table);
+            $queryBuilder = $this->connectionPool->getQueryBuilderForTable($table);
             foreach ($pageIds as $pageId) {
                 /* load all file collections in default language and current language if set */
                 $fileCollections = $queryBuilder->select('*')->from($table)
                     ->where($queryBuilder->expr()->eq('pid', $pageId),
                         $queryBuilder->expr()->eq('hidden', 0),
                         $queryBuilder->expr()->eq('deleted', 0),
-                        $queryBuilder->expr()->orX(
+                        $queryBuilder->expr()->or(
                             $queryBuilder->expr()->eq('sys_language_uid', $languageAspect->getId()),
                             $queryBuilder->expr()->eq('sys_language_uid', 0)
                         )
-                    )->orderBy('sorting')->execute()->fetchAll();
+                    )->orderBy('sorting')->executeQuery()->fetchAllAssociative();
                 if (count($fileCollections) > 0) {
                     foreach ($fileCollections as $col) {
                         if (!isset($this->collectionIds[$col['uid']])) {
@@ -479,83 +533,19 @@ class ManagerController extends ActionController
     /**
      * gets additional data for file collection
      *
-     * @param integer $uid
+     * @param int $uid
      * @param string $fieldname
      * @return string
+     * @throws Exception
      */
-    protected function getSysFileCollectionData($uid, $fieldname = 'description_frontend')
+    protected function getSysFileCollectionData(int $uid, string $fieldname = 'description_frontend'): string
     {
         $table = 'sys_file_collection';
-        /** @var $queryBuilder QueryBuilder */
-        $queryBuilder = GeneralUtility::makeInstance(ConnectionPool::class)->getQueryBuilderForTable($table);
+        $queryBuilder = $this->connectionPool->getQueryBuilderForTable($table);
         $res = $queryBuilder->select('*')->from($table)
             ->where($queryBuilder->expr()->eq('uid', $uid))
-            ->execute()->fetch();
-        return $res[$fieldname] ?? '';
-    }
-
-    /**
-     * check if there is a file download request
-     */
-    protected function checkFileDownloadRequest()
-    {
-        /* download file and exit */
-        if ($this->request->hasArgument('downloaduid')) {
-            $this->setDownload();
-        }
-    }
-
-    /**
-     * sends a file to download if download param is set
-     *
-     * @return void
-     * @throws
-     */
-    protected function setDownload()
-    {
-
-        if ($this->request->hasArgument('downloaduid')) {
-
-            $recordUid = (int)$this->request->getArgument('downloaduid');
-            $publicUri = '';
-            $fileName = '';
-            $fileModDate = '';
-
-            if (($recordUid > 0) && $this->isFileAvailable($recordUid)) {
-                /* @var $fileRepository ResourceFactory */
-                $fileRepository = $this->objectManager->get(ResourceFactory::class);
-                /* @var $file File */
-                $file = $fileRepository->getFileObject($recordUid);
-
-                $privateUri = '';
-                if (is_object($file)) {
-                    $publicUri = $file->getPublicUrl();
-                    $fileName = $file->getName();
-                    $fileModDate = $file->getProperty('tstamp');
-                    if (!$file->getStorage()->isPublic() && ExtensionManagementUtility::isLoaded('fal_securedownload')) {
-                        /* @var $checkPermissions \BeechIt\FalSecuredownload\Security\CheckPermissions */
-                        $checkPermissions = GeneralUtility::makeInstance(\BeechIt\FalSecuredownload\Security\CheckPermissions::class);
-                        $this->feUserFileAccess = $checkPermissions->checkFileAccessForCurrentFeUser($file);
-                    }
-                    $privateUri = $this->getPrivateUrlForNonPublic($file);
-                } else {
-                    $this->setFileNotFound();
-                }
-                if (!$file->isMissing() && is_file($privateUri) && $this->feUserFileAccess) {
-                    /* update counter or set new */
-                    $this->updateUserSessionDownloads($recordUid);
-                    $this->downloadFile($privateUri, $fileName, $publicUri, $fileModDate);
-                } else {
-                    if (!$this->feUserFileAccess) {
-                        $this->setFileNoAccess();
-                    } else {
-                        $this->setFileNotFound();
-                    }
-                }
-            } else {
-                $this->setFileNotFound();
-            }
-        }
+            ->executeQuery()->fetchAllAssociative();
+        return $res[0][$fieldname] ?? '';
     }
 
     /**
@@ -564,7 +554,7 @@ class ManagerController extends ActionController
      * @param File $file
      * @return string
      */
-    protected function getPrivateUrlForNonPublic(File $file)
+    protected function getPrivateUrlForNonPublic(File $file): string
     {
         $storageConfiguration = $file->getStorage()->getConfiguration();
         $storageBasePath = $storageConfiguration['basePath'];
@@ -572,9 +562,9 @@ class ManagerController extends ActionController
     }
 
     /**
-     * sets the flashmessage for not found file
+     * sets the FlashMessage for not found file
      */
-    protected function setFileNotFound()
+    protected function setFileNotFound(): void
     {
         $errorFlashMessage = LocalizationUtility::translate('fileNotFound',
             $this->request->getControllerExtensionKey());
@@ -582,9 +572,9 @@ class ManagerController extends ActionController
     }
 
     /**
-     * sets the flashmessage for not found file
+     * sets the FlashMessage for not found file
      */
-    protected function setFileNoAccess()
+    protected function setFileNoAccess(): void
     {
         $errorFlashMessage = LocalizationUtility::translate('fileNoAccess',
             $this->request->getControllerExtensionKey());
@@ -592,33 +582,35 @@ class ManagerController extends ActionController
     }
 
     /**
-     * write the flash messages to flash message queue
+     * write the FlashMessages to flash message queue
      *
      * @param string $errorFlashMessage
      * @return void
      * @throws
      */
-    protected function writeFlashMessage($errorFlashMessage)
+    protected function writeFlashMessage(string $errorFlashMessage): void
     {
         $errorFlashMessageObject = new FlashMessage(
-            $errorFlashMessage, '', FlashMessage::ERROR
+            $errorFlashMessage, '', ContextualFeedbackSeverity::ERROR
         );
-        $this->controllerContext->getFlashMessageQueue()->enqueue($errorFlashMessageObject);
+        $flashMessageService = $this->flashMessageService;
+        $messageQueue = $flashMessageService->getMessageQueueByIdentifier();
+        $messageQueue->addMessage($errorFlashMessageObject);
     }
 
     /**
-     * @param integer $uid
-     * @return boolean
+     * @param int $uid
+     * @return bool
+     * @throws Exception
      */
-    protected function isFileAvailable($uid)
+    protected function isFileAvailable(int $uid): bool
     {
         $table = 'sys_file';
-        /** @var $queryBuilder QueryBuilder */
-        $queryBuilder = GeneralUtility::makeInstance(ConnectionPool::class)->getQueryBuilderForTable($table);
+        $queryBuilder = $this->connectionPool->getQueryBuilderForTable($table);
         $existingFileRecord = $queryBuilder->select('uid')->from($table)
             ->where($queryBuilder->expr()->eq('uid', $uid))
-            ->execute()->fetch();
-        if (is_array($existingFileRecord)) {
+            ->executeQuery()->fetchOne();
+        if ($uid === $existingFileRecord) {
             return true;
         } else {
             return false;
@@ -632,17 +624,17 @@ class ManagerController extends ActionController
      * @param bool $fileModDate
      * @return string
      */
-    protected function checkPublicUriForParams($publicUri, $fileModDate = false)
+    protected function checkPublicUriForParams(string $publicUri, bool $fileModDate = false): string
     {
-
-        if (ExtensionManagementUtility::isLoaded('reint_file_timestamp') || stripos($publicUri, '?') !== false) {
+        /* do not add timestamp if EXT:reint_file_timestamp is installed */
+        if (ExtensionManagementUtility::isLoaded('reint_file_timestamp')) {
+            $uri = $publicUri;
+        } elseif (stripos($publicUri, '?') > 0 && $fileModDate) {
             $uri = $publicUri . '&v=' . $fileModDate;
+        } elseif (stripos($publicUri, '?') === false && $fileModDate) {
+            $uri = $publicUri . '?v=' . $fileModDate;
         } else {
-            if ($fileModDate) {
-                $uri = $publicUri . '?v=' . $fileModDate;
-            } else {
-                $uri = $publicUri;
-            }
+            $uri = $publicUri;
         }
 
         return $uri;
@@ -651,18 +643,21 @@ class ManagerController extends ActionController
     /**
      * stores the download of a file in the user session
      *
-     * @param integer $recordUid
-     * @throws
+     * @param int $recordUid
+     * @throws IllegalObjectTypeException
+     * @throws UnknownObjectException
      */
-    protected function updateUserSessionDownloads($recordUid)
+    protected function updateUserSessionDownloads(int $recordUid): void
     {
         $countEntry = $this->downloadRepository->getOneBySysFileUid($recordUid);
-
-        $sessionData = $GLOBALS['TSFE']->fe_user->getKey('ses', 'reint_downloadmanager');
+        $loginType = 'FE';
+        $userSessionManager = UserSessionManager::create($loginType);
+        $session = $userSessionManager->createAnonymousSession();
+        $sessionData = $session->get('reint_downloadmanager');
 
         $newEntry = false;
         if (!$countEntry) {
-            $countEntry = $this->objectManager->get(Download::class);
+            $countEntry = GeneralUtility::makeInstance(Download::class);
             $countEntry->setSysFileUid($recordUid);
             $countEntry->setDownloads(0);
             $newEntry = true;
@@ -693,19 +688,106 @@ class ManagerController extends ActionController
         $this->persistenceManager->persistAll();
 
         /*$sessionData = []; to reset session */
-        $GLOBALS['TSFE']->fe_user->setKey('ses', 'reint_downloadmanager', $sessionData);
-        $GLOBALS['TSFE']->fe_user->storeSessionData();
+        $session->set('reint_downloadmanager', $sessionData);
+    }
+
+    /**
+     * sends a file to download if download param is set
+     *
+     * @return ResponseInterface
+     * @throws Exception
+     * @throws FileDoesNotExistException
+     * @throws IllegalObjectTypeException
+     * @throws PropagateResponseException
+     * @throws UnknownObjectException
+     */
+    protected function downloadAction(): ResponseInterface
+    {
+        if ($this->request->hasArgument('downloaduid') && $this->request->hasArgument('actionfrom')) {
+            $returnToAction = $this->request->getArgument('actionfrom');
+            $recordUid = (int)$this->request->getArgument('downloaduid');
+
+            $this->loadCollectionsFromFlexform();
+            $this->loadCollectionsFromDb();
+            $files = [];
+            foreach ($this->collections as $collection) {
+                /** @var FileReference|File $fileObject */
+                foreach ($collection as $fileObject) {
+                    $fUid = null;
+                    if ($fileObject instanceof File) {
+                        $fUid = $fileObject->getUid();
+                    }
+                    if ($fileObject instanceof FileReference) {
+                        $fUid = $fileObject->getOriginalFile()->getUid();
+                    }
+                    if ($fUid === null) {
+                        continue;
+                    }
+                    $files[$fUid] = $fUid;
+                }
+            }
+            if (!in_array($recordUid, $files)) {
+                $this->setFileNotFound();
+                return $this->redirect('list');
+            }
+
+            $publicUri = '';
+            $fileName = '';
+            $fileModDate = '';
+
+            if (($recordUid > 0) && $this->isFileAvailable($recordUid)) {
+                $fileRepository = $this->resourceFactory;
+                $file = $fileRepository->getFileObject($recordUid);
+
+                $privateUri = '';
+                if (is_object($file)) {
+                    $publicUri = $file->getPublicUrl();
+                    $fileName = $file->getName();
+                    $fileModDate = $file->getProperty('tstamp');
+                    if (!$file->getStorage()->isPublic() && ExtensionManagementUtility::isLoaded('fal_securedownload')) {
+                        /** @var $checkPermissions CheckPermissions */
+                        $checkPermissions = GeneralUtility::makeInstance(CheckPermissions::class);
+                        $this->feUserFileAccess = $checkPermissions->checkFileAccessForCurrentFeUser($file);
+                    }
+                    $privateUri = $this->getPrivateUrlForNonPublic($file);
+                } else {
+                    $this->setFileNotFound();
+                    return $this->redirect($returnToAction);
+                }
+                if (!$file->isMissing() && is_file($privateUri) && $this->feUserFileAccess) {
+                    /* update counter or set new */
+                    $this->updateUserSessionDownloads($recordUid);
+                    return $this->downloadFile($privateUri, $fileName, $publicUri, $fileModDate);
+                } else {
+                    if (!$this->feUserFileAccess) {
+                        $this->setFileNoAccess();
+                        return $this->redirect($returnToAction);
+                    } else {
+                        $this->setFileNotFound();
+                        return $this->redirect($returnToAction);
+                    }
+                }
+            } else {
+                $this->setFileNotFound();
+                return $this->redirect('list');
+            }
+        }
+        return $this->responseFactory->createResponse();
     }
 
     /**
      * set download headers and download a file
+     * @see https://brot.krue.ml/extbase-controller-action-responses-in-typo3
      *
      * @param string $privateUri
      * @param string $fileName
      * @param string $publicUri
      * @param bool $fileModDate
+     *
+     * @return ResponseInterface
+     * @throws PropagateResponseException
      */
-    protected function downloadFile($privateUri, $fileName, $publicUri, $fileModDate = true)
+    protected function downloadFile(string $privateUri, string $fileName, string $publicUri, bool $fileModDate = true): ResponseInterface
     {
         /* check if there is a setting to redirect only to the file */
         if (isset($this->settings['redirecttofile']) && (int)$this->settings['redirecttofile'] === 1) {
@@ -716,14 +798,13 @@ class ManagerController extends ActionController
             } else {
                 $fullPublicUri = GeneralUtility::locationHeaderUrl($publicUri);
             }
-            header('Location: ' . $fullPublicUri);
+            return $this->redirectToUri($fullPublicUri);
         } else {
             if (is_file($privateUri)) {
-
-                $fileLen = filesize($privateUri);
+                $fileLen = (string)filesize($privateUri);
                 $ext = strtolower(substr(strrchr($fileName, '.'), 1));
-                $invalid_chars = ['<', '>', '?', '"', ':', '|', '\\', '/', '*', '&'];
-                $fileName_valid = str_replace($invalid_chars, '', $fileName);
+                $invalidChars = ['<', '>', '?', '"', ':', '|', '\\', '/', '*', '&'];
+                $fileNameValid = str_replace($invalidChars, '', $fileName);
 
                 switch ($ext) {
 
@@ -745,25 +826,18 @@ class ManagerController extends ActionController
                         break;
                 }
 
-                $headers = [
-                    'Pragma' => 'public',
-                    'Expires' => -1,
-                    'Cache-Control' => 'public',
-                    'Content-Type' => $cType,
-                    'Content-Disposition' => 'attachment; filename="' . $fileName_valid . '"',
-                    'Content-Length' => $fileLen
-                ];
-
-                /* set to remove wrong headers which crashed some files (e.g. xls, dot, ...) */
-                ob_clean();
-                foreach ($headers as $header => $data) {
-                    $this->response->setHeader($header, $data);
-                }
-                $this->response->sendHeaders();
-
-                @readfile($privateUri);
+                $response = $this->responseFactory->createResponse()
+                    ->withHeader('Content-Type', $cType)
+                    ->withHeader('Pragma', 'public')
+                    ->withHeader('Expires', '-1')
+                    ->withHeader('Cache-Control', 'public')
+                    ->withHeader('Content-Disposition', 'attachment; filename="' . $fileNameValid . '"')
+                    ->withHeader('Content-Length', $fileLen)
+                    ->withBody($this->streamFactory->createStreamFromFile($privateUri));
+                throw new PropagateResponseException($response, 200);
             }
         }
-        exit();
+
+        return $this->responseFactory->createResponse();
     }
 }

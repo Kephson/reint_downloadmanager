@@ -6,7 +6,7 @@ namespace RENOLIT\ReintDownloadmanager\Domain\Model;
  *
  *  Copyright notice
  *
- *  (c) 2017-2020 Ephraim Härer <ephraim.haerer@renolit.com>, RENOLIT SE
+ *  (c) 2017-2026 Ephraim Härer <ephraim.haerer@renolit.com>, RENOLIT SE
  *
  *  All rights reserved
  *
@@ -38,23 +38,23 @@ class Download extends AbstractEntity
     /**
      * sysFileUid
      *
-     * @var integer
+     * @var int
      */
-    protected $sysFileUid = 0;
+    protected int $sysFileUid = 0;
 
     /**
      * downloads
      *
-     * @var integer
+     * @var int
      */
-    protected $downloads = 0;
+    protected int $downloads = 0;
 
     /**
      * Returns the sysFileUid
      *
-     * @return integer $sysFileUid
+     * @return int $sysFileUid
      */
-    public function getSysFileUid()
+    public function getSysFileUid(): int
     {
         return $this->sysFileUid;
     }
@@ -62,10 +62,10 @@ class Download extends AbstractEntity
     /**
      * Sets the sysFileUid
      *
-     * @param integer $sysFileUid
+     * @param int $sysFileUid
      * @return void
      */
-    public function setSysFileUid($sysFileUid)
+    public function setSysFileUid(int $sysFileUid): void
     {
         $this->sysFileUid = $sysFileUid;
     }
@@ -73,9 +73,9 @@ class Download extends AbstractEntity
     /**
      * Returns the downloads
      *
-     * @return integer $downloads
+     * @return int $downloads
      */
-    public function getDownloads()
+    public function getDownloads(): int
     {
         return $this->downloads;
     }
@@ -86,7 +86,7 @@ class Download extends AbstractEntity
      * @param string $downloads
      * @return void
      */
-    public function setDownloads($downloads)
+    public function setDownloads(string $downloads): void
     {
         $this->downloads = $downloads;
     }

@@ -11,15 +11,132 @@
 ChangeLog
 =========
 
-- **09.09.2020** -> 3.0.6
+- **06.07.2026** -> 6.0.0
 
-  - bugfix update, fixes #18
+  - TYPO3 14 compatibility
+
+-----------------------
+
+- **06.07.2026** -> 5.0.3
+
+  - small cleanup
+
+-----------------------
+
+- **12.06.2025** -> 5.0.2
+
+  - fixed download bug with file collections when selecting "folder from storage", see issue #38
+
+-----------------------
+
+- **19.05.2025** -> 5.0.1
+
+  - Security fix - please update
+
+-----------------------
+
+- **16.01.2025** -> 5.0.0
+
+  - initial release for TYPO3 13.4
+
+-----------------------
+
+- **09.01.2025** -> 4.0.1
+
+  - [BUGFIX] fixed downloads when creating response object
+  - thanks to @Bunnyfield
+
+-----------------------
+
+- **05.11.2023** -> 4.0.0
+
+  - initial release for TYPO3 12.4
+  - migrated plugins, wizards, etc for TYPO3 12
+
+-----------------------
+
+- **15.09.2022** -> 3.2.4
+
+  - updated documentation with migration information
+  - updated fallback for storagePid in top downloads view
+
+-----------------------
+
+- **14.09.2022** -> 3.2.3
+
+  - removed unused field in Flexform of top downloads
+  - updated fallback for storagePid to FlexForm values if there is no storage Pid in TSconfig or TypoScript setup defined
+
+-----------------------
+
+- **13.09.2022** -> 3.2.2
+
+  - updated backend layout templates to fix view in TYPO3 v10
+
+-----------------------
+
+- **12.09.2022** -> 3.2.1
+
+  - improved migration wizard to migrate plugin to content element
+
+-----------------------
+
+- **07.09.2022** -> 3.2.0
+
+  - [bugfix] fixed problems with PHP 8.0 and 8.1
+  - [bugfix] updated Flexforms and fixed some bugs
+  - [feature] updated all templates to Bootstrap 5
+  - [feature] removed jQuery mobile and did the search with Vanilla JavaScript
+  - cleaned coding and removed old code
+  - disabled plugin by default (switchable controller actions)
+  - enable only content elements for different views by default
+  - updated documentation to latest version with screens of TYPO3 11.5
+
+-----------------------
+
+- **05.04.2022** -> 3.1.1
+
+  - fixed redirect to file with correct function
+
+-----------------------
+
+- **02.04.2022** -> 3.1.0
+
+  - added FlexForm upgrade wizard to migrate controller actions to new config
+  - moved download part to own action
+  - IMPORTANT: check the upgrade wizard in "Admin Tools -> Upgrade" to fix current flexforms!
+
+-----------------------
+
+- **30.03.2022** -> master
+
+  - removed breaking https://docs.typo3.org/c/typo3/cms-core/main/en-us/Changelog/11.0/Breaking-91909-SysCollectionDatabaseTablesMovedIntoExternalExtension.html
+  - fixed output of @readfile
+
+-----------------------
+
+- **15.03.2022** -> master
+
+  - first basic release for TYPO3 11.5 in master
+
+-----------------------
+
+- **26.08.2021** -> master
+
+  - migrated TCA and updated classes
+  - new release is TYPO3 10 only
+
+-----------------------
+
+- **21.02.2021** -> 3.0.6
+
   - added description field for sys_file_collection
 
 -----------------------
 
 - **05.05.2020** -> 3.0.4, 3.0.5
 
+  - bugfix update, fixes #18
   - bugfix update, fixes #13
   - fixed wrong loading of collection description
 

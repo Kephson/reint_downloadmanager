@@ -1,71 +1,56 @@
 <?php
-/** @noinspection PhpFullyQualifiedNameUsageInspection */
-if (!defined('TYPO3_MODE')) {
+
+use TYPO3\CMS\Core\Utility\GeneralUtility;
+use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
+use TYPO3\CMS\Extbase\Utility\ExtensionUtility;
+use RENOLIT\ReintDownloadmanager\Controller\ManagerController;
+use RENOLIT\ReintDownloadmanager\Hooks\SetPageCacheHook;
+
+if (!defined('TYPO3')) {
     die('Access denied.');
 }
 
-(static function ($extKey = 'reint_downloadmanager', $iconIdentifier = 'reint-dm-icon') {
+(static function ($extKey = 'reint_downloadmanager') {
     /***************
      * Make the extension configuration accessible
      */
-    $extensionConfiguration = \TYPO3\CMS\Core\Utility\GeneralUtility::makeInstance(
-        \TYPO3\CMS\Core\Configuration\ExtensionConfiguration::class
+    $extensionConfiguration = GeneralUtility::makeInstance(
+        ExtensionConfiguration::class
     );
     $dmManagerPackageConfiguration = $extensionConfiguration->get($extKey);
 
-    $extensionName = 'RENOLIT.' . $extKey;
-    \TYPO3\CMS\Extbase\Utility\ExtensionUtility::configurePlugin(
-        $extensionName,
-        'Reintdlm',
-        [
-            'Manager' => 'list, topdownloads, empty, filesearch',
-        ],
-        [],
-        \TYPO3\CMS\Extbase\Utility\ExtensionUtility::PLUGIN_TYPE_PLUGIN
-    );
-    \TYPO3\CMS\Extbase\Utility\ExtensionUtility::configurePlugin(
-        $extensionName,
+    ExtensionUtility::configurePlugin(
+        $extKey,
         'DmList',
         [
-            'Manager' => 'list',
+            ManagerController::class => 'list, download',
         ],
-        [],
-        \TYPO3\CMS\Extbase\Utility\ExtensionUtility::PLUGIN_TYPE_CONTENT_ELEMENT
+        [
+            ManagerController::class => 'download',
+        ]
     );
-    \TYPO3\CMS\Extbase\Utility\ExtensionUtility::configurePlugin(
-        $extensionName,
+    ExtensionUtility::configurePlugin(
+        $extKey,
         'DmTopdownloads',
         [
-            'Manager' => 'topdownloads',
+            ManagerController::class => 'topdownloads, download',
         ],
-        [],
-        \TYPO3\CMS\Extbase\Utility\ExtensionUtility::PLUGIN_TYPE_CONTENT_ELEMENT
+        [
+            ManagerController::class => 'download',
+        ]
     );
-    \TYPO3\CMS\Extbase\Utility\ExtensionUtility::configurePlugin(
-        $extensionName,
+    ExtensionUtility::configurePlugin(
+        $extKey,
         'DmFilesearch',
         [
-            'Manager' => 'filesearch',
+            ManagerController::class => 'filesearch, download',
         ],
-        [],
-        \TYPO3\CMS\Extbase\Utility\ExtensionUtility::PLUGIN_TYPE_CONTENT_ELEMENT
+        [
+            ManagerController::class => 'download',
+        ]
     );
 
     $GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['t3lib/cache/frontend/class.t3lib_cache_frontend_variablefrontend.php']['set'][$extKey] =
-        \RENOLIT\ReintDownloadmanager\Hooks\SetPageCacheHook::class . '->set';
+        SetPageCacheHook::class . '->set';
 
-    /***************
-     * Register Icons
-     */
-    $iconRegistry = \TYPO3\CMS\Core\Utility\GeneralUtility::makeInstance(\TYPO3\CMS\Core\Imaging\IconRegistry::class);
-    $iconRegistry->registerIcon(
-        'reint-dm-icon',
-        \TYPO3\CMS\Core\Imaging\IconProvider\SvgIconProvider::class,
-        ['source' => 'EXT:' . $extKey . '/ext_icon.svg']
-    );
-
-    /* add a default pageTS if allowed in extension configuration */
-    if (!(bool)$dmManagerPackageConfiguration['disableDefaultPageTs']) {
-        \TYPO3\CMS\Core\Utility\ExtensionManagementUtility::addPageTSConfig('<INCLUDE_TYPOSCRIPT: source="FILE:EXT:' . $extKey . '/Configuration/TsConfig/Default.tsconfig">');
-    }
 })();
