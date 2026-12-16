@@ -1,5 +1,13 @@
 <?php
 
+/*
+ * This file is part of the TYPO3 extension "reint_downloadmanager".
+ *
+ * (c) 2017-2026 Ephraim Härer, RENOLIT SE
+ *
+ * SPDX-License-Identifier: GPL-2.0-or-later
+ */
+
 declare(strict_types=1);
 
 namespace RENOLIT\ReintDownloadmanager\Updates;
