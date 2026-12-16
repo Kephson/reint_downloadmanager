@@ -4,7 +4,6 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
 use TYPO3\CMS\Extbase\Utility\ExtensionUtility;
 use RENOLIT\ReintDownloadmanager\Controller\ManagerController;
-use RENOLIT\ReintDownloadmanager\Hooks\SetPageCacheHook;
 
 if (!defined('TYPO3')) {
     die('Access denied.');
@@ -49,8 +48,4 @@ if (!defined('TYPO3')) {
             ManagerController::class => 'download',
         ]
     );
-
-    $GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['t3lib/cache/frontend/class.t3lib_cache_frontend_variablefrontend.php']['set'][$extKey] =
-        SetPageCacheHook::class . '->set';
-
 })();
