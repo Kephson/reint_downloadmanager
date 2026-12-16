@@ -33,15 +33,17 @@ use TYPO3\CMS\Core\Utility\ExtensionManagementUtility;
                          rowDescription,
                     --div--;LLL:EXT:core/Resources/Private/Language/Form/locallang_tabs.xlf:extended,'
                 ]),
+                /* FlexForm only for this content type (addPiFlexFormValue() is deprecated in TYPO3 v14) */
+                'columnsOverrides' => [
+                    'pi_flexform' => [
+                        'config' => [
+                            'ds' => 'FILE:EXT:' . $extKey . '/Configuration/FlexForms/ContentElements/ListView.xml',
+                        ],
+                    ],
+                ],
             ],
         ],
     ]);
-
-    ExtensionManagementUtility::addPiFlexFormValue(
-        '*',
-        'FILE:EXT:' . $extKey . '/Configuration/FlexForms/ContentElements/ListView.xml',
-        $contentType
-    );
 
     ExtensionManagementUtility::addTcaSelectItem(
         $tablename,
