@@ -27,7 +27,9 @@ There are three types of file collections:
 *  **Selection of single files:** you choose each file
 *  **Folder from storage:** all files of a folder, new files are added
    automatically
-*  **Category:** all files with the selected category
+*  **Category:** all files with the selected category. Assign the category in the
+   tab "Categories" of the file. This way, a file can be part of several file
+   collections, and new files are added without changing the file collection
 
 .. figure:: ../Images/User/collection_files.png
    :width: 700px
@@ -85,7 +87,8 @@ List of downloads
 ^^^^^^^^^^^^^^^^^
 
 Select single file collections, or a folder or page to show all file collections
-in it. Both can be combined, the single file collections are shown first.
+in it. Both can be combined, the single file collections are shown first. The icons show
+the type of each file collection: single files, folder or category.
 
 .. figure:: ../Images/User/settings_list.png
    :width: 700px

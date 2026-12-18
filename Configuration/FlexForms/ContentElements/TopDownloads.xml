@@ -30,6 +30,7 @@
                     <settings.dfolder>
                         <exclude>0</exclude>
                         <label>LLL:EXT:reint_downloadmanager/Resources/Private/Language/locallang.xlf:dfolder</label>
+                        <description>LLL:EXT:reint_downloadmanager/Resources/Private/Language/locallang.xlf:dfolder.hint</description>
                         <config>
                             <type>group</type>
                             <allowed>pages</allowed>

@@ -13,6 +13,7 @@ declare(strict_types=1);
 namespace RENOLIT\ReintDownloadmanager\Service;
 
 use Doctrine\DBAL\Exception;
+use Psr\Log\LoggerInterface;
 use TYPO3\CMS\Core\Context\Context;
 use TYPO3\CMS\Core\Context\Exception\AspectNotFoundException;
 use TYPO3\CMS\Core\Context\LanguageAspect;
@@ -22,6 +23,7 @@ use TYPO3\CMS\Core\Database\Query\QueryBuilder;
 use TYPO3\CMS\Core\Database\Query\Restriction\FrontendRestrictionContainer;
 use TYPO3\CMS\Core\Domain\Repository\PageRepository;
 use TYPO3\CMS\Core\Resource\Collection\AbstractFileCollection;
+use TYPO3\CMS\Core\Resource\Exception\FileDoesNotExistException;
 use TYPO3\CMS\Core\Resource\Exception\ResourceDoesNotExistException;
 use TYPO3\CMS\Core\Resource\File;
 use TYPO3\CMS\Core\Resource\FileCollectionRepository;
@@ -41,6 +43,7 @@ final readonly class CollectionLoader
         private Context $context,
         private FileCollectionRepository $fileCollectionRepository,
         private PageRepository $pageRepository,
+        private LoggerInterface $logger,
     ) {}
 
     /**
@@ -161,7 +164,15 @@ final readonly class CollectionLoader
         if (!$collection instanceof AbstractFileCollection) {
             return null;
         }
-        $collection->loadContents();
+        try {
+            $collection->loadContents();
+        } catch (FileDoesNotExistException $e) {
+            /* e.g. a category is still assigned to the metadata of a removed file, show the files loaded so far */
+            $this->logger->warning(
+                'The files of the file collection {uid} could not be loaded completely: {message}',
+                ['uid' => $uid, 'message' => $e->getMessage()]
+            );
+        }
 
         return $collection;
     }

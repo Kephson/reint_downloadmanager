@@ -255,11 +255,55 @@ final class ManagerControllerTest extends AbstractDownloadManagerTestCase
     public function changedFileTitleIsShownImmediately(): void
     {
         self::assertStringContainsString('Alpha Title', $this->getBody('/list'));
-        $metadataUid = (int)$this->getConnectionPool()->getConnectionForTable('sys_file_metadata')
-            ->select(['uid'], 'sys_file_metadata', ['file' => self::FILE_ALPHA])->fetchOne();
 
-        $this->saveRecord('sys_file_metadata', $metadataUid, ['title' => 'Changed title']);
+        $this->saveRecord('sys_file_metadata', $this->getMetadataUid(self::FILE_ALPHA), ['title' => 'Changed title']);
         self::assertStringContainsString('Changed title', $this->getBody('/list'));
+    }
+
+    #[Test]
+    public function filesOfCategoryAreShownAndDelivered(): void
+    {
+        $this->createCategoryCollection();
+        foreach (['/list', '/search'] as $path) {
+            self::assertStringContainsString('By category', $this->getBody($path));
+            self::assertArrayNotHasKey(self::FILE_WITHOUT_COLLECTION, $this->getDownloadLinks($path));
+        }
+
+        $this->saveRecord('sys_file_metadata', $this->getMetadataUid(self::FILE_WITHOUT_COLLECTION), ['categories' => '1']);
+
+        self::assertArrayHasKey(self::FILE_WITHOUT_COLLECTION, $this->getDownloadLinks('/search'));
+        $this->request($this->getDownloadLink('/list', self::FILE_WITHOUT_COLLECTION));
+        self::assertSame([self::FILE_WITHOUT_COLLECTION => 1], $this->getCounters());
+        self::assertArrayHasKey(self::FILE_WITHOUT_COLLECTION, $this->getDownloadLinks('/top'));
+    }
+
+    #[Test]
+    public function removedFileOfCategoryDoesNotBreakTheList(): void
+    {
+        $this->createCategoryCollection();
+        $this->saveRecord('sys_file_metadata', $this->getMetadataUid(self::FILE_WITHOUT_COLLECTION), ['categories' => '1']);
+        $this->getConnectionPool()->getConnectionForTable('sys_file')
+            ->delete('sys_file', ['uid' => self::FILE_WITHOUT_COLLECTION]);
+
+        $body = $this->getBody('/list');
+        self::assertStringContainsString('By category', $body);
+        self::assertStringContainsString('Static EN', $body);
+    }
+
+    private function createCategoryCollection(): void
+    {
+        $this->getConnectionPool()->getConnectionForTable('sys_category')
+            ->insert('sys_category', ['uid' => 1, 'pid' => 0, 'title' => 'Category']);
+        $this->getConnectionPool()->getConnectionForTable('sys_file_collection')->insert(
+            'sys_file_collection',
+            ['uid' => 20, 'pid' => 2, 'title' => 'By category', 'type' => 'category', 'category' => 1, 'sorting' => 99]
+        );
+    }
+
+    private function getMetadataUid(int $fileUid): int
+    {
+        return (int)$this->getConnectionPool()->getConnectionForTable('sys_file_metadata')
+            ->select(['uid'], 'sys_file_metadata', ['file' => $fileUid])->fetchOne();
     }
 
     /**

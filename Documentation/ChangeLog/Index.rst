@@ -12,6 +12,10 @@ ChangeLog
   - added the events ``BeforeFileDownloadEvent`` and
     ``AfterDownloadCountedEvent`` for other extensions, see
     :ref:`developer-events`
+  - file collections with a category have their own icon, and the content elements
+    explain the types of file collections, see :ref:`user-collections`
+  - a removed file which is still assigned to a category does not cause an error
+    anymore
 
 -----------------------
 

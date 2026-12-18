@@ -36,4 +36,7 @@ defined('TYPO3') or die();
      * would be sorting by creation date. The "sorting" column is created by TYPO3 automatically.
      */
     $GLOBALS['TCA'][$table]['ctrl']['sortby'] = 'sorting';
+
+    /* collections with a category have the icon of a folder by default */
+    $GLOBALS['TCA'][$table]['ctrl']['typeicon_classes']['category'] ??= 'mimetypes-x-sys_category';
 })('sys_file_collection');

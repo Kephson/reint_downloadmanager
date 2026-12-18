@@ -23,6 +23,7 @@
                     <settings.lbpid>
                         <exclude>0</exclude>
                         <label>LLL:EXT:reint_downloadmanager/Resources/Private/Language/locallang.xlf:lbrpid</label>
+                        <description>LLL:EXT:reint_downloadmanager/Resources/Private/Language/locallang.xlf:lbrpid.hint</description>
                         <config>
                             <type>group</type>
                             <allowed>sys_file_collection</allowed>
@@ -33,8 +34,8 @@
                     </settings.lbpid>
                     <settings.dfolder>
                         <exclude>0</exclude>
-                        <label>LLL:EXT:reint_downloadmanager/Resources/Private/Language/locallang.xlf:dfolder
-                        </label>
+                        <label>LLL:EXT:reint_downloadmanager/Resources/Private/Language/locallang.xlf:dfolder</label>
+                        <description>LLL:EXT:reint_downloadmanager/Resources/Private/Language/locallang.xlf:dfolder.hint</description>
                         <config>
                             <type>group</type>
                             <allowed>pages</allowed>

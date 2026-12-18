@@ -28,8 +28,14 @@
 			<trans-unit id="lbrpid">
 				<source>Select single file collections to display</source>
 			</trans-unit>
+			<trans-unit id="lbrpid.hint">
+				<source>File collections can contain selected files, the files of a folder or all files of a category. Create them in the module "Records".</source>
+			</trans-unit>
 			<trans-unit id="dfolder">
 				<source>Select a folder or page with file collections</source>
+			</trans-unit>
+			<trans-unit id="dfolder.hint">
+				<source>Shows all file collections which are stored there, also the ones with the files of a folder or category.</source>
 			</trans-unit>
 			<trans-unit id="topdnum">
 				<source>Number of items to display (default: 10)</source>
