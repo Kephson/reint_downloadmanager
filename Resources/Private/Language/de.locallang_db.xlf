@@ -20,6 +20,30 @@
 				<source>Description (used in frontend of website)</source>
 				<target state="translated">Beschreibung (wird im Frontend der Website angezeigt)</target>
 			</trans-unit>
+			<trans-unit id="sys_file_collection.files_sorting">
+				<source>Order of the files</source>
+				<target state="translated">Reihenfolge der Dateien</target>
+			</trans-unit>
+			<trans-unit id="sys_file_collection.files_sorting.hint">
+				<source>Order in the list of downloads and the file search.</source>
+				<target state="translated">Reihenfolge in der Downloadliste und der Dateisuche.</target>
+			</trans-unit>
+			<trans-unit id="sys_file_collection.files_sorting.default">
+				<source>Default (like selected or by file name)</source>
+				<target state="translated">Standard (wie ausgewählt oder nach Dateiname)</target>
+			</trans-unit>
+			<trans-unit id="sys_file_collection.files_sorting.title">
+				<source>By title</source>
+				<target state="translated">Nach Titel</target>
+			</trans-unit>
+			<trans-unit id="sys_file_collection.files_sorting.date_desc">
+				<source>By date, newest first</source>
+				<target state="translated">Nach Datum, neueste zuerst</target>
+			</trans-unit>
+			<trans-unit id="sys_file_collection.files_sorting.date_asc">
+				<source>By date, oldest first</source>
+				<target state="translated">Nach Datum, älteste zuerst</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

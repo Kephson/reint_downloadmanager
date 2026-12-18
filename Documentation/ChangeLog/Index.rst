@@ -7,6 +7,10 @@ ChangeLog
 
 - **18.12.2026** -> 6.2.0
 
+  The database schema has to be updated, see
+  :ref:`changes in version 6.2 <admin-updates-62>`.
+
+  - the files of each file collection can be sorted by title or date
   - added a site set, the options can be changed in the settings of the site, see
     :ref:`configuration-site-set`. The static template still works
   - added the events ``BeforeFileDownloadEvent`` and

@@ -39,8 +39,8 @@ Backend user groups need these permissions:
 *  **Tables:** modify "File collection" and "File Reference"
 *  **Page content types:** "List of downloads", "Top downloads view" and
    "Downloads file search", if the content types are restricted
-*  **Excluded fields:** "Description (used in frontend of website)" of the file
-   collection
+*  **Excluded fields:** "Description (used in frontend of website)" and "Order of
+   the files" of the file collection
 *  Access to the folder with the file collections and a file mount for the files
 
 
@@ -77,6 +77,17 @@ Upgrade from 5.x (TYPO3 13.4) to 6.x (TYPO3 14.3)
       vendor/bin/typo3 upgrade:run renolitReintDownloadmanagerCTypeMigration
 
 #. Flush all caches.
+
+
+.. _admin-updates-62:
+
+Changes in version 6.2
+^^^^^^^^^^^^^^^^^^^^^^
+
+*  File collections have a new field "Order of the files". **Update the database
+   schema** directly after the update, see step 4 above. The downloads are not
+   shown without this field.
+*  Give editors access to the new field, see :ref:`admin-permissions`.
 
 
 .. _admin-updates-61:
@@ -186,6 +197,8 @@ Changes to file collections
 The extension changes the table ``sys_file_collection`` for all file collections
 of the installation:
 
+*  **Order of the files:** the new field ``files_sorting``, only used by this
+   extension.
 *  **Manual sorting:** file collections get a ``sorting`` field and can be
    sorted in the module "Records". The download list and the file
    search use this order for collections loaded from pages or folders. Without

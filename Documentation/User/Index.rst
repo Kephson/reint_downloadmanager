@@ -37,6 +37,17 @@ There are three types of file collections:
 
    File collection with single files
 
+The field "Order of the files" sets the order in the list of downloads and in the
+file search:
+
+*  **Default:** single files in the order of the file collection, files of a
+   folder by file name
+*  **By title:** in alphabetical order. The file name is used for files without
+   title
+*  **By date:** the date of the last change, newest or oldest files first
+
+Translated file collections use the order of the default language.
+
 The text in the field "Description (used in frontend of website)" is shown above
 the files in the list of downloads.
 
@@ -179,7 +190,8 @@ FAQ
 Is it possible to set the order of the file collections?
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 Yes. Sort the file collections of a folder in the module "Records". The order of
-single file collections can be changed in the content element.
+single file collections can be changed in the content element. The order of the
+files is a setting of each file collection, see :ref:`user-collections`.
 
 Why are my changes or new files not visible on the website?
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

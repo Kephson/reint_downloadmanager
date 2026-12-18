@@ -16,6 +16,24 @@
 			<trans-unit id="sys_file_collection.description_frontend">
 				<source>Description (used in frontend of website)</source>
 			</trans-unit>
+			<trans-unit id="sys_file_collection.files_sorting">
+				<source>Order of the files</source>
+			</trans-unit>
+			<trans-unit id="sys_file_collection.files_sorting.hint">
+				<source>Order in the list of downloads and the file search.</source>
+			</trans-unit>
+			<trans-unit id="sys_file_collection.files_sorting.default">
+				<source>Default (like selected or by file name)</source>
+			</trans-unit>
+			<trans-unit id="sys_file_collection.files_sorting.title">
+				<source>By title</source>
+			</trans-unit>
+			<trans-unit id="sys_file_collection.files_sorting.date_desc">
+				<source>By date, newest first</source>
+			</trans-unit>
+			<trans-unit id="sys_file_collection.files_sorting.date_asc">
+				<source>By date, oldest first</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

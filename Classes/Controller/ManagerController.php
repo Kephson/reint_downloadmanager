@@ -27,6 +27,7 @@ use TYPO3\CMS\Core\Resource\Exception\FileDoesNotExistException;
 use TYPO3\CMS\Core\Resource\FileInterface;
 use TYPO3\CMS\Core\Resource\ResourceFactory;
 use TYPO3\CMS\Core\Routing\PageArguments;
+use TYPO3\CMS\Core\Site\Entity\SiteLanguage;
 use TYPO3\CMS\Core\Type\ContextualFeedbackSeverity;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Extbase\Configuration\ConfigurationManagerInterface;
@@ -259,8 +260,11 @@ class ManagerController extends ActionController
      */
     protected function loadConfiguredCollections(): array
     {
+        $language = $this->request->getAttribute('language');
+
         return $this->collectionLoader->loadCollections(
-            $this->collectionLoader->getConfiguredCollectionUids($this->settings)
+            $this->collectionLoader->getConfiguredCollectionUids($this->settings),
+            $language instanceof SiteLanguage ? $language->getLocale()->getName() : ''
         );
     }
 

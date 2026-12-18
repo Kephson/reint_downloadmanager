@@ -260,6 +260,49 @@ final class ManagerControllerTest extends AbstractDownloadManagerTestCase
         self::assertStringContainsString('Changed title', $this->getBody('/list'));
     }
 
+    /**
+     * @return array<string, array{string, string, int[]}>
+     */
+    public static function fileSortingDataProvider(): array
+    {
+        return [
+            'default' => ['/list', '', [self::FILE_ALPHA, self::FILE_UMLAUT, self::FILE_FORBIDDEN_TYPE]],
+            'unknown value' => ['/list', 'unknown', [self::FILE_ALPHA, self::FILE_UMLAUT, self::FILE_FORBIDDEN_TYPE]],
+            'title' => ['/list', 'title', [self::FILE_UMLAUT, self::FILE_FORBIDDEN_TYPE, self::FILE_ALPHA]],
+            'newest first, same date by title' => ['/list', 'date_desc', [self::FILE_UMLAUT, self::FILE_FORBIDDEN_TYPE, self::FILE_ALPHA]],
+            'oldest first, same date by title' => ['/list', 'date_asc', [self::FILE_FORBIDDEN_TYPE, self::FILE_ALPHA, self::FILE_UMLAUT]],
+            'search' => ['/search', 'title', [self::FILE_UMLAUT, self::FILE_FORBIDDEN_TYPE, self::FILE_ALPHA]],
+        ];
+    }
+
+    /**
+     * @param int[] $expected
+     */
+    #[DataProvider('fileSortingDataProvider')]
+    #[Test]
+    public function filesAreSortedAsConfiguredInCollection(string $path, string $sorting, array $expected): void
+    {
+        $connection = $this->getConnectionPool()->getConnectionForTable('sys_file_metadata');
+        $titles = [self::FILE_ALPHA => 'File 10', self::FILE_UMLAUT => 'Äpfel', self::FILE_FORBIDDEN_TYPE => 'File 2'];
+        foreach ($titles as $fileUid => $title) {
+            $connection->update('sys_file_metadata', ['title' => $title], ['file' => $fileUid]);
+        }
+        touch($this->getPathOfFile(self::FILE_UMLAUT), 1750000000);
+        $connection->update('sys_file', ['modification_date' => 1750000000], ['uid' => self::FILE_UMLAUT]);
+        $connection->update('sys_file_collection', ['files_sorting' => $sorting], ['uid' => 1]);
+
+        self::assertSame($expected, array_values(array_intersect(array_keys($this->getDownloadLinks($path)), $expected)));
+    }
+
+    #[Test]
+    public function translationUsesFileSortingOfDefaultLanguage(): void
+    {
+        $this->saveRecord('sys_file_collection', 1, ['files_sorting' => 'title']);
+
+        self::assertSame('title', $this->getConnectionPool()->getConnectionForTable('sys_file_collection')
+            ->select(['files_sorting'], 'sys_file_collection', ['uid' => 4])->fetchOne());
+    }
+
     #[Test]
     public function filesOfCategoryAreShownAndDelivered(): void
     {

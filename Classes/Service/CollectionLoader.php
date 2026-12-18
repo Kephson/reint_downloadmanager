@@ -44,6 +44,7 @@ final readonly class CollectionLoader
         private FileCollectionRepository $fileCollectionRepository,
         private PageRepository $pageRepository,
         private LoggerInterface $logger,
+        private FileSorter $fileSorter,
     ) {}
 
     /**
@@ -75,24 +76,27 @@ final readonly class CollectionLoader
     }
 
     /**
-     * loads the collections including their files and the frontend description,
+     * loads the collections including their sorted files and the frontend description,
      * unavailable collections (deleted, hidden) are skipped
      *
      * @param int[] $uids
+     * @param string $locale used to sort the files by title, e.g. "de-DE"
      * @return list<AbstractFileCollection>
      * @throws Exception
      */
-    public function loadCollections(array $uids): array
+    public function loadCollections(array $uids, string $locale = ''): array
     {
-        /* the frontend description is not loaded by the core, fetch it for all collections at once */
-        $descriptions = $this->getFrontendDescriptions($uids);
+        /* these fields are not loaded by the core, fetch them for all collections at once */
+        $additionalFields = $this->getAdditionalFields($uids);
         $collections = [];
         foreach ($uids as $uid) {
             $collection = $this->loadCollection($uid);
             if ($collection === null) {
                 continue;
             }
-            $collection->setDescription($descriptions[(int)$collection->getIdentifier()] ?? '');
+            $fields = $additionalFields[(int)$collection->getIdentifier()] ?? [];
+            $collection->setDescription((string)($fields['description_frontend'] ?? ''));
+            $this->fileSorter->sort($collection, (string)($fields['files_sorting'] ?? ''), $locale);
             $collections[] = $collection;
         }
 
@@ -286,17 +290,17 @@ final readonly class CollectionLoader
 
     /**
      * @param int[] $uids
-     * @return array<int, string> description by collection uid
+     * @return array<int, array<string, mixed>> fields of this extension by collection uid
      * @throws Exception
      */
-    private function getFrontendDescriptions(array $uids): array
+    private function getAdditionalFields(array $uids): array
     {
         if ($uids === []) {
             return [];
         }
         $queryBuilder = $this->connectionPool->getQueryBuilderForTable(self::TABLE);
         $rows = $queryBuilder
-            ->select('uid', 'description_frontend')
+            ->select('uid', 'description_frontend', 'files_sorting')
             ->from(self::TABLE)
             ->where(
                 $queryBuilder->expr()->in(
@@ -307,11 +311,6 @@ final readonly class CollectionLoader
             ->executeQuery()
             ->fetchAllAssociative();
 
-        $descriptions = [];
-        foreach ($rows as $row) {
-            $descriptions[(int)$row['uid']] = (string)($row['description_frontend'] ?? '');
-        }
-
-        return $descriptions;
+        return array_column($rows, null, 'uid');
     }
 }

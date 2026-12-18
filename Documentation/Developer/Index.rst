@@ -162,6 +162,7 @@ views are cached, the action ``download`` is not. The work is done by services i
 
 - ``CollectionLoader``: loads the file collections of the content element and
   checks if a file is part of them
+- ``FileSorter``: sorts the files of a file collection
 - ``FileDeliveryService``: checks the access to a file and creates the response
 - ``DownloadCounter``: counts each file once per session of a visitor
 - ``TopDownloadsLoader``: loads the files with the most downloads
