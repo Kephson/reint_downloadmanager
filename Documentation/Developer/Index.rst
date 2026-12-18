@@ -108,6 +108,25 @@ file search, your CSS has to define at least these two classes:
    }
 
 
+.. _developer-local-environment:
+
+Local environment
+-----------------
+
+The repository contains a configuration for `ddev <https://ddev.com>`_. This
+installs TYPO3 with the extension, file collections and pages for all content
+elements in English and German:
+
+.. code-block:: bash
+
+   ddev start
+   ddev install-typo3
+
+The URLs and the login for the backend are shown at the end. An existing
+installation is only replaced with ``ddev install-typo3 --force``, which deletes
+the database and the folder :file:`config/sites/main`.
+
+
 .. _developer-tests:
 
 Tests

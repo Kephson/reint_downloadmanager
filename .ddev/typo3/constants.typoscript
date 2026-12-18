@@ -1,0 +1,11 @@
+@import 'EXT:reint_downloadmanager/Configuration/TypoScript/constants.typoscript'
+
+[page["uid"] in [13, 15]]
+  plugin.tx_reintdownloadmanager.settings.redirecttofile = 1
+[end]
+[page["uid"] == 15]
+  plugin.tx_reintdownloadmanager.settings.addfiletstamp = 1
+[end]
+[page["uid"] == 16]
+  plugin.tx_reintdownloadmanager.settings.fileinfo = icon,size,date,description
+[end]

@@ -93,6 +93,8 @@ class DownloadRepository extends Repository
         $query->setOrderings(
             [
                 'downloads' => QueryInterface::ORDER_DESCENDING,
+                /* defined order of files with the same number of downloads */
+                'uid' => QueryInterface::ORDER_ASCENDING,
             ]
         );
         return $query->execute();

@@ -52,6 +52,7 @@ node_modules/
 .sass-cache/
 
 /.Build/*
+/config/
 /.php-cs-fixer.cache
 /.phpunit.result.cache
 /Documentation-GENERATED-temp/

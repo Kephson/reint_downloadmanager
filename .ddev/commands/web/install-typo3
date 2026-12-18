@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+
+## Description: Install TYPO3 with test data for the download manager (deletes the database with --force)
+## Usage: install-typo3 [--force]
+## Example: "ddev install-typo3" or "ddev install-typo3 --force"
+## ProjectTypes: typo3
+## ExecRaw: true
+
+set -euo pipefail
+
+cd /var/www/html
+TYPO3=.Build/bin/typo3
+ADMIN_PASSWORD="${TYPO3_SETUP_ADMIN_PASSWORD:-Password.1}"
+
+if [[ "${1:-}" != "" && "${1:-}" != "--force" ]]; then
+    echo "Unknown option: $1. Usage: ddev install-typo3 [--force]" >&2
+    exit 1
+fi
+
+TABLES=$(mysql -h db -u root -proot -N -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = 'db'")
+if [[ "${1:-}" != "--force" ]] && { [[ "$TABLES" != "0" ]] || [[ -f config/system/settings.php ]]; }; then
+    echo "TYPO3 is already installed or the database is not empty." >&2
+    echo "\"ddev install-typo3 --force\" deletes the database and the configuration (settings.php and the site \"main\") and installs it again." >&2
+    echo "Run \"ddev snapshot\" before, if you want to keep the data." >&2
+    exit 1
+fi
+
+composer install --no-interaction
+
+mysql -h db -u root -proot -e "DROP DATABASE IF EXISTS db; CREATE DATABASE db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+rm -rf config/system/settings.php config/sites/main var/cache
+
+# the password is passed as variable, so it is not part of the process list
+TYPO3_DB_PASSWORD=db TYPO3_SETUP_ADMIN_PASSWORD="$ADMIN_PASSWORD" "$TYPO3" setup --no-interaction --force \
+    --driver=mysqli --host=db --port=3306 --dbname=db --username=db \
+    --admin-username=admin --admin-email=admin@example.com \
+    --project-name="Download manager" --server-type=apache
+"$TYPO3" extension:setup
+
+mkdir -p config/sites/main
+sed "s#%BASE%#${DDEV_PRIMARY_URL}/#" .ddev/typo3/site.yaml > config/sites/main/config.yaml
+cp .ddev/typo3/constants.typoscript .ddev/typo3/setup.typoscript config/sites/main/
+
+php .ddev/typo3/testdata.php
+"$TYPO3" cache:flush
+
+cat <<INFO
+
+TYPO3 is ready
+  Frontend: ${DDEV_PRIMARY_URL}/ (German: ${DDEV_PRIMARY_URL}/de/)
+  Backend:  ${DDEV_PRIMARY_URL}/typo3/ - user "admin", password "${ADMIN_PASSWORD}"
+INFO

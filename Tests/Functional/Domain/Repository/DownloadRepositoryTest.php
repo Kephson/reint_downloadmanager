@@ -68,4 +68,21 @@ final class DownloadRepositoryTest extends AbstractDownloadManagerTestCase
         self::assertSame([self::FILE_FOLDER_BETA], $find($all, 1));
         self::assertSame([self::FILE_ALPHA], $find([self::FILE_ALPHA], 10));
     }
+
+    #[Test]
+    public function topDownloadsWithSameCounterAreSortedByUid(): void
+    {
+        $connection = $this->getConnectionPool()->getConnectionForTable(self::COUNTER_TABLE);
+        $connection->insert(self::COUNTER_TABLE, ['uid' => 5, 'pid' => 0, 'sys_file_uid' => self::FILE_GERMAN, 'downloads' => 5]);
+        $connection->insert(self::COUNTER_TABLE, ['uid' => 4, 'pid' => 0, 'sys_file_uid' => self::FILE_UMLAUT, 'downloads' => 5]);
+
+        $downloads = $this->get(DownloadRepository::class)
+            ->findTopDownloadList([self::FILE_GERMAN, self::FILE_UMLAUT, self::FILE_ALPHA], 10)
+            ->toArray();
+
+        self::assertSame(
+            [self::FILE_ALPHA, self::FILE_UMLAUT, self::FILE_GERMAN],
+            array_map(static fn($download): int => $download->getSysFileUid(), $downloads)
+        );
+    }
 }
