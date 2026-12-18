@@ -15,13 +15,18 @@ namespace RENOLIT\ReintDownloadmanager\Service;
 use Doctrine\DBAL\Exception;
 use Generator;
 use TYPO3\CMS\Core\Context\Context;
+use TYPO3\CMS\Core\Context\Exception\AspectNotFoundException;
+use TYPO3\CMS\Core\Context\LanguageAspect;
 use TYPO3\CMS\Core\Database\Connection;
 use TYPO3\CMS\Core\Database\ConnectionPool;
+use TYPO3\CMS\Core\Database\Query\Restriction\FrontendRestrictionContainer;
+use TYPO3\CMS\Core\Domain\Repository\PageRepository;
 use TYPO3\CMS\Core\Resource\Collection\AbstractFileCollection;
 use TYPO3\CMS\Core\Resource\Exception\ResourceDoesNotExistException;
 use TYPO3\CMS\Core\Resource\File;
 use TYPO3\CMS\Core\Resource\FileCollectionRepository;
 use TYPO3\CMS\Core\Resource\FileReference;
+use TYPO3\CMS\Core\Schema\LanguageMarker;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 
 /**
@@ -35,6 +40,7 @@ final class CollectionLoader
         private readonly ConnectionPool $connectionPool,
         private readonly Context $context,
         private readonly FileCollectionRepository $fileCollectionRepository,
+        private readonly PageRepository $pageRepository,
     ) {}
 
     /**
@@ -54,11 +60,11 @@ final class CollectionLoader
         foreach (GeneralUtility::intExplode(',', (string)($settings['dfolder'] ?? ''), true) as $pageId) {
             foreach ($this->getCollectionRowsOfPage($pageId) as $row) {
                 $uid = (int)$row['uid'];
-                if (isset($uids[$uid])) {
-                    continue;
+                if (isset($row['_LOCALIZED_UID'])) {
+                    /* show only the translated collection and not the one in default language, too */
+                    unset($uids[$uid]);
+                    $uid = (int)$row['_LOCALIZED_UID'];
                 }
-                /* show only the translated collection and not its parent in default language, too */
-                unset($uids[(int)$row['l10n_parent']]);
                 $uids[$uid] = $uid;
             }
         }
@@ -162,31 +168,54 @@ final class CollectionLoader
     }
 
     /**
-     * collections of a page in default language and in the current language
+     * Collections of a page, translated to the current language: "_LOCALIZED_UID" is set if there is a
+     * translation (also of a fallback language). Collections without translation are always kept, even
+     * if the site language is configured with "strict" fallback.
      *
      * @return list<array<string, mixed>>
-     * @throws Exception
+     * @throws Exception|AspectNotFoundException
      */
     private function getCollectionRowsOfPage(int $pageId): array
     {
-        $languageId = (int)$this->context->getPropertyFromAspect('language', 'id');
-        $queryBuilder = $this->connectionPool->getQueryBuilderForTable(self::TABLE);
+        /** @var LanguageAspect $currentLanguage */
+        $currentLanguage = $this->context->getAspect('language');
+        $languageAspect = new LanguageAspect(
+            $currentLanguage->getId(),
+            $currentLanguage->getId(),
+            LanguageAspect::OVERLAYS_MIXED,
+            $currentLanguage->getFallbackChain()
+        );
 
-        return $queryBuilder
-            ->select('uid', 'l10n_parent')
+        $queryBuilder = $this->connectionPool->getQueryBuilderForTable(self::TABLE);
+        $queryBuilder->setRestrictions(GeneralUtility::makeInstance(FrontendRestrictionContainer::class, $this->context));
+        $rows = $queryBuilder
+            ->select('uid', 'pid', 'sys_language_uid', 'l10n_parent')
             ->from(self::TABLE)
             ->where(
                 $queryBuilder->expr()->eq('pid', $queryBuilder->createNamedParameter($pageId, Connection::PARAM_INT)),
-                $queryBuilder->expr()->eq('hidden', $queryBuilder->createNamedParameter(0, Connection::PARAM_INT)),
-                $queryBuilder->expr()->eq('deleted', $queryBuilder->createNamedParameter(0, Connection::PARAM_INT)),
+                /* default language, all languages and collections which only exist in the current language */
+                $queryBuilder->expr()->eq('l10n_parent', $queryBuilder->createNamedParameter(0, Connection::PARAM_INT)),
                 $queryBuilder->expr()->in(
                     'sys_language_uid',
-                    $queryBuilder->createNamedParameter(array_unique([0, $languageId]), Connection::PARAM_INT_ARRAY)
+                    $queryBuilder->createNamedParameter(
+                        array_unique([LanguageMarker::ALL_LANGUAGES, LanguageMarker::DEFAULT_LANGUAGE, $languageAspect->getId()]),
+                        Connection::PARAM_INT_ARRAY
+                    )
                 )
             )
             ->orderBy('sorting')
             ->executeQuery()
             ->fetchAllAssociative();
+
+        $translatedRows = [];
+        foreach ($rows as $row) {
+            $translatedRow = $this->pageRepository->getLanguageOverlay(self::TABLE, $row, $languageAspect);
+            if ($translatedRow !== null) {
+                $translatedRows[] = $translatedRow;
+            }
+        }
+
+        return $translatedRows;
     }
 
     /**
