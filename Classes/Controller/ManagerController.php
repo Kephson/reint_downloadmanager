@@ -21,6 +21,7 @@ use RENOLIT\ReintDownloadmanager\Service\TopDownloadsLoader;
 use TYPO3\CMS\Core\Http\PropagateResponseException;
 use TYPO3\CMS\Core\Resource\Collection\AbstractFileCollection;
 use TYPO3\CMS\Core\Resource\Exception\FileDoesNotExistException;
+use TYPO3\CMS\Core\Resource\FileInterface;
 use TYPO3\CMS\Core\Resource\ResourceFactory;
 use TYPO3\CMS\Core\Type\ContextualFeedbackSeverity;
 use TYPO3\CMS\Extbase\Configuration\ConfigurationManagerInterface;
@@ -263,68 +264,32 @@ class ManagerController extends ActionController
     }
 
     /**
-     * write a search field for each file collection as string
-     * includes the *file titles*, *file extensions* and *file keywords*
+     * search text for the title line of each collection, contains of every file:
+     * title (or name), extension (once per collection) and keywords
      *
      * @param AbstractFileCollection[] $collections
-     * @return array<int, string>
+     * @return array<int, string> search text by collection key
      */
     protected function getCollectionSearchStrings(array $collections): array
     {
-        $collectionSearchStrings = [];
-        if (!empty($collections)) {
-            foreach ($collections as $key => $col) {
-                $searchItems = [];
-                foreach ($col as $file) {
-                    if (is_object($file)) {
-                        /* check if there is a title set for file */
-                        if (method_exists($file, 'getTitle')) {
-                            $title = $file->getTitle();
-                        } else {
-                            if ($file->hasProperty('title')) {
-                                $title = $file->getProperty('title');
-                            } else {
-                                $title = '';
-                            }
-                        }
-                        /* check if there is a filename set for file */
-                        if (method_exists($file, 'getName')) {
-                            $name = $file->getName();
-                        } else {
-                            if ($file->hasProperty('name')) {
-                                $name = $file->getProperty('name');
-                            } else {
-                                $name = '';
-                            }
-                        }
-                        /* add title and name to search string if not empty */
-                        if (!empty($title)) {
-                            $searchItems[] = $title;
-                        } else {
-                            if (!empty($name)) {
-                                $searchItems[] = $name;
-                            }
-                        }
-                        $fileExt = $file->getExtension();
-                        $fileExtLower = strtolower($fileExt);
-                        if (!empty($fileExt) && !isset($searchItems[$fileExtLower])) {
-                            $searchItems[$fileExtLower] = $fileExt;
-                        }
-                        /* check if there are keywords for the file and add them, too */
-                        if ($file->hasProperty('keywords')) {
-                            $keywords = $file->getProperty('keywords');
-                            if (!empty($keywords) && $keywords !== null) {
-                                $searchItems[] = $keywords;
-                            }
-                        }
-                    }
-                }
-                $searchItemString = implode(' ', $searchItems);
-                $collectionSearchStrings[$key] = $searchItemString;
+        $searchStrings = [];
+        foreach ($collections as $key => $collection) {
+            $terms = [];
+            /** @var FileInterface $file */
+            foreach ($collection as $file) {
+                $terms[] = $this->getFileProperty($file, 'title') ?: $file->getName();
+                $terms['extension-' . strtolower($file->getExtension())] ??= $file->getExtension();
+                $terms[] = $this->getFileProperty($file, 'keywords');
             }
+            $searchStrings[$key] = implode(' ', array_filter($terms));
         }
 
-        return $collectionSearchStrings;
+        return $searchStrings;
+    }
+
+    private function getFileProperty(FileInterface $file, string $property): string
+    {
+        return $file->hasProperty($property) ? (string)$file->getProperty($property) : '';
     }
 
     /**
