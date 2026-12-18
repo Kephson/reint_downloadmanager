@@ -1,54 +1,12 @@
 <?xml version="1.0" encoding="utf-8" standalone="yes" ?>
-<xliff version="1.0">
-	<file source-language="en" target-language="de" datatype="plaintext" original="messages" date="2015-02-13T13:47:45Z"
-		  product-name="reint_downloadmanager">
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+	<file source-language="en" target-language="de" datatype="plaintext" original="EXT:reint_downloadmanager/Resources/Private/Language/locallang.xlf"
+		  date="2026-12-18T00:00:00Z" product-name="reint_downloadmanager">
 		<header/>
 		<body>
-			<trans-unit id="plugin_label">
-				<source>Download manager</source>
-				<target state="translated">Download Manager</target>
-			</trans-unit>
-			<trans-unit id="plugin_value">
-				<source>A download manager for file collections.</source>
-				<target state="translated">Ein Download Manager für Dateisammlungen.</target>
-			</trans-unit>
-
-			<trans-unit id="tx_reintdownloadmanager_domain_model_manager">
-				<source>Manager</source>
-				<target state="translated">Manager</target>
-			</trans-unit>
-			<trans-unit id="tx_reintdownloadmanager_domain_model_manager.filename">
-				<source>Filename</source>
-				<target state="translated">Dateiname</target>
-			</trans-unit>
-			<trans-unit id="tx_reintdownloadmanager_domain_model_manager.filereference">
-				<source>Filereference</source>
-				<target state="translated">Datei Referenz</target>
-			</trans-unit>
-
 			<trans-unit id="chead1">
 				<source>View</source>
 				<target state="translated">Ausgabe</target>
-			</trans-unit>
-			<trans-unit id="select">
-				<source>Select the view</source>
-				<target state="translated">Ausgabe auswählen</target>
-			</trans-unit>
-			<trans-unit id="celem0">
-				<source>Please select</source>
-				<target state="translated">Bitte auswählen</target>
-			</trans-unit>
-			<trans-unit id="celem1">
-				<source>List view</source>
-				<target state="translated">Listen Ansicht</target>
-			</trans-unit>
-			<trans-unit id="celem2">
-				<source>Top downloads view</source>
-				<target state="translated">Top Downloads Ansicht</target>
-			</trans-unit>
-			<trans-unit id="celem3">
-				<source>File search</source>
-				<target state="translated">Dateisuche</target>
 			</trans-unit>
 			<trans-unit id="celem1_ce">
 				<source>List of downloads</source>
@@ -56,25 +14,24 @@
 			</trans-unit>
 			<trans-unit id="celem1_ce_desc">
 				<source>List view of multiple download files</source>
-				<target state="translated">Anzeige von mehreren Downloads als Liste</target>
+				<target state="translated">Anzeige mehrerer Download-Dateien als Liste</target>
 			</trans-unit>
 			<trans-unit id="celem2_ce">
 				<source>Top downloads view</source>
-				<target state="translated">Top Downloads</target>
+				<target state="translated">Top-Downloads</target>
 			</trans-unit>
 			<trans-unit id="celem2_ce_desc">
 				<source>A list of top downloaded files</source>
-				<target state="translated">Eine Liste von Top-Downloads als Liste</target>
+				<target state="translated">Eine Liste der am häufigsten heruntergeladenen Dateien</target>
 			</trans-unit>
 			<trans-unit id="celem3_ce">
 				<source>Downloads file search</source>
-				<target state="translated">Download Suche</target>
+				<target state="translated">Dateisuche für Downloads</target>
 			</trans-unit>
 			<trans-unit id="celem3_ce_desc">
 				<source>Add the search plugin for download files</source>
-				<target state="translated">Fügt ein Suche für die Download Dateien ein</target>
+				<target state="translated">Fügt eine Suche für Download-Dateien ein</target>
 			</trans-unit>
-
 			<trans-unit id="lbrpid">
 				<source>Select single file collections to display (max. 99)</source>
 				<target state="translated">Einzelne Dateisammlungen auswählen (max. 99)</target>
@@ -85,50 +42,32 @@
 			</trans-unit>
 			<trans-unit id="topdnum">
 				<source>Number of items to display (default: 10)</source>
-				<target state="translated">Anzahl der Einträge zum Anzeigen (Standard: 10)</target>
+				<target state="translated">Anzahl der angezeigten Einträge (Standard: 10)</target>
 			</trans-unit>
 			<trans-unit id="topdtitle">
 				<source>Title for top downloads</source>
-				<target state="translated">Titel für Top Downloads</target>
+				<target state="translated">Titel für Top-Downloads</target>
 			</trans-unit>
 			<trans-unit id="customsearchplaceholder">
 				<source>Placeholder for search field</source>
 				<target state="translated">Platzhalter für Suchfeld</target>
 			</trans-unit>
-
 			<trans-unit id="nocollection">
 				<source>No collection found. Please set a collection in the backend configuration.</source>
-				<target state="translated">Keine Dateisammlung gefunden. Bitte wählen Sie Dateisammlungen im Backend
-					aus.
-				</target>
+				<target state="translated">Keine Dateisammlung gefunden. Bitte wählen Sie Dateisammlungen im Backend aus.</target>
 			</trans-unit>
 			<trans-unit id="nodownloads">
 				<source>No top downloads found.</source>
-				<target state="translated">Keine Top Downloads gefunden.</target>
+				<target state="translated">Keine Top-Downloads gefunden.</target>
 			</trans-unit>
-
 			<trans-unit id="tdhead">
 				<source>Top downloads</source>
-				<target state="translated">Top Downloads</target>
+				<target state="translated">Top-Downloads</target>
 			</trans-unit>
-
-			<trans-unit id="noselection">
-				<source>There is no view selected in backend. Please select the view to see output.</source>
-				<target state="translated">Es wurde keine Ansicht im Backend ausgewählt. Bitte konfigurieren Sie das
-					Plugin.
-				</target>
-			</trans-unit>
-
-			<trans-unit id="titledesc">
-				<source>Click to see the content of this collection</source>
-				<target state="translated">Klicken um den Inhalt dieser Sammlung zu sehen</target>
-			</trans-unit>
-
 			<trans-unit id="searchplaceholder">
 				<source>Please type your search</source>
 				<target state="translated">Suchbegriff eingeben</target>
 			</trans-unit>
-
 			<trans-unit id="fileinfo">
 				<source>Additional information per file</source>
 				<target state="translated">Zusätzliche Angaben pro Datei</target>
@@ -161,7 +100,6 @@
 				<source>Y-m-d</source>
 				<target state="translated">d.m.Y</target>
 			</trans-unit>
-
 			<trans-unit id="searchlabel">
 				<source>Search files</source>
 				<target state="translated">Dateien suchen</target>
@@ -178,22 +116,18 @@
 				<source>%d files found</source>
 				<target state="translated">%d Dateien gefunden</target>
 			</trans-unit>
-
 			<trans-unit id="downloadErrorTitle">
 				<source>Download not possible</source>
 				<target state="translated">Download nicht möglich</target>
 			</trans-unit>
-
 			<trans-unit id="fileNotFound">
 				<source>The requested file could not be found.</source>
 				<target state="translated">Die angeforderte Datei wurde nicht gefunden.</target>
 			</trans-unit>
-
 			<trans-unit id="fileNoAccess">
 				<source>You have no access to download this file.</source>
 				<target state="translated">Sie haben keine Berechtigung zum Download dieser Datei.</target>
 			</trans-unit>
-
 		</body>
 	</file>
 </xliff>

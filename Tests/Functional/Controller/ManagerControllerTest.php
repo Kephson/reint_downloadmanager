@@ -35,7 +35,7 @@ final class ManagerControllerTest extends AbstractDownloadManagerTestCase
             'search' => ['/search', ['Private', 'Static EN', 'Search files', 'placeholder="Find"'], ['Hidden', 'Static DE']],
             'search in German' => ['/de/search', ['Static DE', 'Dateien suchen'], ['Static EN']],
             'top downloads' => ['/top', ['My Top', 'No top downloads found.'], ['alpha']],
-            'top downloads in German' => ['/de/top', ['Keine Top Downloads gefunden.'], []],
+            'top downloads in German' => ['/de/top', ['Keine Top-Downloads gefunden.'], []],
         ];
     }
 

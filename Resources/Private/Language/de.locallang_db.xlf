@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes" ?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+	<file source-language="en" target-language="de" datatype="plaintext" original="EXT:reint_downloadmanager/Resources/Private/Language/locallang_db.xlf"
+		  date="2026-12-18T00:00:00Z" product-name="reint_downloadmanager">
+		<header/>
+		<body>
+			<trans-unit id="tx_reintdownloadmanager_domain_model_download">
+				<source>Downloads</source>
+				<target state="translated">Downloads</target>
+			</trans-unit>
+			<trans-unit id="tx_reintdownloadmanager_domain_model_download.sys_file_uid">
+				<source>File (uid)</source>
+				<target state="translated">Datei (UID)</target>
+			</trans-unit>
+			<trans-unit id="tx_reintdownloadmanager_domain_model_download.downloads">
+				<source>Number of downloads</source>
+				<target state="translated">Anzahl der Downloads</target>
+			</trans-unit>
+			<trans-unit id="sys_file_collection.description_frontend">
+				<source>Description (used in frontend of website)</source>
+				<target state="translated">Beschreibung (wird im Frontend der Website angezeigt)</target>
+			</trans-unit>
+		</body>
+	</file>
+</xliff>

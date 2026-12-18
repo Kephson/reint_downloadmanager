@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 /*
  * Checks if all XLIFF and FlexForm files are well-formed. Translated XLIFF files need the attribute
- * "target-language", TYPO3 ignores all translations without it, and may only contain existing labels.
+ * "target-language", TYPO3 ignores all translations without it, and have to contain the same labels.
  */
 
 $root = dirname(__DIR__, 2);
@@ -42,6 +42,9 @@ foreach ($files as $file) {
         $errors[] = sprintf('%s: label "%s" exists more than once', $name, $id);
     }
     if (preg_match('/^([a-z]{2})\.(.+)$/', basename($file), $matches) !== 1) {
+        if (!is_file($languagePath . 'de.' . basename($file))) {
+            $errors[] = sprintf('%s: German translation is missing', $name);
+        }
         continue;
     }
     $targetLanguage = $document->getElementsByTagName('file')->item(0)?->getAttribute('target-language');
@@ -52,6 +55,9 @@ foreach ($files as $file) {
     if ($source->load($languagePath . $matches[2])) {
         foreach (array_diff($ids, $getIds($source)) as $id) {
             $errors[] = sprintf('%s: label "%s" does not exist in %s', $name, $id, $matches[2]);
+        }
+        foreach (array_diff($getIds($source), $ids) as $id) {
+            $errors[] = sprintf('%s: label "%s" is not translated', $name, $id);
         }
     }
 }

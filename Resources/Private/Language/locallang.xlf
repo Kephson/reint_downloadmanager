@@ -1,46 +1,11 @@
 <?xml version="1.0" encoding="utf-8" standalone="yes" ?>
-<xliff version="1.0">
-	<file source-language="en" datatype="plaintext" original="messages" date="2015-02-13T13:47:45Z"
-		  product-name="reint_downloadmanager">
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+	<file source-language="en" datatype="plaintext" original="EXT:reint_downloadmanager/Resources/Private/Language/locallang.xlf"
+		  date="2026-12-18T00:00:00Z" product-name="reint_downloadmanager">
 		<header/>
 		<body>
-			<trans-unit id="plugin_label">
-				<source>Download manager</source>
-			</trans-unit>
-			<trans-unit id="plugin_value">
-				<source>A download manager for file collections.</source>
-			</trans-unit>
-
-			<trans-unit id="tx_reintdownloadmanager_domain_model_manager">
-				<source>Manager</source>
-			</trans-unit>
-			<trans-unit id="tx_reintdownloadmanager_domain_model_manager.filename">
-				<source>Filename</source>
-			</trans-unit>
-			<trans-unit id="tx_reintdownloadmanager_domain_model_manager.filereference">
-				<source>Filereference</source>
-			</trans-unit>
-
 			<trans-unit id="chead1">
 				<source>View</source>
-			</trans-unit>
-			<trans-unit id="select">
-				<source>Select the view</source>
-			</trans-unit>
-			<trans-unit id="celem0">
-				<source>Please select</source>
-			</trans-unit>
-			<trans-unit id="celem1">
-				<source>List view</source>
-			</trans-unit>
-			<trans-unit id="celem1_desc">
-				<source>List view of downloads</source>
-			</trans-unit>
-			<trans-unit id="celem2">
-				<source>Top downloads view</source>
-			</trans-unit>
-			<trans-unit id="celem3">
-				<source>File search</source>
 			</trans-unit>
 			<trans-unit id="celem1_ce">
 				<source>List of downloads</source>
@@ -60,7 +25,6 @@
 			<trans-unit id="celem3_ce_desc">
 				<source>Add the search plugin for download files</source>
 			</trans-unit>
-
 			<trans-unit id="lbrpid">
 				<source>Select single file collections to display (max. 99)</source>
 			</trans-unit>
@@ -76,30 +40,18 @@
 			<trans-unit id="customsearchplaceholder">
 				<source>Placeholder for search field</source>
 			</trans-unit>
-
 			<trans-unit id="nocollection">
 				<source>No collection found. Please set a collection in the backend configuration.</source>
 			</trans-unit>
 			<trans-unit id="nodownloads">
 				<source>No top downloads found.</source>
 			</trans-unit>
-
 			<trans-unit id="tdhead">
 				<source>Top downloads</source>
 			</trans-unit>
-
-			<trans-unit id="noselection">
-				<source>There is no view selected in backend. Please select the view to see output.</source>
-			</trans-unit>
-
-			<trans-unit id="titledesc">
-				<source>Click to see the content of this collection</source>
-			</trans-unit>
-
 			<trans-unit id="searchplaceholder">
 				<source>Please type your search</source>
 			</trans-unit>
-
 			<trans-unit id="fileinfo">
 				<source>Additional information per file</source>
 			</trans-unit>
@@ -124,7 +76,6 @@
 			<trans-unit id="fileinfo.dateFormat">
 				<source>Y-m-d</source>
 			</trans-unit>
-
 			<trans-unit id="searchlabel">
 				<source>Search files</source>
 			</trans-unit>
@@ -137,19 +88,15 @@
 			<trans-unit id="searchresult.many">
 				<source>%d files found</source>
 			</trans-unit>
-
 			<trans-unit id="downloadErrorTitle">
 				<source>Download not possible</source>
 			</trans-unit>
-
 			<trans-unit id="fileNotFound">
 				<source>The requested file could not be found.</source>
 			</trans-unit>
-
 			<trans-unit id="fileNoAccess">
 				<source>You have no access to download this file.</source>
 			</trans-unit>
-
 		</body>
 	</file>
 </xliff>
