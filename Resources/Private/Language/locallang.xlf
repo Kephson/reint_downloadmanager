@@ -125,6 +125,19 @@
 				<source>Y-m-d</source>
 			</trans-unit>
 
+			<trans-unit id="searchlabel">
+				<source>Search files</source>
+			</trans-unit>
+			<trans-unit id="searchresult.none">
+				<source>No files found.</source>
+			</trans-unit>
+			<trans-unit id="searchresult.one">
+				<source>1 file found</source>
+			</trans-unit>
+			<trans-unit id="searchresult.many">
+				<source>%d files found</source>
+			</trans-unit>
+
 			<trans-unit id="downloadErrorTitle">
 				<source>Download not possible</source>
 			</trans-unit>

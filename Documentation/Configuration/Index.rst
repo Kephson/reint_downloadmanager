@@ -82,6 +82,7 @@ Overwrite the template path or the default storage page id and change the defaul
 
 Makes it possible to redirect to the file after tracking the download, so the browsers default behaviour is used for the file.
 The default setting is false, so all files will be downloaded automatically.
+The download links open in a new tab only if this option is set.
 
 -----------------------
 
@@ -93,7 +94,7 @@ When redirecting to file (redirecttofile = 1) is set, it is possible to add the 
 
 **plugin.tx_reintdownloadmanager.settings.includedefaultjs = 1** (default: 1)
 
-As default a JS file is included which uses jQuery Mobile for a simple search. File could be removed with this option or in the Fluid template.
+As default a JS file (Vanilla JavaScript) is included for the file search. File could be removed with this option or in the Fluid template.
 
 -----------------------
 

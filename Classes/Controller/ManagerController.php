@@ -46,6 +46,7 @@ class ManagerController extends ActionController
     protected array $defaultTsConfig = [
         'includedefaultjs' => 1,
         'fileinfo' => [],
+        'opensfile' => false,
     ];
 
     public function __construct(
@@ -90,6 +91,9 @@ class ManagerController extends ActionController
             GeneralUtility::trimExplode(',', (string)($this->settings['fileinfo'] ?? ''), true),
             true
         );
+
+        /* the browser may display the file instead of downloading it, the links open a new tab then */
+        $this->defaultTsConfig['opensfile'] = (int)($this->settings['redirecttofile'] ?? 0) === 1;
 
         /* other settings */
         if (isset($this->settings['topdtitle'])) {

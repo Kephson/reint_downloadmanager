@@ -162,6 +162,23 @@
 				<target state="translated">d.m.Y</target>
 			</trans-unit>
 
+			<trans-unit id="searchlabel">
+				<source>Search files</source>
+				<target state="translated">Dateien suchen</target>
+			</trans-unit>
+			<trans-unit id="searchresult.none">
+				<source>No files found.</source>
+				<target state="translated">Keine Dateien gefunden.</target>
+			</trans-unit>
+			<trans-unit id="searchresult.one">
+				<source>1 file found</source>
+				<target state="translated">1 Datei gefunden</target>
+			</trans-unit>
+			<trans-unit id="searchresult.many">
+				<source>%d files found</source>
+				<target state="translated">%d Dateien gefunden</target>
+			</trans-unit>
+
 			<trans-unit id="downloadErrorTitle">
 				<source>Download not possible</source>
 				<target state="translated">Download nicht möglich</target>

@@ -16,16 +16,18 @@
 
             <f:if condition="{fileCollections}">
                 <f:then>
-                    <form autocomplete="off" class="ui-filterable">
-                        <input data-type="search" class="form-control dmSearchFileField" data-searchid="filterList-{contentUid}" id="searchFileField-{contentUid}" placeholder="{f:if(condition:'{config.searchplaceholder}',then:'{config.searchplaceholder}',else:'{f:translate(key:\'searchplaceholder\')}')}" />
+                    <form autocomplete="off" class="ui-filterable" role="search">
+                        <label for="searchFileField-{contentUid}" class="visually-hidden"><f:translate key="searchlabel" /></label>
+                        <input type="search" data-type="search" aria-controls="filterList-{contentUid}" class="form-control dmSearchFileField" data-searchid="filterList-{contentUid}" id="searchFileField-{contentUid}" placeholder="{f:if(condition:'{config.searchplaceholder}',then:'{config.searchplaceholder}',else:'{f:translate(key:\'searchplaceholder\')}')}" />
                     </form>
+                    <div id="searchStatus-{contentUid}" class="dm-search-status" role="status" data-none="{f:translate(key: 'searchresult.none')}" data-one="{f:translate(key: 'searchresult.one')}" data-many="{f:translate(key: 'searchresult.many')}"></div>
                     <div id="filterList-{contentUid}" class="list-group">
                         <f:for each="{fileCollections}" as="collection" key="i">
                             <ul id="filterGroup-{contentUid}-{i}" class="list-group mt-2 mb-2">
                                 <li data-filtertext="{collection.title} {collectionSearchStrings.{i}}" class="list-item list-group-item d-none">{collection.title}</li>
                                 <f:for each="{collection.items}" as="record">
-                                    <li data-filtertext="{collection.title} {f:if(condition:'{record.properties.title}',then:'{record.properties.title} {record.properties.extension}',else:'{record.properties.name}')}{f:if(condition:'{record.properties.keywords}',then:' {record.properties.keywords}')}" class="list-item list-group-item d-none">
-                                        <f:render partial="FileLink" arguments="{file: record, fileinfo: config.fileinfo}" />
+                                    <li data-filtertext="{collection.title} {f:if(condition:'{record.properties.title}',then:'{record.properties.title} {record.properties.extension}',else:'{record.properties.name}')}{f:if(condition:'{record.properties.keywords}',then:' {record.properties.keywords}')}" class="list-item dm-file-item list-group-item d-none">
+                                        <f:render partial="FileLink" arguments="{file: record, fileinfo: config.fileinfo, newTab: config.opensfile}" />
                                     </li>
                                 </f:for>
                             </ul>
