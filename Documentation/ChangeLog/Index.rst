@@ -5,6 +5,65 @@
 ChangeLog
 =========
 
+- **18.12.2026** -> 6.1.0
+
+  Please read the :ref:`changes in version 6.1 <admin-updates-61>` before the
+  update. The database schema has to be updated.
+
+  **Security**
+
+  - downloads are never stored in shared caches (proxies, CDNs), they could be
+    access restricted
+  - files of storages which are not public are never redirected to their URL
+  - more types of configuration and source files are never delivered, the file
+    deny pattern of TYPO3 is checked, too
+
+  **Features**
+
+  - optional information for each file: icon, size, date and description
+  - preview of the selected file collections and folders in the page module
+  - command ``reintdownloadmanager:cleanup`` to remove the counters of deleted
+    files, the counter is also removed when a file is deleted in the backend
+  - the file search finds files by their extension and shows the number of found
+    files
+  - better accessibility of the file search
+  - downloads from remote storages, the files are streamed by the storage driver
+  - German translation of all labels in the backend
+
+  **Bugfixes**
+
+  - visitors see an error message if a download is not possible
+  - a file is only counted once per session of a visitor, as intended. Before,
+    each download was counted, so the counters will increase more slowly
+  - simultaneous downloads are all counted
+  - the top downloads are no longer empty if a folder is selected
+  - hidden or deleted file collections do not cause an error anymore
+  - the option ``addfiletstamp`` adds the modification date of the file, it was
+    always ``1``
+  - file names with umlauts and special characters are kept in downloads
+  - the file search waits until the visitor stops typing and reacts to pasted
+    text
+  - unique HTML ids if there are several content elements on a page
+  - visible icons of the content elements in the wizard
+
+  **Changes**
+
+  - the top downloads only show files of the selected folders
+  - download links open in a new tab only with the option ``redirecttofile``
+  - download counters are stored as numbers in the database
+  - faster output of the lists, files are not read anymore to show them
+  - the ViewHelpers ``pluginArgArray``, ``simpleDisplay`` and
+    ``format.strtolower`` are deprecated and will be removed in version 7.0
+  - the download link moved to the partial ``FileLink.html``
+  - removed the extension configuration options ``disableDefaultPageTs`` and
+    ``disableDefaultPlugin``
+  - removed the upgrade wizards for versions older than 4.0, see
+    :ref:`known-problems`
+  - removed unused labels of the language files
+  - revised documentation, unit and functional tests
+
+-----------------------
+
 - **06.07.2026** -> 6.0.0
 
   - TYPO3 14 compatibility
