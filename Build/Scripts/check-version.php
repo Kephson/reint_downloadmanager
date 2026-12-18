@@ -15,7 +15,7 @@ $composerJson = json_decode($read('composer.json'), true, 512, JSON_THROW_ON_ERR
 $versions = [
     'composer.json' => (string)($composerJson['extra']['typo3/cms']['version'] ?? ''),
     'ext_emconf.php' => $match('/\'version\' => \'([^\']+)\'/', 'ext_emconf.php'),
-    'Documentation/Settings.cfg' => $match('/^release = (\S+)/m', 'Documentation/Settings.cfg'),
+    'Documentation/guides.xml' => $match('/ release="([^"]+)"/', 'Documentation/guides.xml'),
     /* newest entry */
     'Documentation/ChangeLog/Index.rst' => $match('/^- \*\*[^*]+\*\* -> (\S+)/m', 'Documentation/ChangeLog/Index.rst'),
 ];
@@ -33,8 +33,8 @@ foreach ($versions as $file => $version) {
 
 /* minor versions: "version" of the documentation and the list of supported versions */
 $minorVersion = implode('.', array_slice(explode('.', $expected), 0, 2));
-if ($match('/^version = (\S+)/m', 'Documentation/Settings.cfg') !== $minorVersion) {
-    $errors[] = sprintf('Documentation/Settings.cfg does not contain "version = %s"', $minorVersion);
+if ($match('/^\s+version="([^"]+)"/m', 'Documentation/guides.xml') !== $minorVersion) {
+    $errors[] = sprintf('Documentation/guides.xml does not contain version="%s"', $minorVersion);
 }
 if (!str_contains($read('SECURITY.md'), '| ' . $minorVersion . '.x ')) {
     $errors[] = sprintf('SECURITY.md does not list the version %s.x', $minorVersion);

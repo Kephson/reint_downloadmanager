@@ -8,6 +8,6 @@ $config = CsFixerConfig::create();
 $config->setCacheFile(__DIR__ . '/../../.Build/.php-cs-fixer.cache');
 $config->getFinder()
     ->in(__DIR__ . '/../../')
-    ->exclude(['config', 'var']);
+    ->exclude(['Documentation-GENERATED-temp', 'config', 'var']);
 
 return $config;

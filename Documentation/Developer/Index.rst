@@ -1,10 +1,4 @@
-﻿.. ==================================================
-.. FOR YOUR INFORMATION
-.. --------------------------------------------------
-.. -*- coding: utf-8 -*- with BOM.
-
-.. include:: ../Includes.txt
-
+..  include:: /Includes.rst.txt
 
 .. _developer:
 
@@ -174,6 +168,21 @@ The code follows the `TYPO3 coding standards
 
 GitHub runs all checks for pull requests and for each push to the branches
 ``main`` and ``dev``, the tests with PHP 8.2 to 8.5.
+
+
+.. _developer-documentation:
+
+Documentation
+-------------
+
+Render the documentation with Docker, the result is in
+:file:`Documentation-GENERATED-temp/Index.html`:
+
+.. code-block:: bash
+
+   docker compose run --rm docs
+
+The command fails if there are warnings, e.g. because of a broken reference.
 
 
 .. _developer-release:

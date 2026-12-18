@@ -91,7 +91,7 @@
 		"check:rector": "rector process --dry-run",
 		"check:version": "@php Build/Scripts/check-version.php",
 		"check:xml": "@php Build/Scripts/lint-xml.php",
-		"check:yaml": "yaml-lint Configuration .github/workflows",
+		"check:yaml": "yaml-lint Configuration .github/workflows docker-compose.yml",
 		"fix:cs": "php-cs-fixer fix --config Build/php-cs-fixer/config.php",
 		"set:version": "@php Build/Scripts/set-version.php",
 		"test": [

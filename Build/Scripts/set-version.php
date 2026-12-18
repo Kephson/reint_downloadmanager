@@ -22,9 +22,9 @@ $root = dirname(__DIR__, 2);
 $replacements = [
     'composer.json' => ['/("version": ")[^"]+(?=")/' => $version],
     'ext_emconf.php' => ['/(\'version\' => \')[^\']+(?=\')/' => $version],
-    'Documentation/Settings.cfg' => [
-        '/^(release = )\S+/m' => $version,
-        '/^(version = )\S+/m' => $minorVersion,
+    'Documentation/guides.xml' => [
+        '/( release=")[^"]+(?=")/' => $version,
+        '/^(\s+version=")[^"]+(?=")/m' => $minorVersion,
     ],
 ];
 

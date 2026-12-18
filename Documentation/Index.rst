@@ -1,9 +1,4 @@
-﻿.. ==================================================
-.. FOR YOUR INFORMATION
-.. --------------------------------------------------
-.. -*- coding: utf-8 -*- with BOM.
-
-.. include:: Includes.txt
+..  include:: /Includes.rst.txt
 
 .. _start:
 
@@ -11,57 +6,46 @@
 Download manager
 =============================================================
 
-.. only:: html
+A simple TYPO3 download manager with different views of file collections as
+downloadable lists.
 
-	:Classification:
-		reint_downloadmanager
+:Extension key:
+   reint_downloadmanager
 
-	:Version:
-		release
+:Package name:
+   renolit/reint-downloadmanager
 
-	:Language:
-		en
+:Version:
+   |release|
 
-	:Description:
-		A simple TYPO3 download manager with different views of file collections as downloadable lists.
+:Language:
+   en
 
-	:Keywords:
-		FAL,file,download,manager,collection,top10,downloads
+:Author:
+   Ephraim Härer
 
-	:Copyright:
-		2026
+:License:
+   This document is published under the
+   `Open Content License <https://www.opencontent.org/>`__.
 
-	:Author:
-		Ephraim Härer
+:Rendered:
+   |today|
 
-	:Email:
-		ephraim.haerer@renolit.com
+----
 
-	:License:
-		This document is published under the Open Content License
-		available from https://www.opencontent.org/
+..  toctree::
+    :maxdepth: 2
+    :titlesonly:
+    :caption: Table of contents
 
-	:Rendered:
-		|today|
-
-	The content of this document is related to TYPO3,
-	a GNU/GPL CMS/Framework available from `www.typo3.org <https://www.typo3.org/>`_.
-
-	**Table of Contents**
-
-.. toctree::
-	:maxdepth: 5
-	:titlesonly:
-	:glob:
-
-	Introduction/Index
-	User/Index
-	Administrator/Index
-	Configuration/Index
-	Developer/Index
-	KnownProblems/Index
-	ToDoList/Index
-	ChangeLog/Index
+    Introduction/Index
+    User/Index
+    Administrator/Index
+    Configuration/Index
+    Developer/Index
+    KnownProblems/Index
+    ToDoList/Index
+    ChangeLog/Index
 
 
 Screenshots

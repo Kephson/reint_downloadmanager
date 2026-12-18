@@ -1,10 +1,4 @@
-﻿.. ==================================================
-.. FOR YOUR INFORMATION
-.. --------------------------------------------------
-.. -*- coding: utf-8 -*- with BOM.
-
-.. include:: ../Includes.txt
-
+..  include:: /Includes.rst.txt
 
 .. _user-manual:
 
@@ -28,7 +22,7 @@ you can find the download manager plugins in the "special elements" section of t
 
 .. tip::
 
-   1. Add a subfolder for the file collections and the download counter, e.g "My file collection"
+   1. Add a subfolder for the file collections, e.g. "My file collection"
 
 .. figure:: ../Images/User/user_step_01.jpg
    :width: 800px
@@ -36,7 +30,7 @@ you can find the download manager plugins in the "special elements" section of t
 
    Collection subfolder
 
-   Add a subfolder for the file collections and the download counter
+   Add a subfolder for the file collections
 
 .. tip::
 
@@ -139,8 +133,8 @@ you can find the download manager plugins in the "special elements" section of t
 
 
 Select single file collections to display or select a folder or page with file collections.
-The number of downloads will also stored in this page or folder.
-If this is not set, the data will be saved on the page where the plugin is placed.
+The number of downloads is not stored there, but on the page which is configured in
+:confval:`persistence.storagePid <constant-storagepid>`.
 
 .. figure:: ../Images/User/user_step_10.jpg
    :width: 800px
@@ -167,4 +161,4 @@ If you have selected single file collections, you can order them in the plugin f
 
 Get help
 --------
-If there are any other questions, please contact me (ephraim.haerer@rebnolit.com) or write an issue/request on `Github <https://github.com/Kephson/reint_downloadmanager>`_.
+If there are any other questions, please contact me (ephraim.haerer@renolit.com) or write an issue/request on `Github <https://github.com/Kephson/reint_downloadmanager>`_.

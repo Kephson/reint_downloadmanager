@@ -1,10 +1,4 @@
-﻿.. ==================================================
-.. FOR YOUR INFORMATION
-.. --------------------------------------------------
-.. -*- coding: utf-8 -*- with BOM.
-
-.. include:: ../Includes.txt
-
+..  include:: /Includes.rst.txt
 
 .. _admin-manual:
 
@@ -81,7 +75,9 @@ Yes, please copy the templates from the extension to your own folder (e.g. EXT:m
 
 What to do if there are no files shown in frontend?
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-Please check your storagePid settings in TypoScript or TSconfig or define the folder in the FlexForm in the plugin on the page.
+Please check if file collections, or a folder or page with file collections, are
+selected in the content element, and if the TypoScript of the extension is
+included (see :ref:`configuration-include`).
 
 Which files are shown in the top downloads?
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -107,5 +103,3 @@ Important changes
   - Please compare all the templates between the new version and your local templates
   - Check the upgrade wizard in "Admin Tools -> Upgrade" section and execute them if needed
   - Have a look at the :ref:`Known Problems section <known-problems>` on how to upgrade
-
-

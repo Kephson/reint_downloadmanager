@@ -1,116 +1,174 @@
-﻿.. ==================================================
-.. FOR YOUR INFORMATION
-.. --------------------------------------------------
-.. -*- coding: utf-8 -*- with BOM.
-
-.. include:: ../Includes.txt
-
+..  include:: /Includes.rst.txt
 
 .. _configuration:
 
 Configuration Reference
 =======================
 
-Here you will find a short overview over the TypoScript options.
-
 Target group: **Administrators**
+
+The extension is configured with TypoScript constants, which apply to all
+content elements, and with the settings of each content element. It has no
+options in "Admin Tools -> Settings -> Extension Configuration".
+
+
+.. _configuration-include:
+
+Include the TypoScript
+----------------------
+
+Add the static template "Download manager" to the TypoScript record of your
+site, or import the files in your site package:
+
+.. code-block:: typoscript
+   :caption: constants.typoscript of your site package
+
+   @import 'EXT:reint_downloadmanager/Configuration/TypoScript/constants.typoscript'
+
+   plugin.tx_reintdownloadmanager {
+     settings {
+       redirecttofile = 1
+       fileinfo = icon,size,date
+     }
+   }
+
+.. code-block:: typoscript
+   :caption: setup.typoscript of your site package
+
+   @import 'EXT:reint_downloadmanager/Configuration/TypoScript/setup.typoscript'
 
 
 .. _configuration-typoscript:
 
-TypoScript Reference
+TypoScript constants
 --------------------
 
-Overwrite the template path or the default storage page id and change the default css like you want it:
+All constants start with ``plugin.tx_reintdownloadmanager``.
 
-::
+.. confval:: view.templateRootPath
+   :name: constant-templaterootpath
+   :type: string
+   :default: EXT:reint_downloadmanager/Resources/Private/Templates/
 
-      plugin.tx_reintdownloadmanager {
-        # configure the path for the templates here
-        view {
-          templateRootPaths {
-            0 = EXT:reint_downloadmanager/Resources/Private/Templates/
-            1 = {$plugin.tx_reintdownloadmanager.view.templateRootPath}
-          }
+   Folder with your own templates, see :ref:`developer-bootstrap`. Files which
+   do not exist there are loaded from the extension.
 
-          partialRootPaths {
-            0 = EXT:reint_downloadmanager/Resources/Private/Partials/
-            1 = {$plugin.tx_reintdownloadmanager.view.partialRootPath}
-          }
+.. confval:: view.partialRootPath
+   :name: constant-partialrootpath
+   :type: string
+   :default: EXT:reint_downloadmanager/Resources/Private/Partials/
 
-          layoutRootPaths {
-            0 = EXT:reint_downloadmanager/Resources/Private/Layouts/
-            1 = {$plugin.tx_reintdownloadmanager.view.layoutRootPath}
-          }
-        }
+   Folder with your own partials.
 
-        # configure a default storage pid here
-        persistence {
-          storagePid = {$plugin.tx_reintdownloadmanager.persistence.storagePid}
-        }
+.. confval:: view.layoutRootPath
+   :name: constant-layoutrootpath
+   :type: string
+   :default: EXT:reint_downloadmanager/Resources/Private/Layouts/
 
-        # configure settings for the extension here
-        settings {
-          # use redirecting to the file instead of a download header for all files
-          redirecttofile = {$plugin.tx_reintdownloadmanager.settings.redirecttofile}
-          # add the modification date when redirecting to file
-          addfiletstamp = {$plugin.tx_reintdownloadmanager.settings.addfiletstamp}
-          # Include JavaScript for file search
-          includedefaultjs = {$plugin.tx_reintdownloadmanager.settings.includedefaultjs}
-          # show additional information per file: icon, size, date, description (comma separated)
-          fileinfo = {$plugin.tx_reintdownloadmanager.settings.fileinfo}
-        }
+   Folder with your own layouts.
 
-        # an empty selection in the content element uses the value of "settings.fileinfo"
-        ignoreFlexFormSettingsIfEmpty = fileinfo
-      }
+.. confval:: persistence.storagePid
+   :name: constant-storagepid
+   :type: integer
+   :default: (empty, page 0)
 
-      plugin.tx_reintdownloadmanager_dmlist < plugin.tx_reintdownloadmanager
-      plugin.tx_reintdownloadmanager_dmlist.templateName = List
+   Page where the download counters are stored. This does not select the file
+   collections, they are selected in the content element. After changing the
+   value, the counting starts again, unless the existing counter records are
+   moved to the new page.
 
-      plugin.tx_reintdownloadmanager_dmtopdownloads < plugin.tx_reintdownloadmanager
-      plugin.tx_reintdownloadmanager_dmtopdownloads.templateName = Topdownloads
+.. confval:: settings.redirecttofile
+   :name: constant-redirecttofile
+   :type: boolean
+   :default: 0
 
-      plugin.tx_reintdownloadmanager_dmfilesearch < plugin.tx_reintdownloadmanager
-      plugin.tx_reintdownloadmanager_dmfilesearch.templateName = Filesearch
+   By default the browser saves all files. If this option is set, the visitor is
+   redirected to the public URL of the file after the download was counted. The
+   browser then decides what to do, e.g. it shows PDF files, and the links open
+   in a new tab.
+
+   Files of storages which are not public are always sent as a download.
+
+.. confval:: settings.addfiletstamp
+   :name: constant-addfiletstamp
+   :type: boolean
+   :default: 0
+
+   Adds the date of the last file modification to the URL, e.g.
+   ``manual.pdf?v=1797601117``, so browsers do not show an old version of a
+   changed file from their cache. Only used together with
+   ``settings.redirecttofile``, and not if EXT:reint_file_timestamp is installed.
+
+.. confval:: settings.includedefaultjs
+   :name: constant-includedefaultjs
+   :type: boolean
+   :default: 1
+
+   Includes the script of the file search
+   (``Resources/Public/JavaScript/dmjs.js``). It does not need a JavaScript
+   library. All files are hidden until the script finds them, so only disable it
+   if you include your own script.
+
+.. confval:: settings.fileinfo
+   :name: constant-fileinfo
+   :type: string
+   :default: (empty)
+
+   Additional information for each file, a comma separated list of these values:
+
+   - ``icon``: icon of the file type
+   - ``size``: file size
+   - ``date``: date of the last file modification
+   - ``description``: description of the file metadata, or the alternative text
+     if there is no description
+
+   The information can also be selected in each content element. If nothing is
+   selected there, the value of this constant is used.
+
+   The output can be changed with the partials ``FileLink.html`` and
+   ``FileInfo.html``.
 
 
+.. _configuration-single-element:
+
+Settings for one type of content element
+----------------------------------------
+
+The setup is copied to all three content elements. To change a setting for only
+one of them, use its own path in the TypoScript setup, after the TypoScript of
+the extension:
+
+- ``plugin.tx_reintdownloadmanager_dmlist``: list
+- ``plugin.tx_reintdownloadmanager_dmtopdownloads``: top downloads
+- ``plugin.tx_reintdownloadmanager_dmfilesearch``: file search
+
+.. code-block:: typoscript
+   :caption: setup.typoscript of your site package
+
+   # show the file size only in the list
+   plugin.tx_reintdownloadmanager_dmlist.settings.fileinfo = size
 
 
+.. _configuration-content-elements:
 
-**plugin.tx_reintdownloadmanager.settings.redirecttofile = 1** (default: 0)
+Settings of the content elements
+--------------------------------
 
-Makes it possible to redirect to the file after tracking the download, so the browsers default behaviour is used for the file.
-The default setting is false, so all files will be downloaded automatically.
-The download links open in a new tab only if this option is set.
+These settings are in the tab "Plugin" of the content elements.
 
------------------------
+=============================== ============== ==============================
+Setting                         Available in   Description
+=============================== ============== ==============================
+Single file collections         List, file     Collections to show, in the
+                                search         selected order
+Folder or page with file        All            Shows all file collections of
+collections                                    the selected pages, in the
+                                               order of the list module
+Number of items                 Top downloads  Number of files (default: 10)
+Title for top downloads         Top downloads  Heading above the files
+Placeholder of the search       File search    Text in the empty search field
+Additional information per file All            Overwrites
+                                               ``settings.fileinfo``
+=============================== ============== ==============================
 
-**plugin.tx_reintdownloadmanager.settings.addfiletstamp = 0** (default: 0)
-
-When redirecting to file (redirecttofile = 1) is set, it is possible to add the change date as param to the file, to reload in browsers like IE when file was changed.
-
------------------------
-
-**plugin.tx_reintdownloadmanager.settings.includedefaultjs = 1** (default: 1)
-
-As default a JS file (Vanilla JavaScript) is included for the file search. File could be removed with this option or in the Fluid template.
-
------------------------
-
-**plugin.tx_reintdownloadmanager.settings.fileinfo =** (default: empty)
-
-Shows additional information for each file, comma separated list of these
-values, e.g. ``icon,size,date``:
-
-- ``icon``: icon of the file type
-- ``size``: file size
-- ``date``: date of the last file modification
-- ``description``: description of the file metadata, or the alternative text if
-  there is no description
-
-The information can also be selected in each content element. If nothing is
-selected there, the value of this setting is used.
-
-The output can be changed with the partials ``FileLink.html`` and
-``FileInfo.html``.
+Only files of the selected file collections can be downloaded.

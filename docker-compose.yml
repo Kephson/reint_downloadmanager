@@ -1,8 +1,7 @@
-version: '3'
+# Renders the documentation: docker compose run --rm docs
 services:
-  t3docmake:
-    image: t3docs/render-documentation:latest
-    command: makehtml
+  docs:
+    image: ghcr.io/typo3-documentation/render-guides:latest
+    command: --config=Documentation --no-progress --fail-on-log Documentation
     volumes:
-      - ./:/PROJECT:ro
-      - ./Documentation-GENERATED-temp:/RESULT
+      - ./:/project
