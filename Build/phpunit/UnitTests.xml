@@ -4,7 +4,6 @@
          backupGlobals="true"
          bootstrap="UnitTestsBootstrap.php"
          cacheDirectory="../../.Build/.phpunit.cache"
-         cacheResult="false"
          colors="true"
          displayDetailsOnTestsThatTriggerDeprecations="true"
          displayDetailsOnTestsThatTriggerErrors="true"

@@ -143,7 +143,7 @@ The code follows the `TYPO3 coding standards
 
 .. code-block:: bash
 
-   # coding standards, PHPStan and all tests
+   # all checks (versions, syntax, coding standards, PHPStan, Rector) and tests
    composer check
 
    # single checks
@@ -152,3 +152,6 @@ The code follows the `TYPO3 coding standards
 
    # fix the coding standards
    composer fix:cs
+
+GitHub runs all checks for pull requests and for each push to the branches
+``main`` and ``dev``, the tests with PHP 8.2 to 8.5.

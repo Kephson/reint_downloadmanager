@@ -8,17 +8,17 @@ use Rector\TypeDeclaration\Rector\ClassMethod\AddVoidReturnTypeWhereNoReturnRect
 use Rector\ValueObject\PhpVersion;
 use Ssch\TYPO3Rector\CodeQuality\General\ExtEmConfRector;
 use Ssch\TYPO3Rector\Configuration\Typo3Option;
+use Ssch\TYPO3Rector\Notifications\Christmas2026;
 use Ssch\TYPO3Rector\Set\Typo3LevelSetList;
 use Ssch\TYPO3Rector\Set\Typo3SetList;
 
 return RectorConfig::configure()
     ->withPaths([
-        __DIR__ . '/',
-    ])
-    ->withSkip([
-        __DIR__ . '/.Build',
-        __DIR__ . '/.ddev',
-        __DIR__ . '/.github',
+        __DIR__ . '/Classes',
+        __DIR__ . '/Configuration',
+        __DIR__ . '/Tests',
+        __DIR__ . '/ext_emconf.php',
+        __DIR__ . '/ext_localconf.php',
     ])
     // uncomment to reach your current PHP version
     // ->withPhpSets()
@@ -42,6 +42,8 @@ return RectorConfig::configure()
     ->withSkip([
         // @see https://github.com/sabbelasichon/typo3-rector/issues/2536
         __DIR__ . '/**/Configuration/ExtensionBuilder/*',
+        // donation notice, which aborts every run with exit code 1, skipped as described there
+        Christmas2026::class,
         NameImportingPostRector::class => [
             'ClassAliasMap.php',
         ],
