@@ -8,10 +8,11 @@
  * SPDX-License-Identifier: GPL-2.0-or-later
  */
 
+declare(strict_types=1);
+
 namespace RENOLIT\ReintDownloadmanager\Controller;
 
 use Doctrine\DBAL\Exception;
-use Psr\Http\Message\ResponseFactoryInterface;
 use Psr\Http\Message\ResponseInterface;
 use RENOLIT\ReintDownloadmanager\Service\CollectionLoader;
 use RENOLIT\ReintDownloadmanager\Service\DownloadCounter;
@@ -45,15 +46,12 @@ class ManagerController extends ActionController
     ];
 
     public function __construct(
-        ResponseFactoryInterface $responseFactory,
         private readonly ResourceFactory $resourceFactory,
         private readonly CollectionLoader $collectionLoader,
         private readonly TopDownloadsLoader $topDownloadsLoader,
         private readonly DownloadCounter $downloadCounter,
         private readonly FileDeliveryService $fileDeliveryService,
-    ) {
-        $this->responseFactory = $responseFactory;
-    }
+    ) {}
 
     /**
      * initialize the controller

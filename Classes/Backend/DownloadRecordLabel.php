@@ -22,7 +22,7 @@ use TYPO3\CMS\Core\Database\ConnectionPool;
  *
  * Configured as TCA ctrl "label_userFunc" of tx_reintdownloadmanager_domain_model_download.
  */
-class DownloadRecordLabel
+final class DownloadRecordLabel
 {
     /**
      * file names per sys_file uid, the backend list calls this for every row

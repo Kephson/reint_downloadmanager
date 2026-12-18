@@ -26,7 +26,7 @@ use TYPO3\CMS\Core\View\ViewFactoryInterface;
  * shows the selected file collections, the selected pages/folders and the
  * element specific settings.
  */
-class DownloadManagerPreviewRenderer extends StandardContentPreviewRenderer
+final class DownloadManagerPreviewRenderer extends StandardContentPreviewRenderer
 {
     private const TEMPLATE = 'EXT:reint_downloadmanager/Resources/Private/Templates/Preview/Content.html';
 

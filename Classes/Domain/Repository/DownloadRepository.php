@@ -8,34 +8,33 @@
  * SPDX-License-Identifier: GPL-2.0-or-later
  */
 
+declare(strict_types=1);
+
 namespace RENOLIT\ReintDownloadmanager\Domain\Repository;
 
+use RENOLIT\ReintDownloadmanager\Domain\Model\Download;
 use TYPO3\CMS\Core\Context\Context;
 use TYPO3\CMS\Core\Database\Connection;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Extbase\Persistence\Exception\InvalidQueryException;
-use TYPO3\CMS\Extbase\Persistence\Repository;
 use TYPO3\CMS\Extbase\Persistence\QueryInterface;
+use TYPO3\CMS\Extbase\Persistence\QueryResultInterface;
+use TYPO3\CMS\Extbase\Persistence\Repository;
 
 /**
  * The repository for download statistics
+ *
+ * @extends Repository<Download>
  */
 class DownloadRepository extends Repository
 {
     private const TABLE = 'tx_reintdownloadmanager_domain_model_download';
 
-    protected ConnectionPool $connectionPool;
-
-    protected Context $context;
-
-    public function injectConnectionPool(ConnectionPool $connectionPool): void
-    {
-        $this->connectionPool = $connectionPool;
-    }
-
-    public function injectContext(Context $context): void
-    {
-        $this->context = $context;
+    public function __construct(
+        private readonly ConnectionPool $connectionPool,
+        private readonly Context $context,
+    ) {
+        parent::__construct();
     }
 
     /**
@@ -66,10 +65,9 @@ class DownloadRepository extends Repository
     /**
      * counter record of a file, hidden records are included to never create a second counter for the same file
      *
-     * @param int $uid
-     * @return ?object
+     * @param int $uid uid of the sys_file record
      */
-    public function getOneBySysFileUid(int $uid): ?object
+    public function getOneBySysFileUid(int $uid): ?Download
     {
         $query = $this->createQuery();
         $query->getQuerySettings()->setIgnoreEnableFields(true);
@@ -84,13 +82,11 @@ class DownloadRepository extends Repository
      * the records are searched in the storage pid of the plugin, where they are also created
      *
      * @param int[] $fileUids only consider these files, must not be empty
-     * @param int $limit
-     * @return object
+     * @return QueryResultInterface<int, Download>
      * @throws InvalidQueryException
      */
-    public function findTopDownloadList(array $fileUids, int $limit = 10): object
+    public function findTopDownloadList(array $fileUids, int $limit = 10): QueryResultInterface
     {
-
         $query = $this->createQuery();
         $query->matching($query->in('sys_file_uid', $fileUids));
         $query->setLimit($limit);

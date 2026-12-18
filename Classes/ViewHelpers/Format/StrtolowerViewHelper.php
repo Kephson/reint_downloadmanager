@@ -8,6 +8,8 @@
  * SPDX-License-Identifier: GPL-2.0-or-later
  */
 
+declare(strict_types=1);
+
 namespace RENOLIT\ReintDownloadmanager\ViewHelpers\Format;
 
 use TYPO3Fluid\Fluid\Core\ViewHelper\AbstractViewHelper;
@@ -38,6 +40,6 @@ class StrtolowerViewHelper extends AbstractViewHelper
      */
     public function render(): string
     {
-        return strtolower($this->renderChildren());
+        return strtolower((string)$this->renderChildren());
     }
 }

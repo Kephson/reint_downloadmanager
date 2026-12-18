@@ -80,7 +80,7 @@ final class DownloadCounter
     {
         /* find the record via Extbase (storage pid), but increment it atomically */
         $download = $this->downloadRepository->getOneBySysFileUid($fileUid);
-        if ($download instanceof Download && $this->downloadRepository->incrementDownloads((int)$download->getUid())) {
+        if ($download !== null && $this->downloadRepository->incrementDownloads((int)$download->getUid())) {
             return;
         }
 
