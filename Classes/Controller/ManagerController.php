@@ -38,9 +38,9 @@ use TYPO3\CMS\Extbase\Utility\LocalizationUtility;
 class ManagerController extends ActionController
 {
     /**
-     * default TypoScript configuration
+     * default settings for the templates ("config"), extended by the plugin settings in initializeAction()
      *
-     * @var array
+     * @var array<string, mixed>
      */
     protected array $defaultTsConfig = [
         'includedefaultjs' => 1,
@@ -55,9 +55,8 @@ class ManagerController extends ActionController
     ) {}
 
     /**
-     * initialize the controller
+     * sets the storage pid and the settings for the templates
      *
-     * @return void
      * @throws NoServerRequestGivenException
      */
     protected function initializeAction(): void
@@ -94,7 +93,7 @@ class ManagerController extends ActionController
     }
 
     /**
-     * @return string
+     * argument namespace of the plugin, only used by custom templates of older versions
      */
     protected function getUrlExtParam(): string
     {
@@ -102,10 +101,8 @@ class ManagerController extends ActionController
     }
 
     /**
-     * action list
      * displays a list with the defined file collections
      *
-     * @return ResponseInterface
      * @throws Exception
      */
     public function listAction(): ResponseInterface
@@ -121,10 +118,8 @@ class ManagerController extends ActionController
     }
 
     /**
-     * action topdownloads
      * shows a list of the top downloads
      *
-     * @return ResponseInterface
      * @throws Exception
      */
     public function topdownloadsAction(): ResponseInterface
@@ -148,10 +143,8 @@ class ManagerController extends ActionController
     }
 
     /**
-     * action filesearch
      * displays a search field for the defined file collections
      *
-     * @return ResponseInterface
      * @throws Exception
      */
     public function filesearchAction(): ResponseInterface
@@ -172,9 +165,8 @@ class ManagerController extends ActionController
     }
 
     /**
-     * sends a file to download if download param is set
+     * counts the download and delivers the file or redirects to it
      *
-     * @return ResponseInterface
      * @throws Exception
      * @throws IllegalObjectTypeException
      * @throws PropagateResponseException
@@ -249,13 +241,10 @@ class ManagerController extends ActionController
     }
 
     /**
-     * check if there is a file download request
-     *
-     * @return ResponseInterface
+     * redirects old links, which only contain "downloaduid", to the download action
      */
     protected function checkFileDownloadRequest(): ResponseInterface
     {
-        /* download file and exit */
         $arguments = [
             'downloaduid' => (int)$this->request->getArgument('downloaduid'),
         ];
@@ -302,8 +291,13 @@ class ManagerController extends ActionController
      */
     protected function showDownloadError(string $messageKey): ResponseInterface
     {
-        $message = LocalizationUtility::translate($messageKey, $this->request->getControllerExtensionKey());
-        $this->addFlashMessage((string)$message, '', ContextualFeedbackSeverity::ERROR, false);
+        $extensionKey = $this->request->getControllerExtensionKey();
+        $this->addFlashMessage(
+            (string)LocalizationUtility::translate($messageKey, $extensionKey),
+            (string)LocalizationUtility::translate('downloadErrorTitle', $extensionKey),
+            ContextualFeedbackSeverity::ERROR,
+            false
+        );
 
         /* without arguments, "downloaduid" would lead to the download action again */
         return (new ForwardResponse($this->getReturnAction()))->withArguments([]);
@@ -312,8 +306,6 @@ class ManagerController extends ActionController
     /**
      * returns the action to show after a failed download,
      * depending on the plugin (content element) the request belongs to
-     *
-     * @return string
      */
     protected function getReturnAction(): string
     {

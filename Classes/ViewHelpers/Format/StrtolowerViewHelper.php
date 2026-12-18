@@ -23,26 +23,16 @@ use TYPO3Fluid\Fluid\Core\ViewHelper\ViewHelperNodeInitializedEventInterface;
  * @see http://www.php.net/manual/en/function.strtolower.php
  * = Examples =
  * <code title="Defaults">
- * <r:format.strtolower>This is an example</r:format.number>
+ * <r:format.strtolower>This is an example</r:format.strtolower>
  * </code>
  * <output>
  * this is an example
  * </output>
- * @license http://www.gnu.org/licenses/lgpl.html GNU Lesser General Public License, version 3 or later
- * @api
  *
  * @deprecated since 6.1, will be removed in 7.0. Use <f:format.case mode="lower"> instead.
  */
 class StrtolowerViewHelper extends AbstractViewHelper implements ViewHelperNodeInitializedEventInterface
 {
-
-    /**
-     * Format the string with strtolower()
-     *
-     * @return string The formatted string
-     * @author Ephraim Härer <ephraim.haerer@renolit.com>
-     * @api
-     */
     public function render(): string
     {
         return strtolower((string)$this->renderChildren());

@@ -18,28 +18,19 @@ use TYPO3Fluid\Fluid\Core\ViewHelper\AbstractViewHelper;
 use TYPO3Fluid\Fluid\Core\ViewHelper\ViewHelperNodeInitializedEventInterface;
 
 /**
- * ViewHelper to output an object property or and array element with key
- * Based on: http://typo3.3.n7.nabble.com/Fluid-Variable-zusammbauen-array-key-td193.html
+ * ViewHelper to wrap an array of arguments with the given key (plugin namespace)
  * # Example: Basic example
  * <code>
- * {r:pluginArgArray(pluginParam:'{pluginParam}',valueArray:'{valueArray}')}
+ * {r:pluginArgArray(pluginParam:'tx_ext_plugin',valueArray:'{key:value}')}
  * </code>
  * <output>
- * [pluginParam:'[key:value]']
+ * ['tx_ext_plugin' => ['key' => 'value']]
  * </output>
- *
- * @package TYPO3
- * @subpackage reint_downloadmanager
  *
  * @deprecated since 6.1, will be removed in 7.0. Use the argument "arguments" of <f:link.action> or a Fluid array instead.
  */
 class PluginArgArrayViewHelper extends AbstractViewHelper implements ViewHelperNodeInitializedEventInterface
 {
-
-    /**
-     * initialize arguments
-     * https://docs.typo3.org/typo3cms/ExtbaseFluidBook/9.5/8-Fluid/8-developing-a-custom-viewhelper.html
-     */
     public function initializeArguments(): void
     {
         parent::initializeArguments();
@@ -48,10 +39,7 @@ class PluginArgArrayViewHelper extends AbstractViewHelper implements ViewHelperN
     }
 
     /**
-     * Output and object element with property or
-     * an array element with the given key
-     *
-     * @return array
+     * @return array<string, array<mixed>>
      */
     public function render(): array
     {

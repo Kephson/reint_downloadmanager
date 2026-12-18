@@ -18,28 +18,19 @@ use TYPO3Fluid\Fluid\Core\ViewHelper\AbstractViewHelper;
 use TYPO3Fluid\Fluid\Core\ViewHelper\ViewHelperNodeInitializedEventInterface;
 
 /**
- * ViewHelper to output an object property or and array element with key
- * Based on: http://typo3.3.n7.nabble.com/Fluid-Variable-zusammbauen-array-key-td193.html
+ * ViewHelper to output an object property or an array element by its key
  * # Example: Basic example
  * <code>
- * {r:disp(obj:'{obj}',prop:'{prop}')}
+ * {r:simpleDisplay(obj:'{obj}',prop:'{prop}')}
  * </code>
  * <output>
- * This will include the file provided by {settings} in the header
+ * value of $obj->prop or $obj['prop'], nothing if the array key does not exist
  * </output>
- *
- * @package TYPO3
- * @subpackage reint_downloadmanager
  *
  * @deprecated since 6.1, will be removed in 7.0. Use the Fluid syntax {array.{key}} instead.
  */
 class SimpleDisplayViewHelper extends AbstractViewHelper implements ViewHelperNodeInitializedEventInterface
 {
-
-    /**
-     * initialize arguments
-     * https://docs.typo3.org/typo3cms/ExtbaseFluidBook/9.5/8-Fluid/8-developing-a-custom-viewhelper.html
-     */
     public function initializeArguments(): void
     {
         parent::initializeArguments();
@@ -47,12 +38,6 @@ class SimpleDisplayViewHelper extends AbstractViewHelper implements ViewHelperNo
         $this->registerArgument('prop', 'string', 'Property or key', false);
     }
 
-    /**
-     * Output and object element with property or
-     * an array element with the given key
-     *
-     * @return mixed
-     */
     public function render(): mixed
     {
         $obj = $this->arguments['obj'];

@@ -129,9 +129,14 @@
 				<target state="translated">Suchbegriff eingeben</target>
 			</trans-unit>
 
+			<trans-unit id="downloadErrorTitle">
+				<source>Download not possible</source>
+				<target state="translated">Download nicht möglich</target>
+			</trans-unit>
+
 			<trans-unit id="fileNotFound">
 				<source>The requested file could not be found.</source>
-				<target state="translated">Die angeforderte Datei für einen Download wurde nicht gefunden.</target>
+				<target state="translated">Die angeforderte Datei wurde nicht gefunden.</target>
 			</trans-unit>
 
 			<trans-unit id="fileNoAccess">

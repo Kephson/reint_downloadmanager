@@ -20,12 +20,13 @@ final class RENOLITReintDownloadmanagerCTypeMigration extends AbstractListTypeTo
 {
     public function getTitle(): string
     {
-        return 'Migrate "RENOLIT ReintDownloadmanager" plugins to content elements.';
+        return 'Download manager: migrate plugins to content elements';
     }
 
     public function getDescription(): string
     {
-        return 'The "RENOLIT ReintDownloadmanager" plugins are now registered as content element. Update migrates existing records and backend user permissions.';
+        return 'The plugins of the extension "reint_downloadmanager" (list, top downloads, file search) are content elements now.'
+            . ' This wizard migrates existing records and the permissions of backend user groups.';
     }
 
     /**
