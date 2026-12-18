@@ -15,7 +15,7 @@
                typo3-core-preferred="14.3"
     />
     <project title="Download manager"
-             release="6.2.0"
+             release="6.2.1"
              version="6.2"
              copyright="since 2017 by Ephraim Härer, RENOLIT SE"
     />

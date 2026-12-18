@@ -298,7 +298,9 @@ class ManagerController extends ActionController
                 : $this->showErrorMessage($event->getMessage());
         }
 
+        /* HEAD requests (e.g. of link checkers) do not load the file */
         $isCounted = $event->isCounted()
+            && $this->request->getMethod() !== 'HEAD'
             && ((int)($this->settings['countbots'] ?? 0) === 1 || !$this->botDetector->isBot($this->request));
         if ($isCounted && $this->downloadCounter->count($fileUid, $this->request)) {
             $this->eventDispatcher->dispatch(new AfterDownloadCountedEvent($file, $this->request));
@@ -311,7 +313,7 @@ class ManagerController extends ActionController
 
         /* send the file directly, without the page around the plugin */
         throw new PropagateResponseException(
-            $this->fileDeliveryService->createDownloadResponse($file, $this->request),
+            $this->fileDeliveryService->createDownloadResponse($file),
             200
         );
     }

@@ -27,7 +27,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
  */
 #[AsCommand(
     name: 'reintdownloadmanager:cleanup',
-    description: 'Removes download counter records of files which do not exist anymore.'
+    description: 'Removes download counter records of files which do not exist anymore and merges duplicate ones.'
 )]
 final class CleanupDownloadsCommand extends Command
 {
@@ -61,6 +61,10 @@ final class CleanupDownloadsCommand extends Command
 
         $removed = $this->downloadCleanupService->removeOrphanedEntries();
         $io->success(sprintf('Removed %d download counter record(s).', $removed));
+        $merged = $this->downloadCleanupService->mergeDuplicates();
+        if ($merged > 0) {
+            $io->success(sprintf('Merged %d duplicate download counter record(s).', $merged));
+        }
         if ($keepDays !== null) {
             $removed = $this->downloadCleanupService->removeDailyDownloadsOlderThan((int)$keepDays);
             $io->success(sprintf('Removed %d old record(s) of downloads per day.', $removed));

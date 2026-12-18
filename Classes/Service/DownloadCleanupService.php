@@ -15,6 +15,7 @@ namespace RENOLIT\ReintDownloadmanager\Service;
 use Doctrine\DBAL\Exception;
 use TYPO3\CMS\Core\Database\Connection;
 use TYPO3\CMS\Core\Database\ConnectionPool;
+use TYPO3\CMS\Core\Database\Query\Restriction\DeletedRestriction;
 
 /**
  * Removes download counter records whose sys_file record does not exist anymore, and old daily downloads.
@@ -56,6 +57,86 @@ final readonly class DownloadCleanupService
         $this->dailyDownloads->removeOrphanedDays();
 
         return $removed;
+    }
+
+    public function hasDuplicates(): bool
+    {
+        return $this->findDuplicates() !== [];
+    }
+
+    /**
+     * Merges several counter records of the same file and page into the oldest one. They could be created
+     * by simultaneous first downloads before version 6.2.1.
+     *
+     * @return int number of removed records
+     * @throws Exception
+     */
+    public function mergeDuplicates(): int
+    {
+        $connection = $this->connectionPool->getConnectionForTable(self::TABLE);
+        $removed = 0;
+        foreach ($this->findDuplicates() as $duplicate) {
+            $connection->transactional(function () use ($connection, $duplicate, &$removed): void {
+                $queryBuilder = $this->connectionPool->getQueryBuilderForTable(self::TABLE);
+                $queryBuilder->getRestrictions()->removeAll()->add(new DeletedRestriction());
+                $rows = $queryBuilder
+                    ->select('uid', 'downloads', 'hidden')
+                    ->from(self::TABLE)
+                    ->where(
+                        $queryBuilder->expr()->eq('pid', $queryBuilder->createNamedParameter($duplicate['pid'], Connection::PARAM_INT)),
+                        $queryBuilder->expr()->eq('sys_file_uid', $queryBuilder->createNamedParameter($duplicate['sys_file_uid'], Connection::PARAM_INT))
+                    )
+                    ->orderBy('uid')
+                    ->executeQuery()
+                    ->fetchAllAssociative();
+                $first = array_shift($rows);
+                if ($first === null || $rows === []) {
+                    return;
+                }
+                $queryBuilder = $this->connectionPool->getQueryBuilderForTable(self::TABLE);
+                $queryBuilder
+                    ->update(self::TABLE)
+                    /* added in the database, the first record may be counted at the same time */
+                    ->set(
+                        'downloads',
+                        $queryBuilder->quoteIdentifier('downloads') . ' + ' . array_sum(array_map(intval(...), array_column($rows, 'downloads'))),
+                        false
+                    )
+                    /* a file which was hidden by an editor has to stay hidden */
+                    ->set('hidden', max((int)$first['hidden'], ...array_map(intval(...), array_column($rows, 'hidden'))), true, Connection::PARAM_INT)
+                    ->where($queryBuilder->expr()->eq('uid', $queryBuilder->createNamedParameter((int)$first['uid'], Connection::PARAM_INT)))
+                    ->executeStatement();
+                foreach ($rows as $row) {
+                    $this->dailyDownloads->move((int)$row['uid'], (int)$first['uid']);
+                    $removed += $connection->delete(self::TABLE, ['uid' => (int)$row['uid']]);
+                }
+            });
+        }
+
+        return $removed;
+    }
+
+    /**
+     * @return list<array{pid: int, sys_file_uid: int}>
+     * @throws Exception
+     */
+    private function findDuplicates(): array
+    {
+        $queryBuilder = $this->connectionPool->getQueryBuilderForTable(self::TABLE);
+        $queryBuilder->getRestrictions()->removeAll()->add(new DeletedRestriction());
+        $rows = $queryBuilder
+            ->select('pid', 'sys_file_uid')
+            ->from(self::TABLE)
+            ->groupBy('pid', 'sys_file_uid')
+            /* the expression builder would quote COUNT() as a column */
+            ->having('COUNT(' . $queryBuilder->quoteIdentifier('uid') . ') > 1')
+            ->executeQuery()
+            ->fetchAllAssociative();
+
+        return array_map(
+            static fn(array $row): array => ['pid' => (int)$row['pid'], 'sys_file_uid' => (int)$row['sys_file_uid']],
+            $rows
+        );
     }
 
     /**

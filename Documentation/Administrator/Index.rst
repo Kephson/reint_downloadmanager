@@ -100,6 +100,9 @@ Changes in version 6.2
 *  There are two widgets for the dashboard, see :ref:`admin-dashboard`.
 *  Give editors access to the new field, see :ref:`admin-permissions`.
 
+*  Version 6.2.1 has an upgrade wizard "Download manager: merge duplicate download
+   counters". It is only shown in "System > Upgrade" if there are duplicates.
+
 
 .. _admin-updates-61:
 
@@ -168,6 +171,9 @@ also be run regularly with the scheduler task "Execute console commands":
 .. code-block:: bash
 
    vendor/bin/typo3 reintdownloadmanager:cleanup
+
+It also merges several counters of the same file, which could be created by
+simultaneous downloads before version 6.2.1.
 
 The downloads per day are kept without limit, one small record for each file and
 day with downloads. Remove old ones with the option ``--keep-days``. The total

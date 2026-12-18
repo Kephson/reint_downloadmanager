@@ -74,6 +74,8 @@ class DownloadRepository extends Repository
         $query->matching(
             $query->equals('sys_file_uid', $uid)
         );
+        /* always the same record if there are several ones, see DownloadCleanupService::mergeDuplicates() */
+        $query->setOrderings(['uid' => QueryInterface::ORDER_ASCENDING]);
         return $query->execute()->getFirst();
     }
 

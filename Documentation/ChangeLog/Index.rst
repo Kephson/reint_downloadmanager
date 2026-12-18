@@ -5,6 +5,19 @@
 ChangeLog
 =========
 
+- **18.12.2026** -> 6.2.1
+
+  Run the upgrade wizard "Download manager: merge duplicate download counters" if
+  it is shown, or the :ref:`cleanup command <admin-cleanup>`.
+
+  - simultaneous first downloads of a file created several counters, so the file was
+    shown several times in the top downloads. Existing duplicates can be merged
+  - HEAD requests, e.g. of link checkers, are not counted as downloads anymore
+  - the session cookie is only sent once with a download
+  - fixed the identifiers of the event listeners which clear the page cache
+
+-----------------------
+
 - **18.12.2026** -> 6.2.0
 
   The database schema has to be updated, see

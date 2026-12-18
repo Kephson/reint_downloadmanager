@@ -16,13 +16,10 @@ use BeechIt\FalSecuredownload\Security\CheckPermissions;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Symfony\Component\HttpFoundation\HeaderUtils;
-use TYPO3\CMS\Core\Http\NormalizedParams;
-use TYPO3\CMS\Core\Http\SetCookieService;
 use TYPO3\CMS\Core\Resource\File;
 use TYPO3\CMS\Core\Resource\Security\FileNameValidator;
 use TYPO3\CMS\Core\Utility\ExtensionManagementUtility;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
-use TYPO3\CMS\Frontend\Authentication\FrontendUserAuthentication;
 
 /**
  * Checks if a file may be delivered and creates the download response.
@@ -118,11 +115,11 @@ final readonly class FileDeliveryService
     /**
      * response with the file content, has to be sent by a PropagateResponseException
      */
-    public function createDownloadResponse(File $file, ServerRequestInterface $request): ResponseInterface
+    public function createDownloadResponse(File $file): ResponseInterface
     {
         /* let the storage driver stream the file (local: memory saving self emitting stream,
          * remote storages like S3: driver specific stream), headers are set below */
-        $response = $file->getStorage()->streamFile($file, true, null, 'application/octet-stream')
+        return $file->getStorage()->streamFile($file, true, null, 'application/octet-stream')
             /* should be better than 'application/force-download' */
             ->withHeader('Content-Type', 'application/octet-stream')
             /* never store downloads in shared caches (proxies, CDNs): files may be access
@@ -134,8 +131,6 @@ final readonly class FileDeliveryService
             ->withHeader('Content-Disposition', $this->buildContentDisposition($file->getName()))
             /* the browser must not guess another type (e.g. text/html) from the content */
             ->withHeader('X-Content-Type-Options', 'nosniff');
-
-        return $this->addSessionCookie($response, $request);
     }
 
     /**
@@ -165,27 +160,6 @@ final readonly class FileDeliveryService
         }
 
         return $publicUrl . (str_contains($publicUrl, '?') ? '&' : '?') . 'v=' . $timestamp;
-    }
-
-    /**
-     * Adds the frontend session cookie to a response that is propagated directly
-     * (PropagateResponseException skips the FrontendUserAuthenticator middleware,
-     * which would set the cookie otherwise).
-     */
-    private function addSessionCookie(ResponseInterface $response, ServerRequestInterface $request): ResponseInterface
-    {
-        $frontendUser = $request->getAttribute('frontend.user');
-        $normalizedParams = $request->getAttribute('normalizedParams');
-        if (!$frontendUser instanceof FrontendUserAuthentication || !$normalizedParams instanceof NormalizedParams) {
-            return $response;
-        }
-        /* same as in \TYPO3\CMS\Frontend\Middleware\FrontendUserAuthenticator::process() */
-        return SetCookieService::create($frontendUser->name, $frontendUser->loginType)->applyCookieToResponse(
-            $response,
-            $frontendUser->getSession(),
-            $frontendUser->getCookieBehavior(),
-            $normalizedParams
-        );
     }
 
     /**

@@ -11,7 +11,7 @@
 $EM_CONF[$_EXTKEY] = [
     'title' => 'Download manager',
     'description' => 'A simple download manager with different views of file collections as downloadable lists.',
-    'version' => '6.2.0',
+    'version' => '6.2.1',
     'category' => 'plugin',
     'constraints' => [
         'depends' => [

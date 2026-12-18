@@ -104,6 +104,7 @@ final class ManagerControllerTest extends AbstractDownloadManagerTestCase
     {
         $link = $this->getDownloadLink('/list', self::FILE_ALPHA);
         $response = $this->request($link);
+        self::assertCount(1, $response->getHeader('Set-Cookie'));
         self::assertSame(1, preg_match('/^fe_typo_user=([^;]+)/', $response->getHeaderLine('Set-Cookie'), $matches));
 
         $this->request($link, ['fe_typo_user' => urldecode($matches[1])]);
@@ -226,6 +227,19 @@ final class ManagerControllerTest extends AbstractDownloadManagerTestCase
         $this->writeSite('plugin.tx_reintdownloadmanager_dmlist.settings.countbots = 1');
         $this->request($this->getDownloadLink('/list', self::FILE_ALPHA), [], $userAgent);
         self::assertSame([self::FILE_ALPHA => 1], $this->getCounters());
+    }
+
+    #[Test]
+    public function headRequestsAreNotCounted(): void
+    {
+        $response = $this->executeFrontendSubRequest(
+            (new InternalRequest('https://website.local' . $this->getDownloadLink('/list', self::FILE_ALPHA)))->withMethod('HEAD')
+        );
+
+        self::assertSame(200, $response->getStatusCode());
+        self::assertTrue($response->hasHeader('Content-Disposition'));
+        self::assertFalse($response->hasHeader('Set-Cookie'));
+        self::assertSame([], $this->getCounters());
     }
 
     #[Test]

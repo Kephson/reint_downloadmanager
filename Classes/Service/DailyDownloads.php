@@ -38,18 +38,22 @@ final readonly class DailyDownloads
      */
     public function count(int $downloadUid): void
     {
-        $today = $this->getFirstDay(1);
-        if ($this->increment($downloadUid, $today)) {
+        $this->add($downloadUid, $this->getFirstDay(1), 1);
+    }
+
+    private function add(int $downloadUid, string $day, int $number): void
+    {
+        if ($this->increment($downloadUid, $day, $number)) {
             return;
         }
         try {
             $this->connectionPool->getConnectionForTable(self::TABLE)->insert(
                 self::TABLE,
-                ['download' => $downloadUid, 'day' => $today, 'downloads' => 1]
+                ['download' => $downloadUid, 'day' => $day, 'downloads' => $number]
             );
         } catch (UniqueConstraintViolationException) {
             /* created by a simultaneous download */
-            $this->increment($downloadUid, $today);
+            $this->increment($downloadUid, $day, $number);
         }
     }
 
@@ -88,6 +92,21 @@ final readonly class DailyDownloads
             ->fetchAllAssociative();
 
         return array_map(intval(...), array_column($rows, 'sys_file_uid'));
+    }
+
+    /**
+     * moves the downloads per day to another counter record
+     *
+     * @throws Exception
+     */
+    public function move(int $fromDownloadUid, int $toDownloadUid): void
+    {
+        $connection = $this->connectionPool->getConnectionForTable(self::TABLE);
+        $rows = $connection->select(['day', 'downloads'], self::TABLE, ['download' => $fromDownloadUid])->fetchAllAssociative();
+        foreach ($rows as $row) {
+            $this->add($toDownloadUid, (string)$row['day'], (int)$row['downloads']);
+        }
+        $connection->delete(self::TABLE, ['download' => $fromDownloadUid]);
     }
 
     /**
@@ -131,13 +150,13 @@ final readonly class DailyDownloads
             ->executeStatement();
     }
 
-    private function increment(int $downloadUid, string $day): bool
+    private function increment(int $downloadUid, string $day, int $number): bool
     {
         $queryBuilder = $this->connectionPool->getQueryBuilderForTable(self::TABLE);
 
         return $queryBuilder
             ->update(self::TABLE)
-            ->set('downloads', $queryBuilder->quoteIdentifier('downloads') . ' + 1', false)
+            ->set('downloads', $queryBuilder->quoteIdentifier('downloads') . ' + ' . $number, false)
             ->where(
                 $queryBuilder->expr()->eq('download', $queryBuilder->createNamedParameter($downloadUid, Connection::PARAM_INT)),
                 $queryBuilder->expr()->eq('day', $queryBuilder->createNamedParameter($day))

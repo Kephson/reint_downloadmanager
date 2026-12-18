@@ -15,6 +15,9 @@ namespace RENOLIT\ReintDownloadmanager\Service;
 use Psr\Http\Message\ServerRequestInterface;
 use RENOLIT\ReintDownloadmanager\Domain\Model\Download;
 use RENOLIT\ReintDownloadmanager\Domain\Repository\DownloadRepository;
+use TYPO3\CMS\Core\Locking\Exception;
+use TYPO3\CMS\Core\Locking\LockFactory;
+use TYPO3\CMS\Core\Locking\LockingStrategyInterface;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Extbase\Persistence\Exception\IllegalObjectTypeException;
 use TYPO3\CMS\Extbase\Persistence\PersistenceManagerInterface;
@@ -30,10 +33,13 @@ final readonly class DownloadCounter
      */
     private const SESSION_KEY = 'reint_downloadmanager';
 
+    private const LOCK_KEY = 'reint_downloadmanager_create_counter';
+
     public function __construct(
         private DownloadRepository $downloadRepository,
         private PersistenceManagerInterface $persistenceManager,
         private DailyDownloads $dailyDownloads,
+        private LockFactory $lockFactory,
     ) {}
 
     /**
@@ -82,13 +88,57 @@ final readonly class DownloadCounter
      */
     private function increment(int $fileUid): void
     {
+        if ($this->incrementExisting($fileUid)) {
+            return;
+        }
+
+        /* only one request may create the record, simultaneous ones wait and find it afterwards */
+        $lock = $this->acquireLock();
+        try {
+            if (!$this->incrementExisting($fileUid)) {
+                $this->create($fileUid);
+            }
+        } finally {
+            $lock?->release();
+        }
+    }
+
+    /**
+     * one lock for all files: records are only created once per file, and lock files are not removed by TYPO3
+     */
+    private function acquireLock(): ?LockingStrategyInterface
+    {
+        try {
+            $lock = $this->lockFactory->createLocker(self::LOCK_KEY);
+            $lock->acquire();
+
+            return $lock;
+        } catch (Exception) {
+            /* the download is more important, duplicates are merged by the cleanup command */
+            return null;
+        }
+    }
+
+    /**
+     * @phpstan-impure the record may be created by another request between two calls
+     */
+    private function incrementExisting(int $fileUid): bool
+    {
         /* find the record via Extbase (storage pid), but increment it atomically */
         $download = $this->downloadRepository->getOneBySysFileUid($fileUid);
         if ($download !== null && $this->downloadRepository->incrementDownloads((int)$download->getUid())) {
             $this->dailyDownloads->count((int)$download->getUid());
-            return;
+            return true;
         }
 
+        return false;
+    }
+
+    /**
+     * @throws IllegalObjectTypeException
+     */
+    private function create(int $fileUid): void
+    {
         $download = GeneralUtility::makeInstance(Download::class);
         $download->setSysFileUid($fileUid);
         $download->setDownloads(1);

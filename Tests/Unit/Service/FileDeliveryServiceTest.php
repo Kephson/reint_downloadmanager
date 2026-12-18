@@ -121,14 +121,14 @@ final class FileDeliveryServiceTest extends UnitTestCase
     #[Test]
     public function downloadResponseHasSafeFileName(string $fileName, string $expected): void
     {
-        $response = $this->subject->createDownloadResponse($this->createFile($fileName), new ServerRequest());
+        $response = $this->subject->createDownloadResponse($this->createFile($fileName));
         self::assertSame($expected, $response->getHeaderLine('Content-Disposition'));
     }
 
     #[Test]
     public function downloadResponseIsNeverCachedOrDisplayed(): void
     {
-        $response = $this->subject->createDownloadResponse($this->createFile('page.html'), new ServerRequest());
+        $response = $this->subject->createDownloadResponse($this->createFile('page.html'));
         self::assertSame('application/octet-stream', $response->getHeaderLine('Content-Type'));
         self::assertSame('nosniff', $response->getHeaderLine('X-Content-Type-Options'));
         self::assertStringContainsString('no-store', $response->getHeaderLine('Cache-Control'));
