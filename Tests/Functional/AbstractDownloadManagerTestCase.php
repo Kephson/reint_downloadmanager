@@ -72,10 +72,20 @@ abstract class AbstractDownloadManagerTestCase extends FunctionalTestCase
 
     protected function setUp(): void
     {
+        /* Only collect garbage between the tests: the destructor of the Extbase ReflectionService writes its cache.
+         * If it is called while TYPO3 serializes something else, the cache entry is broken and unserialize() fails. */
+        gc_disable();
         parent::setUp();
         $this->importCSVDataSet(__DIR__ . '/Fixtures/Records.csv');
         $this->createFiles();
         $this->writeSite();
+    }
+
+    protected function tearDown(): void
+    {
+        parent::tearDown();
+        gc_collect_cycles();
+        gc_enable();
     }
 
     /**
