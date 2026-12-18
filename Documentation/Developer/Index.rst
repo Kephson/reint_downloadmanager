@@ -106,3 +106,27 @@ file search, your CSS has to define at least these two classes:
      clip-path: inset(50%);
      white-space: nowrap;
    }
+
+
+.. _developer-tests:
+
+Tests
+-----
+
+The extension has unit tests and functional tests. The functional tests create
+real files and collections and send frontend requests.
+
+.. code-block:: bash
+
+   composer install
+   composer test:unit
+   composer test:functional
+
+The functional tests use SQLite by default. Set the environment variables of
+the TYPO3 testing framework to use another database, e.g. in ddev:
+
+.. code-block:: bash
+
+   ddev exec typo3DatabaseDriver=mysqli typo3DatabaseHost=db \
+     typo3DatabaseUsername=root typo3DatabasePassword=root \
+     typo3DatabaseName=func composer test:functional

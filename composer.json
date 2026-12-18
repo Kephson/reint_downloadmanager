@@ -31,7 +31,8 @@
 		"ergebnis/composer-normalize": "^2.52",
 		"ssch/typo3-rector": "^3.14",
 		"typo3/cms-filemetadata": "^14.3",
-		"typo3/cms-install": "^14.3"
+		"typo3/cms-install": "^14.3",
+		"typo3/testing-framework": "^9.2"
 	},
 	"replace": {
 		"typo3-ter/reint-downloadmanager": "self.version"
@@ -43,6 +44,11 @@
 	"autoload": {
 		"psr-4": {
 			"RENOLIT\\ReintDownloadmanager\\": "Classes"
+		}
+	},
+	"autoload-dev": {
+		"psr-4": {
+			"RENOLIT\\ReintDownloadmanager\\Tests\\": "Tests"
 		}
 	},
 	"config": {
@@ -64,5 +70,13 @@
 			"version": "6.0.0",
 			"web-dir": ".Build/web"
 		}
+	},
+	"scripts": {
+		"test": [
+			"@test:unit",
+			"@test:functional"
+		],
+		"test:functional": "phpunit -c Build/phpunit/FunctionalTests.xml",
+		"test:unit": "phpunit -c Build/phpunit/UnitTests.xml"
 	}
 }

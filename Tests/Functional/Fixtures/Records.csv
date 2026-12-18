@@ -1,0 +1,42 @@
+"pages"
+,"uid","pid","title","slug","doktype","sys_language_uid","l10n_parent"
+,1,0,"Root","/",1,0,0
+,2,1,"Collections","/collections",254,0,0
+,3,1,"Private collections","/private-collections",254,0,0
+,10,1,"List","/list",1,0,0
+,11,1,"Top","/top",1,0,0
+,12,1,"Search","/search",1,0,0
+,101,0,"Root","/",1,1,1
+,110,1,"List","/list",1,1,10
+,111,1,"Top","/top",1,1,11
+,112,1,"Search","/search",1,1,12
+,201,0,"Root","/",1,2,1
+,210,1,"List","/list",1,2,10
+,211,1,"Top","/top",1,2,11
+,212,1,"Search","/search",1,2,12
+"sys_file_storage"
+,"uid","pid","name","driver","is_default","is_browsable","is_public","is_writable","is_online","configuration"
+,1,0,"fileadmin","Local",1,1,1,1,1,"<?xml version=""1.0"" encoding=""utf-8"" standalone=""yes"" ?><T3FlexForms><data><sheet index=""sDEF""><language index=""lDEF""><field index=""basePath""><value index=""vDEF"">fileadmin/</value></field><field index=""pathType""><value index=""vDEF"">relative</value></field><field index=""caseSensitive""><value index=""vDEF"">1</value></field></language></sheet></data></T3FlexForms>"
+,2,0,"private","Local",0,1,0,1,1,"<?xml version=""1.0"" encoding=""utf-8"" standalone=""yes"" ?><T3FlexForms><data><sheet index=""sDEF""><language index=""lDEF""><field index=""basePath""><value index=""vDEF"">private/</value></field><field index=""pathType""><value index=""vDEF"">relative</value></field><field index=""caseSensitive""><value index=""vDEF"">1</value></field></language></sheet></data></T3FlexForms>"
+"sys_file_collection"
+,"uid","pid","title","type","sorting","hidden","sys_language_uid","l10n_parent","files","folder_identifier","description_frontend"
+,1,2,"Static EN","static",20,0,0,0,3,"","<p>Frontend description</p>"
+,2,2,"Folder","folder",10,0,0,0,0,"1:/dm/sub/",""
+,3,2,"Hidden","static",30,1,0,0,1,"",""
+,4,2,"Static DE","static",5,0,1,1,1,"",""
+,5,3,"Private","static",5,0,0,0,1,"",""
+,6,2,"All languages","folder",40,0,-1,0,0,"1:/dm/sub/",""
+,7,2,"Only DE","folder",50,0,1,0,0,"1:/dm/sub/",""
+"sys_file_reference"
+,"uid","pid","uid_local","uid_foreign","tablenames","fieldname","sorting_foreign","sys_language_uid"
+,11,2,1,1,"sys_file_collection","files",1,0
+,12,2,2,1,"sys_file_collection","files",2,0
+,13,2,3,1,"sys_file_collection","files",3,0
+,14,2,6,3,"sys_file_collection","files",1,0
+,15,2,5,4,"sys_file_collection","files",1,1
+,16,3,9,5,"sys_file_collection","files",1,0
+"tt_content"
+,"uid","pid","CType","header","sys_language_uid","pi_flexform"
+,1,10,"reintdownloadmanager_dmlist","List",-1,"<?xml version=""1.0"" encoding=""utf-8"" standalone=""yes"" ?><T3FlexForms><data><sheet index=""sDEF""><language index=""lDEF""><field index=""settings.lbpid""><value index=""vDEF"">5,99,3</value></field><field index=""settings.dfolder""><value index=""vDEF"">2</value></field></language></sheet></data></T3FlexForms>"
+,2,11,"reintdownloadmanager_dmtopdownloads","Top",-1,"<?xml version=""1.0"" encoding=""utf-8"" standalone=""yes"" ?><T3FlexForms><data><sheet index=""sDEF""><language index=""lDEF""><field index=""settings.dfolder""><value index=""vDEF"">2,3</value></field><field index=""settings.topdnum""><value index=""vDEF"">2</value></field><field index=""settings.topdtitle""><value index=""vDEF"">My Top</value></field></language></sheet></data></T3FlexForms>"
+,3,12,"reintdownloadmanager_dmfilesearch","Search",-1,"<?xml version=""1.0"" encoding=""utf-8"" standalone=""yes"" ?><T3FlexForms><data><sheet index=""sDEF""><language index=""lDEF""><field index=""settings.dfolder""><value index=""vDEF"">2,3</value></field><field index=""settings.searchplaceholder""><value index=""vDEF"">Find</value></field></language></sheet></data></T3FlexForms>"

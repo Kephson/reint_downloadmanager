@@ -1,0 +1,13 @@
+config.contentObjectExceptionHandler = 0
+
+page = PAGE
+page.10 = CONTENT
+page.10 {
+  table = tt_content
+  select.orderBy = sorting
+}
+
+# minimal content rendering without EXT:fluid_styled_content
+lib.contentElement = COA
+tt_content = CASE
+tt_content.key.field = CType

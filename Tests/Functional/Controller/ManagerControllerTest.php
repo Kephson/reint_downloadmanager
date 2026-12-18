@@ -1,0 +1,260 @@
+<?php
+
+/*
+ * This file is part of the TYPO3 extension "reint_downloadmanager".
+ *
+ * (c) 2017-2026 Ephraim Härer, RENOLIT SE
+ *
+ * SPDX-License-Identifier: GPL-2.0-or-later
+ */
+
+declare(strict_types=1);
+
+namespace RENOLIT\ReintDownloadmanager\Tests\Functional\Controller;
+
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
+use Psr\Http\Message\ResponseInterface;
+use RENOLIT\ReintDownloadmanager\Tests\Functional\AbstractDownloadManagerTestCase;
+use TYPO3\CMS\Frontend\Page\CacheHashCalculator;
+use TYPO3\TestingFramework\Core\Functional\Framework\Frontend\InternalRequest;
+
+/**
+ * Frontend requests like a visitor: open a page and follow its download links
+ */
+final class ManagerControllerTest extends AbstractDownloadManagerTestCase
+{
+    public static function viewsDataProvider(): array
+    {
+        return [
+            'list' => ['/list', ['Private', 'Folder', 'Static EN', 'All languages'], ['Hidden', 'Static DE']],
+            'list in German' => ['/de/list', ['Private', 'Folder', 'Static DE', 'Only DE'], ['Hidden', 'Static EN']],
+            'search' => ['/search', ['Private', 'Static EN', 'Search files', 'placeholder="Find"'], ['Hidden', 'Static DE']],
+            'search in German' => ['/de/search', ['Static DE', 'Dateien suchen'], ['Static EN']],
+            'top downloads' => ['/top', ['My Top', 'No top downloads found.'], ['alpha']],
+            'top downloads in German' => ['/de/top', ['Keine Top Downloads gefunden.'], []],
+        ];
+    }
+
+    /**
+     * @param string[] $expected
+     * @param string[] $unexpected
+     */
+    #[DataProvider('viewsDataProvider')]
+    #[Test]
+    public function viewShowsCollections(string $path, array $expected, array $unexpected): void
+    {
+        $body = $this->getBody($path);
+        foreach ($expected as $text) {
+            self::assertStringContainsString($text, $body);
+        }
+        foreach ($unexpected as $text) {
+            self::assertStringNotContainsString($text, $body);
+        }
+    }
+
+    public static function downloadsDataProvider(): array
+    {
+        return [
+            'list, file reference' => ['/list', self::FILE_ALPHA],
+            'list, umlauts' => ['/list', self::FILE_UMLAUT],
+            'list, file of a folder' => ['/list', self::FILE_FOLDER_BETA],
+            'list, non-public storage' => ['/list', self::FILE_PRIVATE],
+            'list in German' => ['/de/list', self::FILE_GERMAN],
+            'search, file reference' => ['/search', self::FILE_ALPHA],
+            'search, file of a folder' => ['/search', self::FILE_FOLDER_GAMMA],
+        ];
+    }
+
+    #[DataProvider('downloadsDataProvider')]
+    #[Test]
+    public function linkDeliversAndCountsFile(string $path, int $fileUid): void
+    {
+        $response = $this->request($this->getDownloadLink($path, $fileUid));
+
+        self::assertSame(200, $response->getStatusCode());
+        self::assertStringStartsWith('attachment;', $response->getHeaderLine('Content-Disposition'));
+        self::assertStringEqualsFile($this->getPathOfFile($fileUid), (string)$response->getBody());
+        self::assertSame([$fileUid => 1], $this->getCounters());
+    }
+
+    #[Test]
+    public function linkWorksWithoutFileMetadata(): void
+    {
+        $this->getConnectionPool()->getConnectionForTable('sys_file_metadata')->truncate('sys_file_metadata');
+
+        foreach ([self::FILE_ALPHA, self::FILE_FOLDER_BETA, self::FILE_PRIVATE] as $fileUid) {
+            $response = $this->request($this->getDownloadLink('/list', $fileUid));
+            self::assertStringEqualsFile($this->getPathOfFile($fileUid), (string)$response->getBody());
+        }
+    }
+
+    #[Test]
+    public function fileIsCountedOncePerSession(): void
+    {
+        $link = $this->getDownloadLink('/list', self::FILE_ALPHA);
+        $response = $this->request($link);
+        self::assertSame(1, preg_match('/^fe_typo_user=([^;]+)/', $response->getHeaderLine('Set-Cookie'), $matches));
+
+        $this->request($link, ['fe_typo_user' => urldecode($matches[1])]);
+        self::assertSame([self::FILE_ALPHA => 1], $this->getCounters());
+
+        $this->request($link);
+        self::assertSame([self::FILE_ALPHA => 2], $this->getCounters());
+    }
+
+    #[Test]
+    public function forbiddenFileTypeShowsErrorOnlyInThisRequest(): void
+    {
+        $response = $this->request($this->getDownloadLink('/list', self::FILE_FORBIDDEN_TYPE));
+
+        self::assertFalse($response->hasHeader('Content-Disposition'));
+        self::assertStringContainsString('You have no access to download this file.', (string)$response->getBody());
+        self::assertSame([], $this->getCounters());
+        /* the views are cached, the message must not be part of the cached page */
+        self::assertStringNotContainsString('alert-danger', $this->getBody('/list'));
+    }
+
+    #[Test]
+    public function missingFileShowsTranslatedError(): void
+    {
+        $link = $this->getDownloadLink('/de/list', self::FILE_GERMAN);
+        unlink($this->getPathOfFile(self::FILE_GERMAN));
+
+        $body = (string)$this->request($link)->getBody();
+        self::assertStringContainsString('Download nicht möglich', $body);
+        self::assertStringContainsString('Die angeforderte Datei wurde nicht gefunden.', $body);
+        self::assertSame([], $this->getCounters());
+    }
+
+    public static function filesOutsideOfCollectionsDataProvider(): array
+    {
+        return [
+            'file without collection' => [self::FILE_WITHOUT_COLLECTION],
+            'file of a hidden collection' => [self::FILE_IN_HIDDEN_COLLECTION],
+            'unknown file' => [9999],
+        ];
+    }
+
+    #[DataProvider('filesOutsideOfCollectionsDataProvider')]
+    #[Test]
+    public function filesOutsideOfConfiguredCollectionsAreNotDelivered(int $fileUid): void
+    {
+        $link = $this->buildLinkToFile($this->getDownloadLink('/list', self::FILE_ALPHA), $fileUid);
+
+        $response = $this->request($link);
+        self::assertFalse($response->hasHeader('Content-Disposition'));
+        self::assertStringContainsString('The requested file could not be found.', (string)$response->getBody());
+        self::assertSame([], $this->getCounters());
+    }
+
+    #[Test]
+    public function redirectsToPublicFilesOnly(): void
+    {
+        $this->writeSite(
+            "plugin.tx_reintdownloadmanager_dmlist.settings.redirecttofile = 1\n"
+            . 'plugin.tx_reintdownloadmanager_dmlist.settings.addfiletstamp = 1'
+        );
+
+        $response = $this->request($this->getDownloadLink('/list', self::FILE_ALPHA));
+        self::assertSame(303, $response->getStatusCode());
+        self::assertStringEndsWith('/fileadmin/dm/alpha.txt?v=1700000000', $response->getHeaderLine('Location'));
+
+        $response = $this->request($this->getDownloadLink('/list', self::FILE_PRIVATE));
+        self::assertStringStartsWith('attachment;', $response->getHeaderLine('Content-Disposition'));
+
+        self::assertSame([self::FILE_ALPHA => 1, self::FILE_PRIVATE => 1], $this->getCounters());
+    }
+
+    #[Test]
+    public function topDownloadsShowMostDownloadedFilesOfConfiguredCollections(): void
+    {
+        $connection = $this->getConnectionPool()->getConnectionForTable(self::COUNTER_TABLE);
+        $counters = [
+            self::FILE_ALPHA => 5,
+            self::FILE_FOLDER_BETA => 7,
+            self::FILE_PRIVATE => 3,
+            self::FILE_WITHOUT_COLLECTION => 99,
+        ];
+        foreach ($counters as $fileUid => $downloads) {
+            $connection->insert(self::COUNTER_TABLE, ['pid' => 0, 'sys_file_uid' => $fileUid, 'downloads' => $downloads]);
+        }
+
+        self::assertSame(
+            [self::FILE_FOLDER_BETA, self::FILE_ALPHA],
+            array_keys($this->getDownloadLinks('/top'))
+        );
+    }
+
+    #[Test]
+    public function additionalFileInformationIsOptional(): void
+    {
+        self::assertStringNotContainsString('dm-file-', $this->getBody('/list'));
+    }
+
+    #[Test]
+    public function additionalFileInformationIsShown(): void
+    {
+        $this->writeSite(
+            'plugin.tx_reintdownloadmanager_dmlist.settings.fileinfo = icon,size,date,description'
+        );
+
+        $body = $this->getBody('/de/list');
+        self::assertStringContainsString('dm-file-icon', $body);
+        self::assertMatchesRegularExpression('/dm-file-size[^>]*>\d+ B</', $body);
+        self::assertStringContainsString('14.11.2023', $body);
+        self::assertStringContainsString('About &lt;b&gt;alpha&lt;/b&gt;', $this->getBody('/list'));
+    }
+
+    /**
+     * replaces the file uid of a link and adds the valid cHash, like a link created by another plugin
+     */
+    private function buildLinkToFile(string $link, int $fileUid): string
+    {
+        [$path, $query] = explode('?', $link, 2);
+        parse_str($query, $parameters);
+        unset($parameters['cHash']);
+        $parameters['tx_reintdownloadmanager_dmlist']['downloaduid'] = (string)$fileUid;
+        $cacheHash = $this->get(CacheHashCalculator::class)->generateForParameters(
+            http_build_query(['id' => 10] + $parameters)
+        );
+
+        return $path . '?' . http_build_query($parameters + ['cHash' => $cacheHash]);
+    }
+
+    private function getBody(string $path): string
+    {
+        $response = $this->request($path);
+        self::assertSame(200, $response->getStatusCode());
+
+        return (string)$response->getBody();
+    }
+
+    private function getDownloadLink(string $path, int $fileUid): string
+    {
+        $links = $this->getDownloadLinks($path);
+        self::assertArrayHasKey($fileUid, $links);
+
+        return $links[$fileUid];
+    }
+
+    /**
+     * @return array<int, string> links of the page by sys_file uid
+     */
+    private function getDownloadLinks(string $path): array
+    {
+        preg_match_all('/href="([^"]+downloaduid%5D=(\d+)&amp;[^"]+)"/', $this->getBody($path), $matches);
+
+        return array_map(htmlspecialchars_decode(...), array_combine($matches[2], $matches[1]));
+    }
+
+    /**
+     * @param array<string, string> $cookies
+     */
+    private function request(string $path, array $cookies = []): ResponseInterface
+    {
+        return $this->executeFrontendSubRequest(
+            (new InternalRequest('https://website.local' . $path))->withCookieParams($cookies)
+        );
+    }
+}
