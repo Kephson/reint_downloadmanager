@@ -129,6 +129,39 @@
 				<target state="translated">Suchbegriff eingeben</target>
 			</trans-unit>
 
+			<trans-unit id="fileinfo">
+				<source>Additional information per file</source>
+				<target state="translated">Zusätzliche Angaben pro Datei</target>
+			</trans-unit>
+			<trans-unit id="fileinfo.hint">
+				<source>If nothing is selected, the TypoScript setting "fileinfo" is used.</source>
+				<target state="translated">Ist nichts ausgewählt, gilt die TypoScript-Einstellung „fileinfo“.</target>
+			</trans-unit>
+			<trans-unit id="fileinfo.icon">
+				<source>File type icon</source>
+				<target state="translated">Icon des Dateityps</target>
+			</trans-unit>
+			<trans-unit id="fileinfo.size">
+				<source>File size</source>
+				<target state="translated">Dateigröße</target>
+			</trans-unit>
+			<trans-unit id="fileinfo.date">
+				<source>Modification date</source>
+				<target state="translated">Änderungsdatum</target>
+			</trans-unit>
+			<trans-unit id="fileinfo.description">
+				<source>Description (or alternative text)</source>
+				<target state="translated">Beschreibung (oder Alternativtext)</target>
+			</trans-unit>
+			<trans-unit id="fileinfo.decimalSeparator">
+				<source>.</source>
+				<target state="translated">,</target>
+			</trans-unit>
+			<trans-unit id="fileinfo.dateFormat">
+				<source>Y-m-d</source>
+				<target state="translated">d.m.Y</target>
+			</trans-unit>
+
 			<trans-unit id="downloadErrorTitle">
 				<source>Download not possible</source>
 				<target state="translated">Download nicht möglich</target>

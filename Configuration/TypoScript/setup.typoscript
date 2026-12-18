@@ -30,7 +30,12 @@ plugin.tx_reintdownloadmanager {
     addfiletstamp = {$plugin.tx_reintdownloadmanager.settings.addfiletstamp}
     # Include JavaScript for file search
     includedefaultjs = {$plugin.tx_reintdownloadmanager.settings.includedefaultjs}
+    # show additional information per file: icon, size, date, description (comma separated)
+    fileinfo = {$plugin.tx_reintdownloadmanager.settings.fileinfo}
   }
+
+  # an empty selection in the content element uses the value of "settings.fileinfo"
+  ignoreFlexFormSettingsIfEmpty = fileinfo
 }
 
 plugin.tx_reintdownloadmanager_dmlist < plugin.tx_reintdownloadmanager

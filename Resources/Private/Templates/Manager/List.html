@@ -29,7 +29,7 @@
                                     <ul class="collection-{collection.uid}-content">
                                         <f:for each="{collection.items}" as="record">
                                             <li class="link-item">
-                                                <f:render partial="FileLink" arguments="{file: record}" />
+                                                <f:render partial="FileLink" arguments="{file: record, fileinfo: config.fileinfo}" />
                                             </li>
                                         </f:for>
                                     </ul>

@@ -1,9 +1,12 @@
 <html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers"
+      xmlns:core="http://typo3.org/ns/TYPO3/CMS/Core/ViewHelpers"
       data-namespace-typo3-fluid="true">
 <f:argument name="file" type="TYPO3\CMS\Core\Resource\FileInterface" description="File or file reference of a collection" />
+<f:argument name="fileinfo" type="array" optional="{true}" default="{}" description="Additional information to show, keys: icon, size, date, description" />
 <f:comment>
     Download link of a file, used by all views.
     File references have their own uid, the download action needs the uid of the original file.
 </f:comment>
-<f:link.action action="download" arguments="{downloaduid: '{file.originalFile.uid -> f:or(alternative: file.uid)}'}" target="_blank"><f:if condition="{file.properties.title}"><f:then>{file.properties.title}</f:then><f:else>{file.properties.name}</f:else></f:if> [{file.properties.extension -> f:format.case(mode: 'lower')}]</f:link.action>
+<f:link.action action="download" arguments="{downloaduid: '{file.originalFile.uid -> f:or(alternative: file.uid)}'}" target="_blank"><f:if condition="{fileinfo.icon}"><f:asset.css identifier="dmCss" href="EXT:reint_downloadmanager/Resources/Public/Css/dm.css" /><span class="dm-file-icon" aria-hidden="true"><core:iconForResource resource="{file.originalFile -> f:or(alternative: file)}" /></span> </f:if><f:if condition="{file.properties.title}"><f:then>{file.properties.title}</f:then><f:else>{file.properties.name}</f:else></f:if> [{file.properties.extension -> f:format.case(mode: 'lower')}]</f:link.action>
+<f:if condition="{fileinfo}"><f:render partial="FileInfo" arguments="{file: file, fileinfo: fileinfo}" /></f:if>
 </html>

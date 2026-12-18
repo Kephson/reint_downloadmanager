@@ -100,6 +100,31 @@
 				<source>Please type your search</source>
 			</trans-unit>
 
+			<trans-unit id="fileinfo">
+				<source>Additional information per file</source>
+			</trans-unit>
+			<trans-unit id="fileinfo.hint">
+				<source>If nothing is selected, the TypoScript setting "fileinfo" is used.</source>
+			</trans-unit>
+			<trans-unit id="fileinfo.icon">
+				<source>File type icon</source>
+			</trans-unit>
+			<trans-unit id="fileinfo.size">
+				<source>File size</source>
+			</trans-unit>
+			<trans-unit id="fileinfo.date">
+				<source>Modification date</source>
+			</trans-unit>
+			<trans-unit id="fileinfo.description">
+				<source>Description (or alternative text)</source>
+			</trans-unit>
+			<trans-unit id="fileinfo.decimalSeparator">
+				<source>.</source>
+			</trans-unit>
+			<trans-unit id="fileinfo.dateFormat">
+				<source>Y-m-d</source>
+			</trans-unit>
+
 			<trans-unit id="downloadErrorTitle">
 				<source>Download not possible</source>
 			</trans-unit>

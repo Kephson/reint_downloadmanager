@@ -57,7 +57,12 @@ Overwrite the template path or the default storage page id and change the defaul
           addfiletstamp = {$plugin.tx_reintdownloadmanager.settings.addfiletstamp}
           # Include JavaScript for file search
           includedefaultjs = {$plugin.tx_reintdownloadmanager.settings.includedefaultjs}
+          # show additional information per file: icon, size, date, description (comma separated)
+          fileinfo = {$plugin.tx_reintdownloadmanager.settings.fileinfo}
         }
+
+        # an empty selection in the content element uses the value of "settings.fileinfo"
+        ignoreFlexFormSettingsIfEmpty = fileinfo
       }
 
       plugin.tx_reintdownloadmanager_dmlist < plugin.tx_reintdownloadmanager
@@ -89,3 +94,22 @@ When redirecting to file (redirecttofile = 1) is set, it is possible to add the 
 **plugin.tx_reintdownloadmanager.settings.includedefaultjs = 1** (default: 1)
 
 As default a JS file is included which uses jQuery Mobile for a simple search. File could be removed with this option or in the Fluid template.
+
+-----------------------
+
+**plugin.tx_reintdownloadmanager.settings.fileinfo =** (default: empty)
+
+Shows additional information for each file, comma separated list of these
+values, e.g. ``icon,size,date``:
+
+- ``icon``: icon of the file type
+- ``size``: file size
+- ``date``: date of the last file modification
+- ``description``: description of the file metadata, or the alternative text if
+  there is no description
+
+The information can also be selected in each content element. If nothing is
+selected there, the value of this setting is used.
+
+The output can be changed with the partials ``FileLink.html`` and
+``FileInfo.html``.

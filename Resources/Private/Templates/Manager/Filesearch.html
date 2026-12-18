@@ -25,7 +25,7 @@
                                 <li data-filtertext="{collection.title} {collectionSearchStrings.{i}}" class="list-item list-group-item d-none">{collection.title}</li>
                                 <f:for each="{collection.items}" as="record">
                                     <li data-filtertext="{collection.title} {f:if(condition:'{record.properties.title}',then:'{record.properties.title} {record.properties.extension}',else:'{record.properties.name}')}{f:if(condition:'{record.properties.keywords}',then:' {record.properties.keywords}')}" class="list-item list-group-item d-none">
-                                        <f:render partial="FileLink" arguments="{file: record}" />
+                                        <f:render partial="FileLink" arguments="{file: record, fileinfo: config.fileinfo}" />
                                     </li>
                                 </f:for>
                             </ul>

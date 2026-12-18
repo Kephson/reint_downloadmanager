@@ -18,6 +18,7 @@ use TYPO3\CMS\Core\Configuration\FlexForm\FlexFormTools;
 use TYPO3\CMS\Core\Database\Connection;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\Database\Query\Restriction\DeletedRestriction;
+use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Core\View\ViewFactoryData;
 use TYPO3\CMS\Core\View\ViewFactoryInterface;
 
@@ -67,6 +68,7 @@ final class DownloadManagerPreviewRenderer extends StandardContentPreviewRendere
             'folders' => $this->getFolders($pageUids),
             'hasSource' => $collectionUids !== [] || $pageUids !== [],
             'settings' => $settings,
+            'fileinfo' => GeneralUtility::trimExplode(',', (string)($settings['fileinfo'] ?? ''), true),
         ]);
 
         return $this->linkEditContent($view->render(), $item->getRecord());

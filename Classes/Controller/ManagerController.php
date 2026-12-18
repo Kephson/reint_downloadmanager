@@ -24,6 +24,7 @@ use TYPO3\CMS\Core\Resource\Exception\FileDoesNotExistException;
 use TYPO3\CMS\Core\Resource\FileInterface;
 use TYPO3\CMS\Core\Resource\ResourceFactory;
 use TYPO3\CMS\Core\Type\ContextualFeedbackSeverity;
+use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Extbase\Configuration\ConfigurationManagerInterface;
 use TYPO3\CMS\Extbase\Configuration\Exception\NoServerRequestGivenException;
 use TYPO3\CMS\Extbase\Http\ForwardResponse;
@@ -44,6 +45,7 @@ class ManagerController extends ActionController
      */
     protected array $defaultTsConfig = [
         'includedefaultjs' => 1,
+        'fileinfo' => [],
     ];
 
     public function __construct(
@@ -82,6 +84,12 @@ class ManagerController extends ActionController
         if (isset($this->settings['includedefaultjs'])) {
             $this->defaultTsConfig['includedefaultjs'] = (int)$this->settings['includedefaultjs'];
         }
+
+        /* additional information per file as array, so Fluid can check "config.fileinfo.size" */
+        $this->defaultTsConfig['fileinfo'] = array_fill_keys(
+            GeneralUtility::trimExplode(',', (string)($this->settings['fileinfo'] ?? ''), true),
+            true
+        );
 
         /* other settings */
         if (isset($this->settings['topdtitle'])) {

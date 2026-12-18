@@ -20,5 +20,7 @@ plugin.tx_reintdownloadmanager {
     addfiletstamp = 0
     # cat=plugin.tx_reintdownloadmanager//a; type=boolean; label=Include default JavaScript file
     includedefaultjs = 1
+    # cat=plugin.tx_reintdownloadmanager//a; type=string; label=Additional information per file: comma separated list of icon, size, date, description
+    fileinfo =
   }
 }

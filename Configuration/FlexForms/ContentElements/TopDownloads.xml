@@ -42,6 +42,33 @@
                             <show_thumbs>0</show_thumbs>
                         </config>
                     </settings.dfolder>
+                    <settings.fileinfo>
+                        <exclude>0</exclude>
+                        <label>LLL:EXT:reint_downloadmanager/Resources/Private/Language/locallang.xlf:fileinfo</label>
+                        <description>LLL:EXT:reint_downloadmanager/Resources/Private/Language/locallang.xlf:fileinfo.hint</description>
+                        <config>
+                            <type>select</type>
+                            <renderType>selectCheckBox</renderType>
+                            <items>
+                                <numIndex index="0">
+                                    <label>LLL:EXT:reint_downloadmanager/Resources/Private/Language/locallang.xlf:fileinfo.icon</label>
+                                    <value>icon</value>
+                                </numIndex>
+                                <numIndex index="1">
+                                    <label>LLL:EXT:reint_downloadmanager/Resources/Private/Language/locallang.xlf:fileinfo.size</label>
+                                    <value>size</value>
+                                </numIndex>
+                                <numIndex index="2">
+                                    <label>LLL:EXT:reint_downloadmanager/Resources/Private/Language/locallang.xlf:fileinfo.date</label>
+                                    <value>date</value>
+                                </numIndex>
+                                <numIndex index="3">
+                                    <label>LLL:EXT:reint_downloadmanager/Resources/Private/Language/locallang.xlf:fileinfo.description</label>
+                                    <value>description</value>
+                                </numIndex>
+                            </items>
+                        </config>
+                    </settings.fileinfo>
                 </el>
             </ROOT>
         </sDEF>

@@ -21,6 +21,13 @@
     </dl>
 </f:if>
 
+<f:if condition="{fileinfo}">
+    <p class="mb-2">
+        <strong><f:translate key="LLL:EXT:reint_downloadmanager/Resources/Private/Language/locallang.xlf:fileinfo" />:</strong>
+        <f:for each="{fileinfo}" as="info" iteration="i"><f:translate key="LLL:EXT:reint_downloadmanager/Resources/Private/Language/locallang.xlf:fileinfo.{info}" default="{info}" />{f:if(condition: i.isLast, else: ', ')}</f:for>
+    </p>
+</f:if>
+
 <f:if condition="{hasSource}">
     <f:then>
         <f:if condition="{collections}">
