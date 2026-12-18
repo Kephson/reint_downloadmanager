@@ -89,7 +89,7 @@
 			"@check:rector",
 			"@test"
 		],
-		"check:cs": "php-cs-fixer fix --config Build/php-cs-fixer/config.php --dry-run --diff",
+		"check:cs": "php-cs-fixer fix --config Build/php-cs-fixer/config.php --dry-run --diff --using-cache=no",
 		"check:php": "find Classes Configuration Tests Build ext_*.php -name '*.php' -print0 | xargs -0 -n1 -P4 php -l > /dev/null",
 		"check:phpstan": "phpstan analyse -c Build/phpstan/phpstan.neon --memory-limit=1G",
 		"check:rector": "rector process --dry-run",

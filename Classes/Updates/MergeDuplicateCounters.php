@@ -49,8 +49,6 @@ final readonly class MergeDuplicateCounters implements UpgradeWizardInterface
         return true;
     }
 
-    /**
-     */
     public function updateNecessary(): bool
     {
         return $this->downloadCleanupService->hasDuplicates();
