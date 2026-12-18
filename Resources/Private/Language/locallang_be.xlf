@@ -43,6 +43,30 @@
 			<trans-unit id="preview.default">
 				<source>(default)</source>
 			</trans-unit>
+			<trans-unit id="widget.downloads">
+				<source>Downloads</source>
+			</trans-unit>
+			<trans-unit id="widget.file">
+				<source>File</source>
+			</trans-unit>
+			<trans-unit id="widget.noDownloads">
+				<source>No downloads in this period.</source>
+			</trans-unit>
+			<trans-unit id="widget.downloadsPerDay.title">
+				<source>Downloads per day (last 30 days)</source>
+			</trans-unit>
+			<trans-unit id="widget.downloadsPerDay.description">
+				<source>Downloads of all files in the download manager for each day</source>
+			</trans-unit>
+			<trans-unit id="widget.topDownloads.title">
+				<source>Top downloads</source>
+			</trans-unit>
+			<trans-unit id="widget.topDownloads.description">
+				<source>Files with the most downloads, for a selected period</source>
+			</trans-unit>
+			<trans-unit id="widget.topDownloads.limit">
+				<source>Number of files</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

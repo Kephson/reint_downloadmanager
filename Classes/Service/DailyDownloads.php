@@ -148,7 +148,7 @@ final readonly class DailyDownloads
     /**
      * first day of a period which ends today, 1 is today
      */
-    private function getFirstDay(int $days): string
+    public function getFirstDay(int $days): string
     {
         $now = (new \DateTimeImmutable())->setTimestamp((int)$this->context->getPropertyFromAspect('date', 'timestamp'));
 

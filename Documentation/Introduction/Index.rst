@@ -51,6 +51,8 @@ Extension TYPO3     PHP
 
 Optional extensions:
 
+*  ``typo3/cms-dashboard``: adds widgets with download statistics, see
+   :ref:`admin-dashboard`
 *  ``typo3/cms-filemetadata``: adds the field "Keywords" to files, which is used
    by the file search
 *  ``beechit/fal-securedownload``: restricts files to frontend user groups

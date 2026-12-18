@@ -13,6 +13,7 @@
 
 * Show a list of downloads, count number of downloads for each file
 * Show top downloads as list
+* Dashboard widgets with download statistics
 * Add a searchable file list
 * [Full documentation][1]
 

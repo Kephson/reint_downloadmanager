@@ -166,6 +166,7 @@ views are cached, the action ``download`` is not. The work is done by services i
 - ``FileDeliveryService``: checks the access to a file and creates the response
 - ``DownloadCounter``: counts each file once per session of a visitor
 - ``DailyDownloads``: stores and reads the downloads per day
+- ``DownloadStatistics``: download numbers for the dashboard widgets
 - ``BotDetector``: recognizes bots by their user agent
 - ``TopDownloadsLoader``: loads the files with the most downloads
 - ``DownloadCleanupService``: removes counters of deleted files

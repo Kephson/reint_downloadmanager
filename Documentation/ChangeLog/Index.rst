@@ -12,6 +12,8 @@ ChangeLog
 
   - the top downloads can be limited to a period, e.g. the last 30 days. Downloads
     are counted per day for this
+  - added dashboard widgets with the downloads per day and the top downloads, see
+    :ref:`admin-dashboard`
   - downloads of bots are not counted anymore, see
     :confval:`settings.countbots <constant-countbots>`
   - the files of each file collection can be sorted by title or date

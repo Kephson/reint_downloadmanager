@@ -56,6 +56,38 @@
 				<source>(default)</source>
 				<target state="translated">(Standard)</target>
 			</trans-unit>
+			<trans-unit id="widget.downloads">
+				<source>Downloads</source>
+				<target state="translated">Downloads</target>
+			</trans-unit>
+			<trans-unit id="widget.file">
+				<source>File</source>
+				<target state="translated">Datei</target>
+			</trans-unit>
+			<trans-unit id="widget.noDownloads">
+				<source>No downloads in this period.</source>
+				<target state="translated">Keine Downloads in diesem Zeitraum.</target>
+			</trans-unit>
+			<trans-unit id="widget.downloadsPerDay.title">
+				<source>Downloads per day (last 30 days)</source>
+				<target state="translated">Downloads pro Tag (letzte 30 Tage)</target>
+			</trans-unit>
+			<trans-unit id="widget.downloadsPerDay.description">
+				<source>Downloads of all files in the download manager for each day</source>
+				<target state="translated">Downloads aller Dateien des Download-Managers für jeden Tag</target>
+			</trans-unit>
+			<trans-unit id="widget.topDownloads.title">
+				<source>Top downloads</source>
+				<target state="translated">Top-Downloads</target>
+			</trans-unit>
+			<trans-unit id="widget.topDownloads.description">
+				<source>Files with the most downloads, for a selected period</source>
+				<target state="translated">Am häufigsten heruntergeladene Dateien, für einen wählbaren Zeitraum</target>
+			</trans-unit>
+			<trans-unit id="widget.topDownloads.limit">
+				<source>Number of files</source>
+				<target state="translated">Anzahl der Dateien</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

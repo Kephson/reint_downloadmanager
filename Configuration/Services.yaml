@@ -8,7 +8,8 @@ services:
   RENOLIT\ReintDownloadmanager\:
     resource: '../Classes/*'
     # domain models are created by Extbase and events by the controller, not by the DI container
-    exclude: '../Classes/{Domain/Model,Event}/*'
+    # widgets need the optional extension "dashboard", see Services.php
+    exclude: '../Classes/{Domain/Model,Event,Widgets}/*'
 
   # instantiated by the backend via GeneralUtility::makeInstance()
   RENOLIT\ReintDownloadmanager\Preview\DownloadManagerPreviewRenderer:

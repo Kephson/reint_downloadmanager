@@ -228,6 +228,7 @@ Folder or page with file        All            Shows all file collections of
 collections                                    the selected pages, in the
                                                order of the module "Records"
 Number of items                 Top downloads  Number of files (default: 10)
+Period                          Top downloads  Only downloads of the last days
 Title for top downloads         Top downloads  Heading above the files
 Placeholder of the search       File search    Text in the empty search field
 Additional information per file All            Overwrites

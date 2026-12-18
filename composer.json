@@ -33,6 +33,7 @@
 		"phpstan/phpstan-phpunit": "^2.1",
 		"saschaegerer/phpstan-typo3": "^3.1",
 		"ssch/typo3-rector": "^3.14",
+		"typo3/cms-dashboard": "^14.3",
 		"typo3/cms-filemetadata": "^14.3",
 		"typo3/cms-install": "^14.3",
 		"typo3/coding-standards": "^0.9.0",
@@ -43,6 +44,7 @@
 	},
 	"suggest": {
 		"beechit/fal-securedownload": "Access restriction for files in non-public storages, checked before each download",
+		"typo3/cms-dashboard": "Adds dashboard widgets with download statistics",
 		"typo3/cms-filemetadata": "Adds keywords to file metadata, which are used by the file search"
 	},
 	"autoload": {

@@ -92,6 +92,7 @@ Changes in version 6.2
    :confval:`settings.countbots <constant-countbots>`.
 *  Downloads are also counted per day, for the top downloads of a period. Existing
    downloads are only part of the total number.
+*  There are two widgets for the dashboard, see :ref:`admin-dashboard`.
 *  Give editors access to the new field, see :ref:`admin-permissions`.
 
 
@@ -120,6 +121,34 @@ Changes in version 6.1
    extension configuration were removed.
 
 Links to downloads of older versions, e.g. in bookmarks, still work.
+
+
+.. _admin-dashboard:
+
+Download statistics in the dashboard
+------------------------------------
+
+There are two widgets if the TYPO3 extension "dashboard" is installed
+(``composer require typo3/cms-dashboard``). Add them in the module
+:guilabel:`Dashboard`, they are in the group "Content":
+
+*  **Downloads per day:** chart with the downloads of the last 30 days
+*  **Top downloads:** files with the most downloads. Period and number of files
+   can be changed in the settings of the widget
+
+.. figure:: ../Images/Administrator/dashboard.png
+   :width: 700px
+   :alt: Dashboard with a bar chart of the downloads per day and a table of the top downloads
+
+   Both widgets in the dashboard
+
+The widgets contain the downloads of all files, independent of websites, storage
+pages and hidden counters. Deleted files are not included. Downloads per day are
+counted since version 6.2 of the extension.
+
+Editors need the permission for each widget in their backend user group (field
+"Dashboard widgets"). They can see names and folders of all downloaded files then,
+also of files without access.
 
 
 .. _admin-cleanup:

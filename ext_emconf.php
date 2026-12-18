@@ -24,6 +24,7 @@ $EM_CONF[$_EXTKEY] = [
         ],
         'conflicts' => [],
         'suggests' => [
+            'dashboard' => '',
             'fal_securedownload' => '',
             'filemetadata' => '',
         ],
