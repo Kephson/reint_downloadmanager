@@ -7,8 +7,8 @@ services:
 
   RENOLIT\ReintDownloadmanager\:
     resource: '../Classes/*'
-    # domain models are created by Extbase, not by the DI container
-    exclude: '../Classes/Domain/Model/*'
+    # domain models are created by Extbase and events by the controller, not by the DI container
+    exclude: '../Classes/{Domain/Model,Event}/*'
 
   # instantiated by the backend via GeneralUtility::makeInstance()
   RENOLIT\ReintDownloadmanager\Preview\DownloadManagerPreviewRenderer:

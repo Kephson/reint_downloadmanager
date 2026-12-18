@@ -37,25 +37,28 @@ final readonly class DownloadCounter
 
     /**
      * @param int $fileUid uid of the sys_file record
+     * @return bool false if the file was already counted in this session
      * @throws IllegalObjectTypeException
      */
-    public function count(int $fileUid, ServerRequestInterface $request): void
+    public function count(int $fileUid, ServerRequestInterface $request): bool
     {
         /* use the session of the current frontend user (anonymous or logged in) */
         $frontendUser = $request->getAttribute('frontend.user');
         if (!$frontendUser instanceof FrontendUserAuthentication) {
             $this->increment($fileUid);
-            return;
+            return true;
         }
 
         $downloadedUids = $this->getDownloadedUids($frontendUser);
         if (in_array($fileUid, $downloadedUids, true)) {
-            return;
+            return false;
         }
         $this->increment($fileUid);
         $downloadedUids[] = $fileUid;
         /* stores the session (and fixates an anonymous one) in the session backend */
         $frontendUser->setAndSaveSessionData(self::SESSION_KEY, ['downloads' => $downloadedUids]);
+
+        return true;
     }
 
     /**

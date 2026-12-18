@@ -14,6 +14,8 @@ namespace RENOLIT\ReintDownloadmanager\Controller;
 
 use Doctrine\DBAL\Exception;
 use Psr\Http\Message\ResponseInterface;
+use RENOLIT\ReintDownloadmanager\Event\AfterDownloadCountedEvent;
+use RENOLIT\ReintDownloadmanager\Event\BeforeFileDownloadEvent;
 use RENOLIT\ReintDownloadmanager\Service\CollectionLoader;
 use RENOLIT\ReintDownloadmanager\Service\DownloadCounter;
 use RENOLIT\ReintDownloadmanager\Service\FileDeliveryService;
@@ -227,7 +229,17 @@ class ManagerController extends ActionController
             return $this->showDownloadError('fileNotFound');
         }
 
-        $this->downloadCounter->count($fileUid, $this->request);
+        $event = new BeforeFileDownloadEvent($file, $this->request, $this->settings);
+        $this->eventDispatcher->dispatch($event);
+        if ($event->isDenied()) {
+            return $event->getMessage() === ''
+                ? $this->showDownloadError('fileNoAccess')
+                : $this->showErrorMessage($event->getMessage());
+        }
+
+        if ($event->isCounted() && $this->downloadCounter->count($fileUid, $this->request)) {
+            $this->eventDispatcher->dispatch(new AfterDownloadCountedEvent($file, $this->request));
+        }
 
         $redirectUrl = $this->fileDeliveryService->getRedirectUrl($file, $this->settings, $this->request);
         if ($redirectUrl !== null) {
@@ -314,19 +326,26 @@ class ManagerController extends ActionController
     }
 
     /**
-     * Shows the default view of the plugin with an error message.
-     *
-     * No redirect on purpose: the views are cached, so a message shown after a redirect would be
-     * cached for all visitors. The download action is not cached, neither is the forwarded view.
-     *
      * @param string $messageKey key in locallang.xlf
      */
     protected function showDownloadError(string $messageKey): ResponseInterface
     {
-        $extensionKey = $this->request->getControllerExtensionKey();
+        return $this->showErrorMessage(
+            (string)LocalizationUtility::translate($messageKey, $this->request->getControllerExtensionKey())
+        );
+    }
+
+    /**
+     * Shows the default view of the plugin with an error message.
+     *
+     * No redirect on purpose: the views are cached, so a message shown after a redirect would be
+     * cached for all visitors. The download action is not cached, neither is the forwarded view.
+     */
+    private function showErrorMessage(string $message): ResponseInterface
+    {
         $this->addFlashMessage(
-            (string)LocalizationUtility::translate($messageKey, $extensionKey),
-            (string)LocalizationUtility::translate('downloadErrorTitle', $extensionKey),
+            $message,
+            (string)LocalizationUtility::translate('downloadErrorTitle', $this->request->getControllerExtensionKey()),
             ContextualFeedbackSeverity::ERROR,
             false
         );

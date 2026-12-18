@@ -9,6 +9,9 @@ ChangeLog
 
   - added a site set, the options can be changed in the settings of the site, see
     :ref:`configuration-site-set`. The static template still works
+  - added the events ``BeforeFileDownloadEvent`` and
+    ``AfterDownloadCountedEvent`` for other extensions, see
+    :ref:`developer-events`
 
 -----------------------
 

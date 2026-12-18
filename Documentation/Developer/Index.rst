@@ -166,6 +166,7 @@ views are cached, the action ``download`` is not. The work is done by services i
 - ``DownloadCounter``: counts each file once per session of a visitor
 - ``TopDownloadsLoader``: loads the files with the most downloads
 - ``DownloadCleanupService``: removes counters of deleted files
+- ``ViewCache``: keeps the cached pages up to date, see :ref:`admin-cache`
 
 The services are final and not part of a public API, they can change in minor
 versions.
@@ -177,6 +178,7 @@ A download works like this:
 #. The file has to be part of a file collection of this content element. Other
    files cannot be downloaded by changing the uid.
 #. The file type and the access are checked, see :ref:`developer-securedownload`.
+#. Listeners can deny the download, see :ref:`developer-events`.
 #. The download is counted.
 #. The file is sent, or the visitor is redirected to it
    (:confval:`settings.redirecttofile <constant-redirecttofile>`).
@@ -192,10 +194,74 @@ The counters are stored in the table
 Events
 ------
 
-The extension does not dispatch own events. It listens to the TYPO3 event
-``AfterFileDeletedEvent`` to remove the download counter of a deleted file. This
-listener has the identifier
-``reint-downloadmanager/remove-download-counter-of-deleted-file``.
+Your own extension can react to downloads with two events in the namespace
+``RENOLIT\ReintDownloadmanager\Event``.
+
+.. confval:: BeforeFileDownloadEvent
+   :name: event-before-file-download
+
+   Dispatched after all checks of the extension, before the download is counted
+   and delivered.
+
+   - ``getFile()``, ``getRequest()``, ``getSettings()``: the file, the request and
+     the settings of the content element
+   - ``denyDownload(string $message = '')``: the file is not delivered, and the
+     visitor sees the message. Without a message it is "You have no access to
+     download this file."
+   - ``preventCounting()``: the file is delivered, but not counted
+
+.. confval:: AfterDownloadCountedEvent
+   :name: event-after-download-counted
+
+   Dispatched after the counter was increased, before the file is delivered. It is
+   not dispatched if the visitor already downloaded the file in the same session.
+
+   - ``getFile()``, ``getRequest()``: the file and the request
+
+Example: do not count bots, and allow some files only for logged in users:
+
+.. code-block:: php
+   :caption: EXT:my_extension/Classes/EventListener/CheckDownload.php
+
+   <?php
+
+   declare(strict_types=1);
+
+   namespace MyVendor\MyExtension\EventListener;
+
+   use RENOLIT\ReintDownloadmanager\Event\BeforeFileDownloadEvent;
+   use TYPO3\CMS\Core\Attribute\AsEventListener;
+   use TYPO3\CMS\Core\Context\Context;
+
+   #[AsEventListener(identifier: 'my-extension/check-download')]
+   final readonly class CheckDownload
+   {
+       public function __construct(
+           private Context $context,
+       ) {}
+
+       public function __invoke(BeforeFileDownloadEvent $event): void
+       {
+           $userAgent = $event->getRequest()->getHeaderLine('User-Agent');
+           if (preg_match('/bot|crawler|spider/i', $userAgent) === 1) {
+               $event->preventCounting();
+           }
+
+           $isInternal = str_starts_with($event->getFile()->getIdentifier(), '/internal/');
+           if ($isInternal && !$this->context->getPropertyFromAspect('frontend.user', 'isLoggedIn')) {
+               $event->denyDownload('Please log in to download this file.');
+           }
+       }
+   }
+
+.. important::
+
+   ``denyDownload()`` only stops downloads of this extension. Files in a public
+   storage can still be opened with their URL, so use a storage which is not
+   public for protected files.
+
+The extension itself listens to events of TYPO3 to remove the counters of deleted
+files and to clear the page cache when files are changed.
 
 
 .. _developer-securedownload:

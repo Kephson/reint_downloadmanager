@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 namespace RENOLIT\ReintDownloadmanager\Tests\Functional\Controller;
 
+use Doctrine\DBAL\Exception;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Psr\Http\Message\ResponseInterface;
@@ -331,6 +332,9 @@ final class ManagerControllerTest extends AbstractDownloadManagerTestCase
         }
     }
 
+    /**
+     * @throws Exception
+     */
     private function getCacheExpiry(): int
     {
         return (int)$this->getConnectionPool()->getConnectionForTable('cache_pages')
