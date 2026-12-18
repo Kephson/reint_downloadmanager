@@ -86,8 +86,8 @@ Please check your storagePid settings in TypoScript or TSconfig or define the fo
 Which files are shown in the top downloads?
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 The most downloaded files of the file collections in the selected folders.
-Please always select a folder: files which are not part of a selected file
-collection can not be downloaded.
+The list is empty if no folder is selected, because only files of the selected
+file collections can be downloaded.
 
 The download counters are stored on the page configured in
 ``plugin.tx_reintdownloadmanager.persistence.storagePid`` (default: 0). After

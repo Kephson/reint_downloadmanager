@@ -33,11 +33,11 @@ final class TopDownloadsLoader
     ) {}
 
     /**
-     * @param int[]|null $fileUids only consider these files, null = all files
+     * @param int[] $fileUids only consider these files
      * @return array<int, File> files by rank, starting with 1
      * @throws Exception
      */
-    public function loadFiles(?array $fileUids, int $limit): array
+    public function loadFiles(array $fileUids, int $limit): array
     {
         if ($fileUids === []) {
             return [];

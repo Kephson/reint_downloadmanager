@@ -13,6 +13,7 @@ namespace RENOLIT\ReintDownloadmanager\Domain\Repository;
 use TYPO3\CMS\Core\Context\Context;
 use TYPO3\CMS\Core\Database\Connection;
 use TYPO3\CMS\Core\Database\ConnectionPool;
+use TYPO3\CMS\Extbase\Persistence\Exception\InvalidQueryException;
 use TYPO3\CMS\Extbase\Persistence\Repository;
 use TYPO3\CMS\Extbase\Persistence\QueryInterface;
 
@@ -82,17 +83,16 @@ class DownloadRepository extends Repository
      * find the top ten downloads ordered by the counter,
      * the records are searched in the storage pid of the plugin, where they are also created
      *
-     * @param int[]|null $fileUids only consider these files, null = all files
+     * @param int[] $fileUids only consider these files, must not be empty
      * @param int $limit
      * @return object
+     * @throws InvalidQueryException
      */
-    public function findTopDownloadList(?array $fileUids = null, int $limit = 10): object
+    public function findTopDownloadList(array $fileUids, int $limit = 10): object
     {
 
         $query = $this->createQuery();
-        if ($fileUids !== null) {
-            $query->matching($query->in('sys_file_uid', $fileUids));
-        }
+        $query->matching($query->in('sys_file_uid', $fileUids));
         $query->setLimit($limit);
         $query->setOrderings(
             [

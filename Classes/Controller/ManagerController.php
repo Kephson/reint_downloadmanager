@@ -138,12 +138,9 @@ class ManagerController extends ActionController
         }
 
         /* only files of the configured collections can be downloaded, see downloadAction() */
-        $fileUids = null;
-        if (!empty($this->settings['lbpid']) || !empty($this->settings['dfolder'])) {
-            $fileUids = $this->collectionLoader->getFileUids(
-                $this->collectionLoader->getConfiguredCollectionUids($this->settings)
-            );
-        }
+        $fileUids = $this->collectionLoader->getFileUids(
+            $this->collectionLoader->getConfiguredCollectionUids($this->settings)
+        );
         $limit = (int)($this->settings['topdnum'] ?? 0);
 
         $this->assignToView([
