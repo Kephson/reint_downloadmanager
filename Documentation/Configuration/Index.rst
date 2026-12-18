@@ -9,7 +9,7 @@ Target group: **Administrators**
 
 The extension is configured with TypoScript constants, which apply to all
 content elements, and with the settings of each content element. It has no
-options in "Admin Tools -> Settings -> Extension Configuration".
+options in "System > Settings > Extension Configuration".
 
 
 .. _configuration-include:
@@ -163,7 +163,7 @@ Single file collections         List, file     Collections to show, in the
                                 search         selected order
 Folder or page with file        All            Shows all file collections of
 collections                                    the selected pages, in the
-                                               order of the list module
+                                               order of the module "Records"
 Number of items                 Top downloads  Number of files (default: 10)
 Title for top downloads         Top downloads  Heading above the files
 Placeholder of the search       File search    Text in the empty search field
@@ -171,4 +171,30 @@ Additional information per file All            Overwrites
                                                ``settings.fileinfo``
 =============================== ============== ==============================
 
-Only files of the selected file collections can be downloaded.
+Only files of the selected file collections can be downloaded. See the
+:ref:`users manual <user-content-elements>` for more details.
+
+
+.. _configuration-labels:
+
+Change texts and formats
+------------------------
+
+All texts on the website can be changed with TypoScript, also the date format
+(``fileinfo.dateFormat``) and the decimal separator of the file size
+(``fileinfo.decimalSeparator``):
+
+.. code-block:: typoscript
+   :caption: setup.typoscript of your site package
+
+   plugin.tx_reintdownloadmanager._LOCAL_LANG {
+     default {
+       fileinfo.dateFormat = d/m/Y
+       nodownloads = There are no downloads yet.
+     }
+     de {
+       nodownloads = Es gibt noch keine Downloads.
+     }
+   }
+
+The keys are in the file ``Resources/Private/Language/locallang.xlf``.

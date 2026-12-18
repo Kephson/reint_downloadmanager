@@ -54,7 +54,7 @@ your site. See the [developer chapter][13] for details and for changing the temp
 ### 2.3 Changes to file collections
 
 The extension makes **all** file collections (`sys_file_collection`) of the
-installation manually sortable (field `sorting`, drag & drop in the list module)
+installation manually sortable (field `sorting`, in the module "Records")
 instead of the core default sorting by creation date. The download list uses
 this order. It also adds a rich text field
 "Description (used in frontend of website)" which is shown in the download list.

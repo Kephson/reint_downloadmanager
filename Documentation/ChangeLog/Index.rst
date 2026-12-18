@@ -34,7 +34,8 @@ ChangeLog
 
   - visitors see an error message if a download is not possible
   - a file is only counted once per session of a visitor, as intended. Before,
-    each download was counted, so the counters will increase more slowly
+    each download was counted, so the counters will increase more slowly. The
+    first download sets the session cookie ``fe_typo_user``
   - simultaneous downloads are all counted
   - the top downloads are no longer empty if a folder is selected
   - hidden or deleted file collections do not cause an error anymore
@@ -60,7 +61,7 @@ ChangeLog
   - removed the upgrade wizards for versions older than 4.0, see
     :ref:`known-problems`
   - removed unused labels of the language files
-  - revised documentation, unit and functional tests
+  - revised documentation with new screenshots, unit and functional tests
 
 -----------------------
 

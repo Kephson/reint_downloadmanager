@@ -11,21 +11,49 @@ Introduction
 What does it do?
 ----------------
 
-This extension provides a simple output for TYPO3 default file collections which can be defined in the TYPO3 backend.
+This extension shows the file collections of TYPO3 as downloads on your website
+and counts the downloads of each file. There are three content elements:
 
-There are three views available: **list**, **top downloads** and **file search**.
+*  **List of downloads:** all files of the file collections, grouped in an
+   accordion, with an optional description for each file collection
+*  **Top downloads:** the files with the most downloads
+*  **File search:** a search field, which finds files by their title, file
+   extension and keywords while typing
 
-The file search uses the **file title**, the **file extension** and the **file keywords** to search for a file. Keywords from file metadata can also be used to extend the file search if the extension **filemetadata** is installed.
+More features:
 
-E.g. if a file title has not the keyword to find a file in the search you can add special keywords via meta data of the file.
+*  Optional information for each file: icon, size, date and description
+*  Files are only delivered if they are part of a selected file collection
+*  Support for files in storages which are not public, and for access
+   restrictions with EXT:fal_securedownload, see :ref:`developer-securedownload`
+*  Translated file collections, labels in English and German
+*  Preview of the selected file collections in the backend
+*  Command to clean up the download counters
 
-The download manager can handle multiple files and multiple file collections and all the views are cached (but it is not tested with millions of files ;-)).
+The templates are based on `Bootstrap 5.3
+<https://getbootstrap.com/docs/5.3/>`_, which is not part of the extension and
+has to be included in your site, see :ref:`developer-bootstrap`. You can use the
+extension for example with `EXT:bootstrap_package
+<https://extensions.typo3.org/extension/bootstrap_package>`_.
 
-The extension is compatible with `EXT:fal_securedownload <https://extensions.typo3.org/extension/fal_securedownload>`_ and file access could be defined via fe_user groups.
 
-The templates of the views are based on the `frontend toolkit Bootstrap 5.3 <https://getbootstrap.com/docs/5.3/>`_,
-which is not part of the extension and has to be included in your site (see :ref:`developer-bootstrap`);
-you can use the extension for example with `EXT:bootstrap_package <https://extensions.typo3.org/extension/bootstrap_package>`_.
+.. _requirements:
+
+Requirements
+------------
+
+========= ========= ===========
+Extension TYPO3     PHP
+========= ========= ===========
+6.x       14.3      8.2 - 8.5
+5.x       13.4      8.2 - 8.4
+========= ========= ===========
+
+Optional extensions:
+
+*  ``typo3/cms-filemetadata``: adds the field "Keywords" to files, which is used
+   by the file search
+*  ``beechit/fal-securedownload``: restricts files to frontend user groups
 
 
 .. _screenshots:
@@ -33,30 +61,20 @@ you can use the extension for example with `EXT:bootstrap_package <https://exten
 Screenshots
 -----------
 
-.. figure:: ../Images/Introduction/list.jpg
-   :width: 500px
-   :alt: List view
+.. figure:: ../Images/Introduction/list.png
+   :width: 600px
+   :alt: Accordion with two file collections, one of them is open
 
-   List view
+   List of downloads with additional information for each file
 
-   View of the downloads as list with accordion
+.. figure:: ../Images/Introduction/top_downloads.png
+   :width: 600px
+   :alt: Numbered list of three files
 
------------
+   Top downloads
 
-.. figure:: ../Images/Introduction/top_downloads.jpg
-   :width: 500px
-   :alt: Top downloads view
-
-   Top downloads view
-
-   View of the top downloads
-
------------
-
-.. figure:: ../Images/Introduction/search.jpg
-   :width: 500px
-   :alt: File search
+.. figure:: ../Images/Introduction/search.png
+   :width: 600px
+   :alt: Search field with the text "data" and two files below
 
    File search
-
-   The file search done with Vanilla JavaScript in frontend

@@ -98,21 +98,29 @@ file search, your CSS has to define at least these two classes:
 Variables in the templates
 ^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-=========================== ============== =====================================
-Variable                    View           Content
-=========================== ============== =====================================
-``fileCollections``         List, file     File collections, the files are in
-                            search         ``{collection.items}``
-``collectionSearchStrings`` File search    Search text of each collection, with
-                                           the same keys as
-                                           ``fileCollections``
-``files``                   Top downloads  Files by rank, starting with 1
-``config.fileinfo``         All            Selected information, e.g.
-                                           ``{config.fileinfo.size}``
-``config.opensfile``        All            True if the links open in a new tab
-``contentUid``              All            Uid of the content element, e.g. for
-                                           unique HTML ids
-=========================== ============== =====================================
+============================ ============== =====================================
+Variable                     View           Content
+============================ ============== =====================================
+``fileCollections``          List, file     File collections, the files are in
+                             search         ``{collection.items}``
+``collectionSearchStrings``  File search    Search text of each collection, with
+                                            the same keys as
+                                            ``fileCollections``
+``files``                    Top downloads  Files by rank, starting with 1
+``config.fileinfo``          All            Selected information, e.g.
+                                            ``{config.fileinfo.size}``
+``config.opensfile``         All            True if the links open in a new tab
+``config.includedefaultjs``  All            Value of
+                                            ``settings.includedefaultjs``
+``config.topdtitle``         All            Title of the content element, only
+                                            set for the top downloads
+``config.searchplaceholder`` All            Placeholder, only set for the file
+                                            search
+``contentUid``               All            Uid of the content element, e.g. for
+                                            unique HTML ids
+``contentobj``               All            ``ContentObjectRenderer`` of the
+                                            content element
+============================ ============== =====================================
 
 Use the partial ``FileLink.html`` for download links. It handles both types of
 files, file references of static collections and files of folders:

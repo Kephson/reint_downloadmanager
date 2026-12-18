@@ -53,12 +53,8 @@ Screenshots
 
 Examples for the **list**, **top downloads** and **search** view you can see here:
 
-.. figure:: ./Images/list_top_search.jpg
+.. figure:: ./Images/list_top_search.png
    :width: 500px
    :alt: List, top downloads and search view
 
-   List, top downloads and search view
-
-   The list, top downloads and search view of file collections as simple accordion.
-
------------
+   The list as accordion, the top downloads and the file search

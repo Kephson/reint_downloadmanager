@@ -7,158 +7,197 @@ Users Manual
 
 Target group: **Editors**
 
-Go to the page you want to insert the plugin and add a new content element;
-you can find the download manager plugins in the "special elements" section of the new content element wizard.
 
-.. figure:: ../Images/User/user_step_00.jpg
-   :width: 600px
-   :alt: collection subfolder
+.. _user-collections:
 
-   Add new content element
+Step 1: Create file collections
+-------------------------------
 
-   Add new content element with the wizard
+File collections are records of TYPO3. Create a folder for them in the page
+tree, e.g. "File collections", and add the records in the module "Records".
 
+.. figure:: ../Images/User/collections.png
+   :width: 700px
+   :alt: Module Records with two file collections in a folder
 
+   File collections in a folder
 
-.. tip::
+There are three types of file collections:
 
-   1. Add a subfolder for the file collections, e.g. "My file collection"
+*  **Selection of single files:** you choose each file
+*  **Folder from storage:** all files of a folder, new files are added
+   automatically
+*  **Category:** all files with the selected category
 
-.. figure:: ../Images/User/user_step_01.jpg
-   :width: 800px
-   :alt: collection subfolder
+.. figure:: ../Images/User/collection_files.png
+   :width: 700px
+   :alt: Form of a file collection with two files
 
-   Collection subfolder
+   File collection with single files
 
-   Add a subfolder for the file collections
+The text in the field "Description (used in frontend of website)" is shown above
+the files in the list of downloads.
 
-.. tip::
+.. figure:: ../Images/User/collection_description.png
+   :width: 700px
+   :alt: Tab Notes of a file collection with two description fields
 
-   2. Add file collections to the subfolder
-
-.. figure:: ../Images/User/user_step_02.jpg
-   :width: 800px
-   :alt: Create file collections in folder
-
-   Create file collections in folder
-
-   Create file collections in the added subfolder
-
-.. figure:: ../Images/User/user_step_03.jpg
-   :width: 800px
-   :alt: Adding files
-
-   Adding files
-
-   Adding files to a file collection
-
-.. figure:: ../Images/User/user_step_04.jpg
-   :width: 800px
-   :alt: Adding description
-
-   Adding description
-
-   Adding a description to a file collection
-
-.. tip::
-
-   3. Insert the **download manager** plugin(s)
-
-.. figure:: ../Images/User/user_step_05.jpg
-   :width: 800px
-   :alt: Insert plugin
-
-   Insert plugin
-
-   Insert one or multiple plugins on the page you want to have the output
-
-.. tip::
-
-   4a. Configure the list view
-
-.. figure:: ../Images/User/user_step_06.jpg
-   :width: 800px
-   :alt: List view
-
-   List view
-
-   Configuration of the list view
+   Description for the website in the tab "Notes"
 
 
-.. tip::
+.. _user-files:
 
-   4b. Configure the top downloads view
+Step 2: Complete the files
+--------------------------
 
-.. figure:: ../Images/User/user_step_07.jpg
-   :width: 800px
-   :alt: Top downloads view
+Edit the files in the module "Media" to improve the output:
 
-   Top downloads view
+*  **Title:** shown instead of the file name
+*  **Description:** shown if it is selected in the content element
+*  **Keywords:** additional words for the file search, not visible for visitors.
+   This field needs the extension "filemetadata"
 
-   Configuration of the top downloads view
+.. figure:: ../Images/User/file_metadata.png
+   :width: 700px
+   :alt: Form with title, description and keywords of a file
 
-
-
-.. tip::
-
-   4c. Configure the file search
-
-.. figure:: ../Images/User/user_step_08.jpg
-   :width: 800px
-   :alt: Top downloads view
-
-   Top downloads view
-
-   Configuration of the top downloads view
+   Metadata of a file
 
 
+.. _user-content-elements:
 
-.. tip::
+Step 3: Add a content element
+-----------------------------
 
-   5. Add keywords to the files
+The three content elements are in the group "Special elements" of the wizard for
+new content elements.
 
-.. figure:: ../Images/User/user_step_09.jpg
-   :width: 800px
-   :alt: Add keywords to a file
+.. figure:: ../Images/User/wizard.png
+   :width: 700px
+   :alt: Wizard with the elements List of downloads, Top downloads view and Downloads file search
 
-   Add keywords
+   Wizard for new content elements
 
-   Add keywords to the files (separated by whitespaces), to add more content to search for (needs extension "typo3/cms-filemetadata" installed). The default search is only for the title of the file.
-
-
-
-.. important::
-
-   Select the records or single file collections to display
+All settings are in the tab "Plugin".
 
 
-Select single file collections to display or select a folder or page with file collections.
-The number of downloads is not stored there, but on the page which is configured in
-:confval:`persistence.storagePid <constant-storagepid>`.
+List of downloads
+^^^^^^^^^^^^^^^^^
 
-.. figure:: ../Images/User/user_step_10.jpg
-   :width: 800px
-   :alt: Select file collections
+Select single file collections, or a folder or page to show all file collections
+in it. Both can be combined, the single file collections are shown first.
 
-   Select file collections
+.. figure:: ../Images/User/settings_list.png
+   :width: 700px
+   :alt: Settings of the list of downloads
 
-   How to select file collections or folders with file collections
+   Settings of the list
 
+
+Top downloads
+^^^^^^^^^^^^^
+
+Select the folders with the file collections. Only files of these file
+collections are shown, and the list is empty without a folder. You can also set
+the number of files (default: 10) and a title.
+
+.. figure:: ../Images/User/settings_top_downloads.png
+   :width: 700px
+   :alt: Settings of the top downloads
+
+   Settings of the top downloads
+
+
+File search
+^^^^^^^^^^^
+
+Select file collections or folders like in the list. The placeholder is shown in
+the empty search field. No files are visible until a visitor types something.
+
+.. figure:: ../Images/User/settings_file_search.png
+   :width: 700px
+   :alt: Settings of the file search
+
+   Settings of the file search
+
+
+Additional information per file
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+All content elements can show the icon of the file type, the file size, the date
+of the last change and the description. If there is no description, the
+alternative text of the file is used. If nothing is selected, the default setting
+of the website is used.
+
+
+Preview in the backend
+^^^^^^^^^^^^^^^^^^^^^^
+
+The module "Layout" shows the settings of each content element. It marks hidden
+and deleted file collections and warns if nothing is selected.
+
+.. figure:: ../Images/User/preview.png
+   :width: 700px
+   :alt: Content elements with the selected folders in the module Layout
+
+   Preview in the module "Layout"
+
+
+.. _user-translation:
+
+Translations
+------------
+
+If a **folder or page** is selected, translated file collections are shown in the
+language of the website. File collections without a translation are shown in the
+default language.
+
+**Single file collections** are always shown as selected, even if there is a
+translation. Use a folder, or select the translated file collection in the
+translated content element.
+
+
+.. _user-counter:
+
+How downloads are counted
+-------------------------
+
+Each file is counted once per visit, even if a visitor downloads it several
+times. Administrators find the counters in the module "Records" as "Downloads",
+by default on the top level of the page tree. They cannot be changed there. If a
+counter is hidden, the file is not shown in the top downloads, but it is still
+counted.
 
 
 .. _user-faq:
 
 FAQ
 ---
-Is it possible to set the ordering of the collections?
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-Yes, since version 1.0.1. Please use the sorting option in TYPO3 backend to order your collections in a folder.
-If you have selected single file collections, you can order them in the plugin field.
 
+Is it possible to set the order of the file collections?
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Yes. Sort the file collections of a folder in the module "Records". The order of
+single file collections can be changed in the content element.
+
+Why are my changes or new files not visible on the website?
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+The pages are cached. Clear the cache of the page with the flash icon in the
+module "Layout". Administrators can automate this, see :ref:`admin-cache`.
+
+Why is a file listed, but cannot be downloaded?
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Visitors see the message "Download not possible" in these cases:
+
+*  The file was deleted or moved, or is no longer part of the file collection.
+*  The visitor has no access to the file.
+*  The type of the file is not allowed, see :ref:`admin-file-types`.
 
 
 .. _user-gethelp:
 
 Get help
 --------
-If there are any other questions, please contact me (ephraim.haerer@renolit.com) or write an issue/request on `Github <https://github.com/Kephson/reint_downloadmanager>`_.
+
+If there are any other questions, please contact me
+(ephraim.haerer@renolit.com) or write an issue on `GitHub
+<https://github.com/Kephson/reint_downloadmanager/issues>`_.

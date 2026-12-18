@@ -1,5 +1,5 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+# Auto detect text files, always with LF (also in the working copy, independent of core.autocrlf)
+* text=auto eol=lf
 
 # Shell scripts for the ddev container do not work with CRLF
 /.ddev/commands/web/install-typo3 text eol=lf

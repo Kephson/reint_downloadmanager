@@ -7,11 +7,6 @@ Administrator Manual
 
 Target group: **Administrators**
 
-This extension is easy to install and to configure.
-There are no dependencies to other extension, only to TYPO3 core.
-
-The extension suggests to install EXT:fal_securedownload if needed
-and EXT:filemetadata to add keywords to files.
 
 
 .. _admin-installation:
@@ -19,12 +14,34 @@ and EXT:filemetadata to add keywords to files.
 Installation
 ------------
 
-To install the extension, perform the following steps:
+#. Install the extension with Composer:
 
-With composer:
+   .. code-block:: bash
 
-#. Install extension via composer with **composer req renolit/reint-downloadmanager**
-#. Load the static TypoScript constants and setup to your site extension
+      composer require renolit/reint-downloadmanager
+      vendor/bin/typo3 extension:setup
+
+   Without Composer, install it from the `TYPO3 Extension Repository
+   <https://extensions.typo3.org/extension/reint_downloadmanager>`_ with the
+   extension manager.
+#. Include the TypoScript, see :ref:`configuration-include`.
+#. Make sure that your site includes Bootstrap 5.3, or use your own templates, see
+   :ref:`developer-bootstrap`.
+
+
+.. _admin-permissions:
+
+Permissions for editors
+-----------------------
+
+Backend user groups need these permissions:
+
+*  **Tables:** modify "File collection" and "File Reference"
+*  **Page content types:** "List of downloads", "Top downloads view" and
+   "Downloads file search", if the content types are restricted
+*  **Excluded fields:** "Description (used in frontend of website)" of the file
+   collection
+*  Access to the folder with the file collections and a file mount for the files
 
 
 .. _admin-updates:
@@ -50,10 +67,10 @@ Upgrade from 5.x (TYPO3 13.4) to 6.x (TYPO3 14.3)
 #. If you use EXT:fal_securedownload, check if there is a version for TYPO3 14
    before the upgrade, see :ref:`developer-securedownload`.
 #. Update TYPO3 and the extension.
-#. Update the database schema with "Admin Tools > Maintenance > Analyze Database
+#. Update the database schema with "System > Maintenance > Analyze Database
    Structure" or ``vendor/bin/typo3 extension:setup``.
 #. Run the upgrade wizard "Download manager: migrate plugins to content
-   elements" in "Admin Tools > Upgrade", or on the command line:
+   elements" in "System > Upgrade", or on the command line:
 
    .. code-block:: bash
 
@@ -77,6 +94,8 @@ Changes in version 6.1
    are part of a file collection, e.g. ``.ini``, ``.env`` and ``.sh``.
 *  Download links open in a new tab only if
    :confval:`settings.redirecttofile <constant-redirecttofile>` is set.
+*  Each file is counted once per session of a visitor, before every download was
+   counted. This sets a session cookie, see :ref:`admin-privacy`.
 *  The options ``disableDefaultPageTs`` and ``disableDefaultPlugin`` of the
    extension configuration were removed.
 
@@ -97,15 +116,60 @@ also be run regularly with the scheduler task "Execute console commands":
    vendor/bin/typo3 reintdownloadmanager:cleanup
 
 
-.. _admin-configuration:
+.. _admin-cache:
 
-Configuration
--------------
+Cache
+-----
 
-#. Copy the templates (/Resources/Private/Templates/) and layouts (/Resources/Private/Layouts/) from the extension folder to a folder in your own sitepackage if you want to edit them
-#. Configure your new template pathes in TypoScript
-#. Include the TypoScript of your sitepackage after the extension template
-#. Style the output like you want it
+The content elements are cached together with the page. TYPO3 does not clear this
+cache automatically when a file collection or a file is changed, or when a file
+is downloaded. These settings help:
+
+*  **File collections:** clear the cache of the pages with the content elements
+   when a record in the folder is saved. Add this to the page TSconfig of the
+   folder with the file collections, with the uids of the pages:
+
+   .. code-block:: typoscript
+
+      TCEMAIN.clearCacheCmd = 10,11
+
+*  **Top downloads and new files in a folder:** limit the lifetime of the cache
+   with the field "Cache Lifetime" in the properties of the page, e.g. to one
+   hour. Otherwise the top downloads do not change until the cache is cleared.
+
+Downloads are never cached and always counted.
+
+
+.. _admin-privacy:
+
+Privacy
+-------
+
+On the first download, the extension saves the uids of the downloaded files in
+the frontend session, to count each file only once. TYPO3 sets the session cookie
+``fe_typo_user`` for this, also for visitors who are not logged in. Pages without
+a download do not set this cookie. Please check if you have to mention it in your
+privacy policy.
+
+The counters only contain the file and the number of downloads, no data about
+visitors.
+
+
+.. _admin-file-types:
+
+File types which are never delivered
+------------------------------------
+
+Some files are not delivered, even if they are part of a file collection:
+
+*  files which match the ``fileDenyPattern`` of TYPO3
+*  files with these extensions: ``asp``, ``aspx``, ``bash``, ``cgi``, ``conf``,
+   ``config``, ``env``, ``htaccess``, ``htpasswd``, ``inc``, ``ini``, ``jsp``,
+   ``phar``, ``php`` (also ``php3`` to ``php8``), ``phps``, ``pht``, ``phtml``,
+   ``pl``, ``py``, ``sh``, ``shtml``, ``sql``
+*  files which start with ``.ht``
+
+The list cannot be changed. Put such files into an archive, e.g. a ZIP file.
 
 
 .. _admin-file-collection-changes:
@@ -117,7 +181,7 @@ The extension changes the table ``sys_file_collection`` for all file collections
 of the installation:
 
 *  **Manual sorting:** file collections get a ``sorting`` field and can be
-   sorted via drag & drop in the list module. The download list and the file
+   sorted in the module "Records". The download list and the file
    search use this order for collections loaded from pages or folders. Without
    the extension, TYPO3 sorts file collections by their creation date.
 *  **Frontend description:** the new rich text field
@@ -132,13 +196,14 @@ FAQ
 
 Is it possible to use my own templates?
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-Yes, please copy the templates from the extension to your own folder (e.g. EXT:my_site_package/Resources/Private/Templates/Ext/) and configure the path in the TypoScript of the extension. See also step 1 and 2 in configuration.
+Yes, see :ref:`developer-bootstrap`.
 
 What to do if there are no files shown in frontend?
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 Please check if file collections, or a folder or page with file collections, are
 selected in the content element, and if the TypoScript of the extension is
-included (see :ref:`configuration-include`).
+included (see :ref:`configuration-include`). Hidden file collections are not
+shown. After changes, clear the cache of the page (see :ref:`admin-cache`).
 
 Which files are shown in the top downloads?
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
