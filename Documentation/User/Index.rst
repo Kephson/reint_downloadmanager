@@ -148,13 +148,12 @@ and deleted file collections and warns if nothing is selected.
 Translations
 ------------
 
-If a **folder or page** is selected, translated file collections are shown in the
-language of the website. File collections without a translation are shown in the
-default language.
+Translated file collections are shown in the language of the website. File
+collections without a translation are shown in the default language.
 
-**Single file collections** are always shown as selected, even if there is a
-translation. Use a folder, or select the translated file collection in the
-translated content element.
+This applies to selected folders and to single file collections. If you select a
+file collection in another language than the default one, it is always shown as
+selected.
 
 
 .. _user-counter:
@@ -181,8 +180,10 @@ single file collections can be changed in the content element.
 
 Why are my changes or new files not visible on the website?
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-The pages are cached. Clear the cache of the page with the flash icon in the
-module "Layout". Administrators can automate this, see :ref:`admin-cache`.
+Changes in the backend are visible immediately. The top downloads are updated
+once per hour by default. If something is still missing, clear the cache of the
+page with the flash icon in the module "Layout", or ask your administrator, see
+:ref:`admin-cache`.
 
 Why is a file listed, but cannot be downloaded?
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

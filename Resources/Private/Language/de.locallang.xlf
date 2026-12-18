@@ -33,12 +33,12 @@
 				<target state="translated">Fügt eine Suche für Download-Dateien ein</target>
 			</trans-unit>
 			<trans-unit id="lbrpid">
-				<source>Select single file collections to display (max. 99)</source>
-				<target state="translated">Einzelne Dateisammlungen auswählen (max. 99)</target>
+				<source>Select single file collections to display</source>
+				<target state="translated">Einzelne Dateisammlungen auswählen</target>
 			</trans-unit>
 			<trans-unit id="dfolder">
-				<source>Select a folder or page with file collections (max. 99)</source>
-				<target state="translated">Ordner oder Seite mit Dateisammlungen auswählen (max. 99)</target>
+				<source>Select a folder or page with file collections</source>
+				<target state="translated">Ordner oder Seite mit Dateisammlungen auswählen</target>
 			</trans-unit>
 			<trans-unit id="topdnum">
 				<source>Number of items to display (default: 10)</source>

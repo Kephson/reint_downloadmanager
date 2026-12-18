@@ -18,6 +18,7 @@ use TYPO3\CMS\Core\Context\Exception\AspectNotFoundException;
 use TYPO3\CMS\Core\Context\LanguageAspect;
 use TYPO3\CMS\Core\Database\Connection;
 use TYPO3\CMS\Core\Database\ConnectionPool;
+use TYPO3\CMS\Core\Database\Query\QueryBuilder;
 use TYPO3\CMS\Core\Database\Query\Restriction\FrontendRestrictionContainer;
 use TYPO3\CMS\Core\Domain\Repository\PageRepository;
 use TYPO3\CMS\Core\Resource\Collection\AbstractFileCollection;
@@ -52,18 +53,17 @@ final readonly class CollectionLoader
     public function getConfiguredCollectionUids(array $settings): array
     {
         $uids = [];
-        foreach (GeneralUtility::intExplode(',', (string)($settings['lbpid'] ?? ''), true) as $uid) {
+        $selectedUids = GeneralUtility::intExplode(',', (string)($settings['lbpid'] ?? ''), true);
+        $translatedUids = $this->getTranslatedUids($selectedUids);
+        foreach ($selectedUids as $uid) {
+            $uid = $translatedUids[$uid] ?? $uid;
             $uids[$uid] = $uid;
         }
 
         foreach (GeneralUtility::intExplode(',', (string)($settings['dfolder'] ?? ''), true) as $pageId) {
             foreach ($this->getCollectionRowsOfPage($pageId) as $row) {
-                $uid = (int)$row['uid'];
-                if (isset($row['_LOCALIZED_UID'])) {
-                    /* show only the translated collection and not the one in default language, too */
-                    unset($uids[$uid]);
-                    $uid = (int)$row['_LOCALIZED_UID'];
-                }
+                /* show only the translated collection and not the one in default language, too */
+                $uid = (int)($row['_LOCALIZED_UID'] ?? $row['uid']);
                 $uids[$uid] = $uid;
             }
         }
@@ -167,29 +167,43 @@ final readonly class CollectionLoader
     }
 
     /**
-     * Collections of a page, translated to the current language: "_LOCALIZED_UID" is set if there is a
-     * translation (also of a fallback language). Collections without translation are always kept, even
-     * if the site language is configured with "strict" fallback.
+     * Translations of single collections. Collections which are selected in another language than
+     * the default one are not translated.
+     *
+     * @param int[] $uids
+     * @return array<int, int> uid of the translation by uid of the collection
+     * @throws Exception|AspectNotFoundException
+     */
+    private function getTranslatedUids(array $uids): array
+    {
+        if ($uids === [] || $this->getLanguageAspect()->getId() === LanguageMarker::DEFAULT_LANGUAGE) {
+            return [];
+        }
+        $queryBuilder = $this->createQueryBuilder();
+        $queryBuilder->where(
+            $queryBuilder->expr()->in('uid', $queryBuilder->createNamedParameter($uids, Connection::PARAM_INT_ARRAY))
+        );
+
+        $translatedUids = [];
+        foreach ($this->fetchTranslatedRows($queryBuilder) as $row) {
+            if (isset($row['_LOCALIZED_UID'])) {
+                $translatedUids[(int)$row['uid']] = (int)$row['_LOCALIZED_UID'];
+            }
+        }
+
+        return $translatedUids;
+    }
+
+    /**
+     * collections of a page, translated to the current language
      *
      * @return list<array<string, mixed>>
      * @throws Exception|AspectNotFoundException
      */
     private function getCollectionRowsOfPage(int $pageId): array
     {
-        /** @var LanguageAspect $currentLanguage */
-        $currentLanguage = $this->context->getAspect('language');
-        $languageAspect = new LanguageAspect(
-            $currentLanguage->getId(),
-            $currentLanguage->getId(),
-            LanguageAspect::OVERLAYS_MIXED,
-            $currentLanguage->getFallbackChain()
-        );
-
-        $queryBuilder = $this->connectionPool->getQueryBuilderForTable(self::TABLE);
-        $queryBuilder->setRestrictions(GeneralUtility::makeInstance(FrontendRestrictionContainer::class, $this->context));
-        $rows = $queryBuilder
-            ->select('uid', 'pid', 'sys_language_uid', 'l10n_parent')
-            ->from(self::TABLE)
+        $queryBuilder = $this->createQueryBuilder();
+        $queryBuilder
             ->where(
                 $queryBuilder->expr()->eq('pid', $queryBuilder->createNamedParameter($pageId, Connection::PARAM_INT)),
                 /* default language, all languages and collections which only exist in the current language */
@@ -197,17 +211,48 @@ final readonly class CollectionLoader
                 $queryBuilder->expr()->in(
                     'sys_language_uid',
                     $queryBuilder->createNamedParameter(
-                        array_unique([LanguageMarker::ALL_LANGUAGES, LanguageMarker::DEFAULT_LANGUAGE, $languageAspect->getId()]),
+                        array_unique([
+                            LanguageMarker::ALL_LANGUAGES,
+                            LanguageMarker::DEFAULT_LANGUAGE,
+                            $this->getLanguageAspect()->getId(),
+                        ]),
                         Connection::PARAM_INT_ARRAY
                     )
                 )
             )
-            ->orderBy('sorting')
-            ->executeQuery()
-            ->fetchAllAssociative();
+            ->orderBy('sorting');
+
+        return $this->fetchTranslatedRows($queryBuilder);
+    }
+
+    private function createQueryBuilder(): QueryBuilder
+    {
+        $queryBuilder = $this->connectionPool->getQueryBuilderForTable(self::TABLE);
+        $queryBuilder->setRestrictions(GeneralUtility::makeInstance(FrontendRestrictionContainer::class, $this->context));
+        $queryBuilder->select('uid', 'pid', 'sys_language_uid', 'l10n_parent')->from(self::TABLE);
+
+        return $queryBuilder;
+    }
+
+    /**
+     * "_LOCALIZED_UID" is set if there is a translation (also of a fallback language). Collections without
+     * translation are always kept, even if the site language is configured with "strict" fallback.
+     *
+     * @return list<array<string, mixed>>
+     * @throws Exception|AspectNotFoundException
+     */
+    private function fetchTranslatedRows(QueryBuilder $queryBuilder): array
+    {
+        $currentLanguage = $this->getLanguageAspect();
+        $languageAspect = new LanguageAspect(
+            $currentLanguage->getId(),
+            $currentLanguage->getId(),
+            LanguageAspect::OVERLAYS_MIXED,
+            $currentLanguage->getFallbackChain()
+        );
 
         $translatedRows = [];
-        foreach ($rows as $row) {
+        foreach ($queryBuilder->executeQuery()->fetchAllAssociative() as $row) {
             $translatedRow = $this->pageRepository->getLanguageOverlay(self::TABLE, $row, $languageAspect);
             if ($translatedRow !== null) {
                 $translatedRows[] = $translatedRow;
@@ -215,6 +260,17 @@ final readonly class CollectionLoader
         }
 
         return $translatedRows;
+    }
+
+    /**
+     * @throws AspectNotFoundException
+     */
+    private function getLanguageAspect(): LanguageAspect
+    {
+        /** @var LanguageAspect $languageAspect */
+        $languageAspect = $this->context->getAspect('language');
+
+        return $languageAspect;
     }
 
     /**

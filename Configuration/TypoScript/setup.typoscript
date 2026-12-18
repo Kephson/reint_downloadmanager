@@ -32,6 +32,8 @@ plugin.tx_reintdownloadmanager {
     includedefaultjs = {$plugin.tx_reintdownloadmanager.settings.includedefaultjs}
     # show additional information per file: icon, size, date, description (comma separated)
     fileinfo = {$plugin.tx_reintdownloadmanager.settings.fileinfo}
+    # maximum cache lifetime of pages with top downloads in seconds
+    topdcachelifetime = {$plugin.tx_reintdownloadmanager.settings.topdcachelifetime}
   }
 
   # an empty selection in the content element uses the value of "settings.fileinfo"

@@ -38,6 +38,11 @@ ChangeLog
     first download sets the session cookie ``fe_typo_user``
   - simultaneous downloads are all counted
   - the top downloads are no longer empty if a folder is selected
+  - changes of file collections and files are visible immediately, the page cache
+    is cleared automatically
+  - the top downloads are updated once per hour (``topdcachelifetime``), before
+    they did not change until the page cache was cleared
+  - file collections which are selected individually are translated, too
   - hidden or deleted file collections do not cause an error anymore
   - the option ``addfiletstamp`` adds the modification date of the file, it was
     always ``1``

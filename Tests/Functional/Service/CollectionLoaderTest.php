@@ -51,6 +51,10 @@ final class CollectionLoaderTest extends AbstractDownloadManagerTestCase
             'collection before folder, no duplicates' => [['lbpid' => '1', 'dfolder' => '2,3'], 0, $fallback, [], [1, 2, 6, 5]],
             'translation replaces default language' => [['dfolder' => '2'], 1, $fallback, [0], [2, 4, 6, 7]],
             'untranslated collections are kept with strict fallback' => [['dfolder' => '2'], 1, $strict, [], [2, 4, 6, 7]],
+            'single collections are translated' => [['lbpid' => '5,1'], 1, $fallback, [0], [5, 4]],
+            'single collection of the fallback language' => [['lbpid' => '1'], 2, $fallback, [1, 0], [4]],
+            'single translated collection is kept' => [['lbpid' => '4'], 0, $fallback, [], [4]],
+            'single collection and its translation' => [['lbpid' => '1,4', 'dfolder' => '2'], 1, $fallback, [0], [4, 2, 6, 7]],
             'translation of the fallback language' => [['dfolder' => '2'], 2, $fallback, [1, 0], [2, 4, 6]],
         ];
     }

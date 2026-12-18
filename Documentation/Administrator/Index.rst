@@ -96,6 +96,10 @@ Changes in version 6.1
    :confval:`settings.redirecttofile <constant-redirecttofile>` is set.
 *  Each file is counted once per session of a visitor, before every download was
    counted. This sets a session cookie, see :ref:`admin-privacy`.
+*  File collections which are selected individually are shown in the language of
+   the page if there is a translation, like the ones of a selected folder.
+*  The page cache is cleared automatically after changes, see :ref:`admin-cache`.
+   Pages with top downloads are cached for one hour at most.
 *  The options ``disableDefaultPageTs`` and ``disableDefaultPlugin`` of the
    extension configuration were removed.
 
@@ -121,21 +125,28 @@ also be run regularly with the scheduler task "Execute console commands":
 Cache
 -----
 
-The content elements are cached together with the page. TYPO3 does not clear this
-cache automatically when a file collection or a file is changed, or when a file
-is downloaded. These settings help:
+The content elements are cached together with the page. The cache of these pages
+is cleared automatically when
 
-*  **File collections:** clear the cache of the pages with the content elements
-   when a record in the folder is saved. Add this to the page TSconfig of the
-   folder with the file collections, with the uids of the pages:
+*  a file collection, the metadata of a file or a category is changed in the
+   backend
+*  a file or folder is added, changed, moved or deleted in the backend
 
-   .. code-block:: typoscript
+*Top downloads:* downloads do not clear the cache. The ranking is updated when
+the cache expires, by default after one hour. The time can be changed with
+:confval:`settings.topdcachelifetime <constant-topdcachelifetime>`.
 
-      TCEMAIN.clearCacheCmd = 10,11
+*Files which are changed outside of TYPO3*, e.g. via FTP: run the scheduler task
+"File Abstraction Layer: Update storage index" regularly, it also clears the
+cache if it finds changes.
 
-*  **Top downloads and new files in a folder:** limit the lifetime of the cache
-   with the field "Cache Lifetime" in the properties of the page, e.g. to one
-   hour. Otherwise the top downloads do not change until the cache is cleared.
+*Start and end dates of file collections* are only considered when the cache is
+renewed. Add the folder with the file collections (here with the uid 2) to the
+TypoScript setup, so the cache expires in time:
+
+.. code-block:: typoscript
+
+   config.cache.all = sys_file_collection:2
 
 Downloads are never cached and always counted.
 
@@ -203,7 +214,7 @@ What to do if there are no files shown in frontend?
 Please check if file collections, or a folder or page with file collections, are
 selected in the content element, and if the TypoScript of the extension is
 included (see :ref:`configuration-include`). Hidden file collections are not
-shown. After changes, clear the cache of the page (see :ref:`admin-cache`).
+shown.
 
 Which files are shown in the top downloads?
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

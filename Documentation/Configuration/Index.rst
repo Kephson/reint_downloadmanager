@@ -128,6 +128,15 @@ All constants start with ``plugin.tx_reintdownloadmanager``.
    The output can be changed with the partials ``FileLink.html`` and
    ``FileInfo.html``.
 
+.. confval:: settings.topdcachelifetime
+   :name: constant-topdcachelifetime
+   :type: integer
+   :default: 3600
+
+   Maximum time in seconds until the top downloads are updated. It limits the
+   cache lifetime of all pages with this content element. With ``0`` there is no
+   limit, and the ranking only changes when the cache is cleared.
+
 
 .. _configuration-single-element:
 

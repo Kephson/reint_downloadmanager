@@ -18,6 +18,7 @@ use RENOLIT\ReintDownloadmanager\Service\CollectionLoader;
 use RENOLIT\ReintDownloadmanager\Service\DownloadCounter;
 use RENOLIT\ReintDownloadmanager\Service\FileDeliveryService;
 use RENOLIT\ReintDownloadmanager\Service\TopDownloadsLoader;
+use RENOLIT\ReintDownloadmanager\Service\ViewCache;
 use TYPO3\CMS\Core\Http\PropagateResponseException;
 use TYPO3\CMS\Core\Resource\Collection\AbstractFileCollection;
 use TYPO3\CMS\Core\Resource\Exception\FileDoesNotExistException;
@@ -35,10 +36,15 @@ use TYPO3\CMS\Extbase\Utility\LocalizationUtility;
 
 /**
  * Actions of the download manager content elements, the work is done by the services:
- * CollectionLoader, TopDownloadsLoader, DownloadCounter and FileDeliveryService
+ * CollectionLoader, TopDownloadsLoader, DownloadCounter, FileDeliveryService and ViewCache
  */
 class ManagerController extends ActionController
 {
+    /**
+     * seconds until cached top downloads are updated, without "settings.topdcachelifetime"
+     */
+    private const DEFAULT_TOP_DOWNLOADS_LIFETIME = 3600;
+
     /**
      * default settings for the templates ("config"), extended by the plugin settings in initializeAction()
      *
@@ -56,6 +62,7 @@ class ManagerController extends ActionController
         private readonly TopDownloadsLoader $topDownloadsLoader,
         private readonly DownloadCounter $downloadCounter,
         private readonly FileDeliveryService $fileDeliveryService,
+        private readonly ViewCache $viewCache,
     ) {}
 
     /**
@@ -125,6 +132,7 @@ class ManagerController extends ActionController
             return $this->checkFileDownloadRequest();
         }
 
+        $this->viewCache->tagPage($this->request);
         $this->assignToView(['fileCollections' => $this->loadConfiguredCollections()]);
 
         return $this->htmlResponse();
@@ -148,6 +156,13 @@ class ManagerController extends ActionController
         );
         $limit = (int)($this->settings['topdnum'] ?? 0);
 
+        /* downloads do not clear the cache, so the ranking is updated after some time */
+        $lifetime = $this->settings['topdcachelifetime'] ?? null;
+        $this->viewCache->tagPage(
+            $this->request,
+            is_numeric($lifetime) ? (int)$lifetime : self::DEFAULT_TOP_DOWNLOADS_LIFETIME
+        );
+
         $this->assignToView([
             'files' => $this->topDownloadsLoader->loadFiles($fileUids, $limit > 0 ? $limit : 10),
         ]);
@@ -167,6 +182,7 @@ class ManagerController extends ActionController
             return $this->checkFileDownloadRequest();
         }
 
+        $this->viewCache->tagPage($this->request);
         $collections = $this->loadConfiguredCollections();
 
         $this->assignToView([

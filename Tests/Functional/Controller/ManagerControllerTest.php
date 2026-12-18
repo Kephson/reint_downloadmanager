@@ -16,6 +16,9 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Psr\Http\Message\ResponseInterface;
 use RENOLIT\ReintDownloadmanager\Tests\Functional\AbstractDownloadManagerTestCase;
+use TYPO3\CMS\Core\DataHandling\DataHandler;
+use TYPO3\CMS\Core\Localization\LanguageServiceFactory;
+use TYPO3\CMS\Core\Resource\ResourceFactory;
 use TYPO3\CMS\Frontend\Page\CacheHashCalculator;
 use TYPO3\TestingFramework\Core\Functional\Framework\Frontend\InternalRequest;
 
@@ -213,6 +216,96 @@ final class ManagerControllerTest extends AbstractDownloadManagerTestCase
         self::assertMatchesRegularExpression('/dm-file-size[^>]*>\d+ B</', $body);
         self::assertStringContainsString('14.11.2023', $body);
         self::assertStringContainsString('About &lt;b&gt;alpha&lt;/b&gt;', $this->getBody('/list'));
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function pathsDataProvider(): array
+    {
+        return ['list' => ['/list'], 'search' => ['/search']];
+    }
+
+    #[DataProvider('pathsDataProvider')]
+    #[Test]
+    public function changedCollectionIsShownImmediately(string $path): void
+    {
+        self::assertStringContainsString('Static EN', $this->getBody($path));
+
+        $this->saveRecord('sys_file_collection', 1, ['title' => 'Changed title']);
+        self::assertStringContainsString('Changed title', $this->getBody($path));
+    }
+
+    #[DataProvider('pathsDataProvider')]
+    #[Test]
+    public function changedFilesAreShownImmediately(string $path): void
+    {
+        self::assertStringNotContainsString('new.txt', $this->getBody($path));
+
+        $folder = $this->get(ResourceFactory::class)->getFolderObjectFromCombinedIdentifier('1:/dm/sub/');
+        $file = $folder->createFile('new.txt');
+        self::assertStringContainsString('new.txt', $this->getBody($path));
+
+        $file->rename('renamed.txt');
+        self::assertStringContainsString('renamed.txt', $this->getBody($path));
+    }
+
+    #[Test]
+    public function changedFileTitleIsShownImmediately(): void
+    {
+        self::assertStringContainsString('Alpha Title', $this->getBody('/list'));
+        $metadataUid = (int)$this->getConnectionPool()->getConnectionForTable('sys_file_metadata')
+            ->select(['uid'], 'sys_file_metadata', ['file' => self::FILE_ALPHA])->fetchOne();
+
+        $this->saveRecord('sys_file_metadata', $metadataUid, ['title' => 'Changed title']);
+        self::assertStringContainsString('Changed title', $this->getBody('/list'));
+    }
+
+    /**
+     * @return array<string, array{string, string, int|null}>
+     */
+    public static function cacheLifetimeDataProvider(): array
+    {
+        return [
+            'top downloads' => ['/top', '', 3600],
+            'top downloads with own lifetime' => ['/top', '600', 600],
+            'top downloads without limit' => ['/top', '0', null],
+            'list' => ['/list', '', null],
+        ];
+    }
+
+    #[DataProvider('cacheLifetimeDataProvider')]
+    #[Test]
+    public function onlyTopDownloadsLimitCacheLifetime(string $path, string $setting, ?int $expected): void
+    {
+        if ($setting !== '') {
+            $this->writeSite('plugin.tx_reintdownloadmanager_dmtopdownloads.settings.topdcachelifetime = ' . $setting);
+        }
+        $this->getBody($path);
+
+        $expires = (int)$this->getConnectionPool()->getConnectionForTable('cache_pages')
+            ->executeQuery('SELECT MAX(expires) FROM cache_pages')->fetchOne();
+        if ($expected === null) {
+            self::assertGreaterThan(time() + 7200, $expires);
+        } else {
+            self::assertEqualsWithDelta(time() + $expected, $expires, 30);
+        }
+    }
+
+    /**
+     * saves a record like an editor in the backend
+     *
+     * @param array<string, string> $fields
+     */
+    private function saveRecord(string $table, int $uid, array $fields): void
+    {
+        $backendUser = $this->setUpBackendUser(1);
+        $GLOBALS['LANG'] = $this->get(LanguageServiceFactory::class)->createFromUserPreferences($backendUser);
+        $dataHandler = $this->get(DataHandler::class);
+        $dataHandler->start([$table => [$uid => $fields]], []);
+        $dataHandler->process_datamap();
+        self::assertSame([], $dataHandler->errorLog);
+        unset($GLOBALS['BE_USER'], $GLOBALS['LANG']);
     }
 
     /**

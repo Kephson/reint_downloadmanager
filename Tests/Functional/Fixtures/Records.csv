@@ -1,3 +1,6 @@
+"be_users"
+,"uid","pid","username","admin"
+,1,0,"admin",1
 "pages"
 ,"uid","pid","title","slug","doktype","sys_language_uid","l10n_parent"
 ,1,0,"Root","/",1,0,0

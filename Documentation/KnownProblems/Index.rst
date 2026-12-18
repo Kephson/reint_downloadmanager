@@ -19,20 +19,6 @@ I will fix the problems as soon as possible and send you feedback.
    "Admin Tools > Upgrade" there, before updating to TYPO3 14 and version 6.
 
 
-Changes are not visible on the website
---------------------------------------
-
-The cache of a page is not cleared automatically when a file collection is
-changed or a file is downloaded, see :ref:`admin-cache` for solutions.
-
-
-Single file collections are not translated
-------------------------------------------
-
-Only file collections of a selected folder or page are translated, see
-:ref:`user-translation`.
-
-
 EXT:fal_securedownload and TYPO3 14
 -----------------------------------
 
