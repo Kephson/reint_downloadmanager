@@ -101,7 +101,7 @@
 			</trans-unit>
 
 			<trans-unit id="fileNotFound">
-				<source>The file for download couldn't found.</source>
+				<source>The requested file could not be found.</source>
 			</trans-unit>
 
 			<trans-unit id="fileNoAccess">

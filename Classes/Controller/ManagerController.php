@@ -18,14 +18,13 @@ use RENOLIT\ReintDownloadmanager\Service\DownloadCounter;
 use RENOLIT\ReintDownloadmanager\Service\FileDeliveryService;
 use RENOLIT\ReintDownloadmanager\Service\TopDownloadsLoader;
 use TYPO3\CMS\Core\Http\PropagateResponseException;
-use TYPO3\CMS\Core\Messaging\FlashMessage;
-use TYPO3\CMS\Core\Messaging\FlashMessageService;
 use TYPO3\CMS\Core\Resource\Collection\AbstractFileCollection;
 use TYPO3\CMS\Core\Resource\Exception\FileDoesNotExistException;
 use TYPO3\CMS\Core\Resource\ResourceFactory;
 use TYPO3\CMS\Core\Type\ContextualFeedbackSeverity;
 use TYPO3\CMS\Extbase\Configuration\ConfigurationManagerInterface;
 use TYPO3\CMS\Extbase\Configuration\Exception\NoServerRequestGivenException;
+use TYPO3\CMS\Extbase\Http\ForwardResponse;
 use TYPO3\CMS\Extbase\Mvc\Controller\ActionController;
 use TYPO3\CMS\Extbase\Persistence\Exception\IllegalObjectTypeException;
 use TYPO3\CMS\Extbase\Utility\LocalizationUtility;
@@ -47,7 +46,6 @@ class ManagerController extends ActionController
 
     public function __construct(
         ResponseFactoryInterface $responseFactory,
-        private readonly FlashMessageService $flashMessageService,
         private readonly ResourceFactory $resourceFactory,
         private readonly CollectionLoader $collectionLoader,
         private readonly TopDownloadsLoader $topDownloadsLoader,
@@ -192,21 +190,21 @@ class ManagerController extends ActionController
         /* only allow files of the configured collections */
         $collectionUids = $this->collectionLoader->getConfiguredCollectionUids($this->settings);
         if (!$this->collectionLoader->isFileInCollections($collectionUids, $fileUid)) {
-            return $this->redirectWithFileNotFound();
+            return $this->showDownloadError('fileNotFound');
         }
 
         try {
             $file = $this->resourceFactory->getFileObject($fileUid);
         } catch (FileDoesNotExistException) {
-            return $this->redirectWithFileNotFound();
+            return $this->showDownloadError('fileNotFound');
         }
 
         /* check everything before the download is counted or delivered */
         if (!$this->fileDeliveryService->isAccessAllowed($file)) {
-            return $this->redirectWithFileNoAccess();
+            return $this->showDownloadError('fileNoAccess');
         }
         if (!$this->fileDeliveryService->isAvailable($file)) {
-            return $this->redirectWithFileNotFound();
+            return $this->showDownloadError('fileNotFound');
         }
 
         $this->downloadCounter->count($fileUid, $this->request);
@@ -331,57 +329,25 @@ class ManagerController extends ActionController
         return $collectionSearchStrings;
     }
 
-    protected function redirectWithFileNotFound(): ResponseInterface
-    {
-        $this->setFileNotFound();
-        return $this->redirect($this->getReturnAction());
-    }
-
-    protected function redirectWithFileNoAccess(): ResponseInterface
-    {
-        $this->setFileNoAccess();
-        return $this->redirect($this->getReturnAction());
-    }
-
     /**
-     * sets the FlashMessage for not found file
-     */
-    protected function setFileNotFound(): void
-    {
-        $errorFlashMessage = LocalizationUtility::translate('fileNotFound',
-            $this->request->getControllerExtensionKey());
-        $this->writeFlashMessage($errorFlashMessage);
-    }
-
-    /**
-     * sets the FlashMessage for not found file
-     */
-    protected function setFileNoAccess(): void
-    {
-        $errorFlashMessage = LocalizationUtility::translate('fileNoAccess',
-            $this->request->getControllerExtensionKey());
-        $this->writeFlashMessage($errorFlashMessage);
-    }
-
-    /**
-     * write the FlashMessages to flash message queue
+     * Shows the default view of the plugin with an error message.
      *
-     * @param string $errorFlashMessage
-     * @return void
-     * @throws
+     * No redirect on purpose: the views are cached, so a message shown after a redirect would be
+     * cached for all visitors. The download action is not cached, neither is the forwarded view.
+     *
+     * @param string $messageKey key in locallang.xlf
      */
-    protected function writeFlashMessage(string $errorFlashMessage): void
+    protected function showDownloadError(string $messageKey): ResponseInterface
     {
-        $errorFlashMessageObject = new FlashMessage(
-            $errorFlashMessage, '', ContextualFeedbackSeverity::ERROR
-        );
-        $flashMessageService = $this->flashMessageService;
-        $messageQueue = $flashMessageService->getMessageQueueByIdentifier();
-        $messageQueue->addMessage($errorFlashMessageObject);
+        $message = LocalizationUtility::translate($messageKey, $this->request->getControllerExtensionKey());
+        $this->addFlashMessage((string)$message, '', ContextualFeedbackSeverity::ERROR, false);
+
+        /* without arguments, "downloaduid" would lead to the download action again */
+        return (new ForwardResponse($this->getReturnAction()))->withArguments([]);
     }
 
     /**
-     * returns the action to redirect to after a failed download,
+     * returns the action to show after a failed download,
      * depending on the plugin (content element) the request belongs to
      *
      * @return string

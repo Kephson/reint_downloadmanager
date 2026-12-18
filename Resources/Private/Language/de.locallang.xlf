@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8" standalone="yes" ?>
 <xliff version="1.0">
-	<file source-language="en" datatype="plaintext" original="messages" date="2015-02-13T13:47:45Z"
+	<file source-language="en" target-language="de" datatype="plaintext" original="messages" date="2015-02-13T13:47:45Z"
 		  product-name="reint_downloadmanager">
 		<header/>
 		<body>
@@ -130,7 +130,7 @@
 			</trans-unit>
 
 			<trans-unit id="fileNotFound">
-				<source>The file for download couldn't found.</source>
+				<source>The requested file could not be found.</source>
 				<target state="translated">Die angeforderte Datei für einen Download wurde nicht gefunden.</target>
 			</trans-unit>
 
