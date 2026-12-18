@@ -16,6 +16,7 @@ use Doctrine\DBAL\Exception;
 use Psr\Http\Message\ResponseInterface;
 use RENOLIT\ReintDownloadmanager\Event\AfterDownloadCountedEvent;
 use RENOLIT\ReintDownloadmanager\Event\BeforeFileDownloadEvent;
+use RENOLIT\ReintDownloadmanager\Service\BotDetector;
 use RENOLIT\ReintDownloadmanager\Service\CollectionLoader;
 use RENOLIT\ReintDownloadmanager\Service\DownloadCounter;
 use RENOLIT\ReintDownloadmanager\Service\FileDeliveryService;
@@ -66,6 +67,7 @@ class ManagerController extends ActionController
         private readonly DownloadCounter $downloadCounter,
         private readonly FileDeliveryService $fileDeliveryService,
         private readonly ViewCache $viewCache,
+        private readonly BotDetector $botDetector,
     ) {}
 
     /**
@@ -167,7 +169,11 @@ class ManagerController extends ActionController
         );
 
         $this->assignToView([
-            'files' => $this->topDownloadsLoader->loadFiles($fileUids, $limit > 0 ? $limit : 10),
+            'files' => $this->topDownloadsLoader->loadFiles(
+                $fileUids,
+                $limit > 0 ? $limit : 10,
+                (int)($this->settings['topdperiod'] ?? 0)
+            ),
         ]);
 
         return $this->htmlResponse();
@@ -238,7 +244,9 @@ class ManagerController extends ActionController
                 : $this->showErrorMessage($event->getMessage());
         }
 
-        if ($event->isCounted() && $this->downloadCounter->count($fileUid, $this->request)) {
+        $isCounted = $event->isCounted()
+            && ((int)($this->settings['countbots'] ?? 0) === 1 || !$this->botDetector->isBot($this->request));
+        if ($isCounted && $this->downloadCounter->count($fileUid, $this->request)) {
             $this->eventDispatcher->dispatch(new AfterDownloadCountedEvent($file, $this->request));
         }
 

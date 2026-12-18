@@ -200,6 +200,35 @@ final class ManagerControllerTest extends AbstractDownloadManagerTestCase
     }
 
     #[Test]
+    public function topDownloadsOfPeriodOnlyConsiderRecentDownloads(): void
+    {
+        $connection = $this->getConnectionPool()->getConnectionForTable(self::COUNTER_TABLE);
+        $connection->insert(self::COUNTER_TABLE, ['pid' => 0, 'sys_file_uid' => self::FILE_FOLDER_BETA, 'downloads' => 99]);
+        $connection->update('tt_content', ['pi_flexform' => str_replace(
+            '<field index="settings.topdnum">',
+            '<field index="settings.topdperiod"><value index="vDEF">7</value></field><field index="settings.topdnum">',
+            (string)$connection->select(['pi_flexform'], 'tt_content', ['uid' => 2])->fetchOne()
+        )], ['uid' => 2]);
+
+        $this->request($this->getDownloadLink('/list', self::FILE_ALPHA));
+        self::assertSame([self::FILE_ALPHA], array_keys($this->getDownloadLinks('/top')));
+    }
+
+    #[Test]
+    public function botsAreOnlyCountedIfConfigured(): void
+    {
+        $userAgent = 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)';
+        $response = $this->request($this->getDownloadLink('/list', self::FILE_ALPHA), [], $userAgent);
+        self::assertTrue($response->hasHeader('Content-Disposition'));
+        self::assertFalse($response->hasHeader('Set-Cookie'));
+        self::assertSame([], $this->getCounters());
+
+        $this->writeSite('plugin.tx_reintdownloadmanager_dmlist.settings.countbots = 1');
+        $this->request($this->getDownloadLink('/list', self::FILE_ALPHA), [], $userAgent);
+        self::assertSame([self::FILE_ALPHA => 1], $this->getCounters());
+    }
+
+    #[Test]
     public function additionalFileInformationIsOptional(): void
     {
         self::assertStringNotContainsString('dm-file-', $this->getBody('/list'));
@@ -497,10 +526,12 @@ final class ManagerControllerTest extends AbstractDownloadManagerTestCase
     /**
      * @param array<string, string> $cookies
      */
-    private function request(string $path, array $cookies = []): ResponseInterface
+    private function request(string $path, array $cookies = [], string $userAgent = ''): ResponseInterface
     {
         return $this->executeFrontendSubRequest(
-            (new InternalRequest('https://website.local' . $path))->withCookieParams($cookies)
+            (new InternalRequest('https://website.local' . $path))
+                ->withCookieParams($cookies)
+                ->withHeader('User-Agent', $userAgent)
         );
     }
 }

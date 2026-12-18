@@ -29,35 +29,39 @@ final readonly class TopDownloadsLoader
         private ConnectionPool $connectionPool,
         private DownloadRepository $downloadRepository,
         private ResourceFactory $resourceFactory,
+        private DailyDownloads $dailyDownloads,
     ) {}
 
     /**
      * @param int[] $fileUids only consider these files
+     * @param int $days only count the downloads of the last days, 0 for all downloads
      * @return array<int, File> files by rank, starting with 1
      * @throws Exception
      */
-    public function loadFiles(array $fileUids, int $limit): array
+    public function loadFiles(array $fileUids, int $limit, int $days = 0): array
     {
         if ($fileUids === []) {
             return [];
         }
-        $downloads = $this->downloadRepository->findTopDownloadList($fileUids, $limit)->toArray();
+        $topFileUids = $days > 0
+            ? $this->dailyDownloads->findTopFileUids($fileUids, $limit, $days, $this->downloadRepository->getStoragePageIds())
+            : array_map(
+                static fn(Download $download): int => $download->getSysFileUid(),
+                $this->downloadRepository->findTopDownloadList($fileUids, $limit)->toArray()
+            );
         /* load all sys_file records of the list with one query instead of one per file */
-        $fileRows = $this->getFileRows(array_map(
-            static fn(Download $download): int => $download->getSysFileUid(),
-            $downloads
-        ));
+        $fileRows = $this->getFileRows($topFileUids);
 
         $files = [];
-        foreach ($downloads as $download) {
+        foreach ($topFileUids as $fileUid) {
             /* skip counter records of deleted files, they are removed by the event listener
              * RemoveDownloadCounterOfDeletedFile or the command reintdownloadmanager:cleanup */
-            $fileRow = $fileRows[$download->getSysFileUid()] ?? null;
+            $fileRow = $fileRows[$fileUid] ?? null;
             if ($fileRow === null) {
                 continue;
             }
             try {
-                $file = $this->resourceFactory->getFileObject($download->getSysFileUid(), $fileRow);
+                $file = $this->resourceFactory->getFileObject($fileUid, $fileRow);
             } catch (\RuntimeException) {
                 continue;
             }

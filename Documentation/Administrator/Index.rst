@@ -84,9 +84,14 @@ Upgrade from 5.x (TYPO3 13.4) to 6.x (TYPO3 14.3)
 Changes in version 6.2
 ^^^^^^^^^^^^^^^^^^^^^^
 
-*  File collections have a new field "Order of the files". **Update the database
-   schema** directly after the update, see step 4 above. The downloads are not
-   shown without this field.
+*  **Update the database schema** directly after the update, see step 4 above.
+   Without the new field and the new table, the lists are not shown and downloads
+   are not possible.
+*  File collections have a new field "Order of the files".
+*  Downloads of bots are not counted anymore. This can be changed with
+   :confval:`settings.countbots <constant-countbots>`.
+*  Downloads are also counted per day, for the top downloads of a period. Existing
+   downloads are only part of the total number.
 *  Give editors access to the new field, see :ref:`admin-permissions`.
 
 
@@ -130,6 +135,14 @@ also be run regularly with the scheduler task "Execute console commands":
 
    vendor/bin/typo3 reintdownloadmanager:cleanup
 
+The downloads per day are kept without limit, one small record for each file and
+day with downloads. Remove old ones with the option ``--keep-days``. The total
+numbers are not changed:
+
+.. code-block:: bash
+
+   vendor/bin/typo3 reintdownloadmanager:cleanup --keep-days=365
+
 
 .. _admin-cache:
 
@@ -154,7 +167,7 @@ cache if it finds changes.
 *Start and end dates of file collections:* the cache expires at the next start or
 end date, so file collections are shown and hidden in time.
 
-Downloads are never cached and always counted.
+Downloads are never cached, so each download is counted.
 
 
 .. _admin-privacy:
@@ -168,8 +181,9 @@ the frontend session, to count each file only once. TYPO3 sets the session cooki
 a download do not set this cookie. Please check if you have to mention it in your
 privacy policy.
 
-The counters only contain the file and the number of downloads, no data about
-visitors.
+The counters only contain the file and the number of downloads, in total and per
+day, no data about visitors. The user agent is checked to recognize bots, but not
+stored.
 
 
 .. _admin-file-types:

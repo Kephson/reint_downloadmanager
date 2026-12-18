@@ -17,6 +17,7 @@ use RENOLIT\ReintDownloadmanager\Service\DownloadCleanupService;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
+use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
@@ -36,13 +37,34 @@ final class CleanupDownloadsCommand extends Command
         parent::__construct();
     }
 
+    protected function configure(): void
+    {
+        $this->addOption(
+            'keep-days',
+            null,
+            InputOption::VALUE_REQUIRED,
+            'Also remove the downloads per day which are older than this number of days, the total numbers are kept'
+        );
+    }
+
     /**
      * @throws Exception
      */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
+        $io = new SymfonyStyle($input, $output);
+        $keepDays = $input->getOption('keep-days');
+        if ($keepDays !== null && (!ctype_digit((string)$keepDays) || (int)$keepDays === 0)) {
+            $io->error('The option "keep-days" has to be a number greater than 0.');
+            return Command::INVALID;
+        }
+
         $removed = $this->downloadCleanupService->removeOrphanedEntries();
-        (new SymfonyStyle($input, $output))->success(sprintf('Removed %d download counter record(s).', $removed));
+        $io->success(sprintf('Removed %d download counter record(s).', $removed));
+        if ($keepDays !== null) {
+            $removed = $this->downloadCleanupService->removeDailyDownloadsOlderThan((int)$keepDays);
+            $io->success(sprintf('Removed %d old record(s) of downloads per day.', $removed));
+        }
 
         return Command::SUCCESS;
     }

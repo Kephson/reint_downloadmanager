@@ -48,6 +48,34 @@
 				<source>Shows all file collections which are stored there, also the ones with the files of a folder or category.</source>
 				<target state="translated">Zeigt alle Dateisammlungen, die dort gespeichert sind, auch solche mit den Dateien eines Ordners oder einer Kategorie.</target>
 			</trans-unit>
+			<trans-unit id="topdperiod">
+				<source>Period</source>
+				<target state="translated">Zeitraum</target>
+			</trans-unit>
+			<trans-unit id="topdperiod.hint">
+				<source>Downloads per day are counted since version 6.2 of the extension.</source>
+				<target state="translated">Downloads pro Tag werden seit Version 6.2 der Erweiterung gezählt.</target>
+			</trans-unit>
+			<trans-unit id="topdperiod.0">
+				<source>All downloads</source>
+				<target state="translated">Alle Downloads</target>
+			</trans-unit>
+			<trans-unit id="topdperiod.7">
+				<source>Last 7 days</source>
+				<target state="translated">Letzte 7 Tage</target>
+			</trans-unit>
+			<trans-unit id="topdperiod.30">
+				<source>Last 30 days</source>
+				<target state="translated">Letzte 30 Tage</target>
+			</trans-unit>
+			<trans-unit id="topdperiod.90">
+				<source>Last 90 days</source>
+				<target state="translated">Letzte 90 Tage</target>
+			</trans-unit>
+			<trans-unit id="topdperiod.365">
+				<source>Last 365 days</source>
+				<target state="translated">Letzte 365 Tage</target>
+			</trans-unit>
 			<trans-unit id="topdnum">
 				<source>Number of items to display (default: 10)</source>
 				<target state="translated">Anzahl der angezeigten Einträge (Standard: 10)</target>

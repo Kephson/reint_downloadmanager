@@ -26,6 +26,10 @@ settings:
     default: 3600
     type: int
     category: downloadManager
+  plugin.tx_reintdownloadmanager.settings.countbots:
+    default: false
+    type: bool
+    category: downloadManager
   plugin.tx_reintdownloadmanager.persistence.storagePid:
     default: 0
     type: page

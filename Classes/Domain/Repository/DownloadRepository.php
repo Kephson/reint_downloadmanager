@@ -78,6 +78,16 @@ class DownloadRepository extends Repository
     }
 
     /**
+     * pages where the counter records are stored
+     *
+     * @return int[]
+     */
+    public function getStoragePageIds(): array
+    {
+        return array_map(intval(...), $this->createQuery()->getQuerySettings()->getStoragePageIds());
+    }
+
+    /**
      * find the top ten downloads ordered by the counter,
      * the records are searched in the storage pid of the plugin, where they are also created
      *

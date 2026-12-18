@@ -34,6 +34,8 @@ plugin.tx_reintdownloadmanager {
     fileinfo = {$plugin.tx_reintdownloadmanager.settings.fileinfo}
     # maximum cache lifetime of pages with top downloads in seconds
     topdcachelifetime = {$plugin.tx_reintdownloadmanager.settings.topdcachelifetime}
+    # count downloads of bots, e.g. search engines
+    countbots = {$plugin.tx_reintdownloadmanager.settings.countbots}
   }
 
   # an empty selection in the content element uses the value of "settings.fileinfo"

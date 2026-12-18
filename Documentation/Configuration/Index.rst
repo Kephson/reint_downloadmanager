@@ -182,6 +182,15 @@ The names are the same for both. All of them start with
    cache lifetime of all pages with this content element. With ``0`` there is no
    limit, and the ranking only changes when the cache is cleared.
 
+.. confval:: settings.countbots
+   :name: constant-countbots
+   :type: boolean
+   :default: 0
+
+   Also count downloads of bots, e.g. search engines, and scripts like ``curl``.
+   They are recognized by their user agent, so bots which pretend to be a browser
+   are always counted. Bots can download files in any case.
+
 
 .. _configuration-single-element:
 

@@ -115,6 +115,10 @@ Select the folders with the file collections. Only files of these file
 collections are shown, and the list is empty without a folder. You can also set
 the number of files (default: 10) and a title.
 
+With the field "Period" you can show the top downloads of the last 7, 30, 90 or
+365 days instead of all downloads. Downloads per day are counted since version
+6.2 of the extension, so the list may be short after the update.
+
 .. figure:: ../Images/User/settings_top_downloads.png
    :width: 700px
    :alt: Settings of the top downloads
@@ -176,7 +180,8 @@ How downloads are counted
 -------------------------
 
 Each file is counted once per visit, even if a visitor downloads it several
-times. Administrators find the counters in the module "Records" as "Downloads",
+times. Downloads of bots, e.g. search engines, are not counted by default.
+Administrators find the counters in the module "Records" as "Downloads",
 by default on the top level of the page tree. They cannot be changed there. If a
 counter is hidden, the file is not shown in the top downloads, but it is still
 counted.

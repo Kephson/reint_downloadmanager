@@ -24,5 +24,7 @@ plugin.tx_reintdownloadmanager {
     fileinfo =
     # cat=plugin.tx_reintdownloadmanager//a; type=int+; label=Top downloads: maximum cache lifetime of the page in seconds, 0 for no limit
     topdcachelifetime = 3600
+    # cat=plugin.tx_reintdownloadmanager//a; type=boolean; label=Count downloads of bots, e.g. search engines
+    countbots = 0
   }
 }

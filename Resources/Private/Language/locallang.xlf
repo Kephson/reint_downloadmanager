@@ -37,6 +37,27 @@
 			<trans-unit id="dfolder.hint">
 				<source>Shows all file collections which are stored there, also the ones with the files of a folder or category.</source>
 			</trans-unit>
+			<trans-unit id="topdperiod">
+				<source>Period</source>
+			</trans-unit>
+			<trans-unit id="topdperiod.hint">
+				<source>Downloads per day are counted since version 6.2 of the extension.</source>
+			</trans-unit>
+			<trans-unit id="topdperiod.0">
+				<source>All downloads</source>
+			</trans-unit>
+			<trans-unit id="topdperiod.7">
+				<source>Last 7 days</source>
+			</trans-unit>
+			<trans-unit id="topdperiod.30">
+				<source>Last 30 days</source>
+			</trans-unit>
+			<trans-unit id="topdperiod.90">
+				<source>Last 90 days</source>
+			</trans-unit>
+			<trans-unit id="topdperiod.365">
+				<source>Last 365 days</source>
+			</trans-unit>
 			<trans-unit id="topdnum">
 				<source>Number of items to display (default: 10)</source>
 			</trans-unit>

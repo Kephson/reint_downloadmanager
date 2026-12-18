@@ -11,6 +11,10 @@
         <dd>{f:if(condition: settings.topdtitle, then: settings.topdtitle, else: '{f:translate(key: \'{ll}preview.default\')}')}</dd>
         <dt><f:translate key="{ll}preview.topdnum" /></dt>
         <dd>{f:if(condition: settings.topdnum, then: settings.topdnum, else: '10')}</dd>
+        <f:if condition="{settings.topdperiod}">
+            <dt><f:translate key="LLL:EXT:reint_downloadmanager/Resources/Private/Language/locallang.xlf:topdperiod" /></dt>
+            <dd><f:translate key="LLL:EXT:reint_downloadmanager/Resources/Private/Language/locallang.xlf:topdperiod.{settings.topdperiod}" default="{settings.topdperiod}" /></dd>
+        </f:if>
     </dl>
 </f:if>
 

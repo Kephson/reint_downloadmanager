@@ -17,7 +17,7 @@ use TYPO3\CMS\Core\Database\Connection;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 
 /**
- * Removes download counter records whose sys_file record does not exist anymore.
+ * Removes download counter records whose sys_file record does not exist anymore, and old daily downloads.
  */
 final readonly class DownloadCleanupService
 {
@@ -25,6 +25,7 @@ final readonly class DownloadCleanupService
 
     public function __construct(
         private ConnectionPool $connectionPool,
+        private DailyDownloads $dailyDownloads,
     ) {}
 
     /**
@@ -51,13 +52,17 @@ final readonly class DownloadCleanupService
             ->executeQuery()
             ->fetchFirstColumn();
 
-        return $this->deleteByUids(array_map(intval(...), $orphanedUids));
+        $removed = $this->deleteByUids(array_map(intval(...), $orphanedUids));
+        $this->dailyDownloads->removeOrphanedDays();
+
+        return $removed;
     }
 
     /**
      * removes the counter records of one file, e.g. after the file was deleted
      *
      * @return int number of removed records
+     * @throws Exception
      */
     public function removeEntriesForFile(int $fileUid): int
     {
@@ -65,11 +70,27 @@ final readonly class DownloadCleanupService
             return 0;
         }
 
-        return $this->connectionPool->getConnectionForTable(self::TABLE)->delete(
+        $removed = $this->connectionPool->getConnectionForTable(self::TABLE)->delete(
             self::TABLE,
             ['sys_file_uid' => $fileUid],
             [Connection::PARAM_INT]
         );
+        if ($removed > 0) {
+            $this->dailyDownloads->removeOrphanedDays();
+        }
+
+        return $removed;
+    }
+
+    /**
+     * removes the downloads per day, the total numbers are kept
+     *
+     * @param int $days number of days to keep, including today
+     * @return int number of removed records
+     */
+    public function removeDailyDownloadsOlderThan(int $days): int
+    {
+        return $this->dailyDownloads->removeOlderThan($days);
     }
 
     /**

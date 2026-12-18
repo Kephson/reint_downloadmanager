@@ -43,6 +43,12 @@
 			<trans-unit id="settings.description.plugin.tx_reintdownloadmanager.settings.topdcachelifetime">
 				<source>Maximum cache lifetime of the pages in seconds, 0 for no limit.</source>
 			</trans-unit>
+			<trans-unit id="settings.plugin.tx_reintdownloadmanager.settings.countbots">
+				<source>Count downloads of bots</source>
+			</trans-unit>
+			<trans-unit id="settings.description.plugin.tx_reintdownloadmanager.settings.countbots">
+				<source>Bots are recognized by their user agent, e.g. search engines.</source>
+			</trans-unit>
 			<trans-unit id="settings.plugin.tx_reintdownloadmanager.persistence.storagePid">
 				<source>Page for the download counters</source>
 			</trans-unit>

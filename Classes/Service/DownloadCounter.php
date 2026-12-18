@@ -33,6 +33,7 @@ final readonly class DownloadCounter
     public function __construct(
         private DownloadRepository $downloadRepository,
         private PersistenceManagerInterface $persistenceManager,
+        private DailyDownloads $dailyDownloads,
     ) {}
 
     /**
@@ -84,6 +85,7 @@ final readonly class DownloadCounter
         /* find the record via Extbase (storage pid), but increment it atomically */
         $download = $this->downloadRepository->getOneBySysFileUid($fileUid);
         if ($download !== null && $this->downloadRepository->incrementDownloads((int)$download->getUid())) {
+            $this->dailyDownloads->count((int)$download->getUid());
             return;
         }
 
@@ -93,5 +95,6 @@ final readonly class DownloadCounter
         $this->downloadRepository->add($download);
         /* persist now, because the file response is propagated directly */
         $this->persistenceManager->persistAll();
+        $this->dailyDownloads->count((int)$download->getUid());
     }
 }

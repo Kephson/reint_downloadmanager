@@ -12,7 +12,6 @@ declare(strict_types=1);
 
 namespace RENOLIT\ReintDownloadmanager\Service;
 
-use Collator;
 use TYPO3\CMS\Core\Resource\Collection\AbstractFileCollection;
 use TYPO3\CMS\Core\Resource\FileInterface;
 
@@ -35,9 +34,9 @@ final readonly class FileSorter
             return;
         }
 
-        $collator = new Collator($locale);
+        $collator = new \Collator($locale);
         /* "File 2" before "File 10" */
-        $collator->setAttribute(Collator::NUMERIC_COLLATION, Collator::ON);
+        $collator->setAttribute(\Collator::NUMERIC_COLLATION, \Collator::ON);
         $compareTitles = fn(FileInterface $a, FileInterface $b): int
             => (int)$collator->compare($this->getTitle($a), $this->getTitle($b));
 

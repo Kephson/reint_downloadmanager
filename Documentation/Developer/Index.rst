@@ -165,6 +165,8 @@ views are cached, the action ``download`` is not. The work is done by services i
 - ``FileSorter``: sorts the files of a file collection
 - ``FileDeliveryService``: checks the access to a file and creates the response
 - ``DownloadCounter``: counts each file once per session of a visitor
+- ``DailyDownloads``: stores and reads the downloads per day
+- ``BotDetector``: recognizes bots by their user agent
 - ``TopDownloadsLoader``: loads the files with the most downloads
 - ``DownloadCleanupService``: removes counters of deleted files
 - ``ViewCache``: keeps the cached pages up to date, see :ref:`admin-cache`
@@ -187,7 +189,8 @@ A download works like this:
 If a check fails, the view is shown again with an error message.
 
 The counters are stored in the table
-``tx_reintdownloadmanager_domain_model_download``, one record per file.
+``tx_reintdownloadmanager_domain_model_download``, one record per file, and the
+downloads per day in ``tx_reintdownloadmanager_download_day``.
 
 
 .. _developer-events:
@@ -215,11 +218,13 @@ Your own extension can react to downloads with two events in the namespace
    :name: event-after-download-counted
 
    Dispatched after the counter was increased, before the file is delivered. It is
-   not dispatched if the visitor already downloaded the file in the same session.
+   not dispatched for bots, and if the visitor already downloaded the file in the
+   same session.
 
    - ``getFile()``, ``getRequest()``: the file and the request
 
-Example: do not count bots, and allow some files only for logged in users:
+Example: do not count downloads of logged in backend users, and allow some files
+only for logged in frontend users:
 
 .. code-block:: php
    :caption: EXT:my_extension/Classes/EventListener/CheckDownload.php
@@ -243,8 +248,7 @@ Example: do not count bots, and allow some files only for logged in users:
 
        public function __invoke(BeforeFileDownloadEvent $event): void
        {
-           $userAgent = $event->getRequest()->getHeaderLine('User-Agent');
-           if (preg_match('/bot|crawler|spider/i', $userAgent) === 1) {
+           if ($this->context->getPropertyFromAspect('backend.user', 'isLoggedIn')) {
                $event->preventCounting();
            }
 
