@@ -8,7 +8,7 @@
 
 <f:section name="main">
 
-	<f:flashMessages/>
+	<f:render partial="FlashMessages" />
 
     <div class="row">
         <div class="col-12">
@@ -18,7 +18,7 @@
                     <ul class="list-group">
                         <f:for each="{files}" as="record" key="num">
                             <li class="list-group-item">
-                                <span class="badge bg-secondary">{num}</span>&nbsp;<f:render partial="FileLink" arguments="{file: record, fileinfo: config.fileinfo, newTab: config.opensfile}" />
+                                <span class="badge text-bg-secondary">{num}</span>&nbsp;<f:render partial="FileLink" arguments="{file: record, fileinfo: config.fileinfo, newTab: config.opensfile}" />
                             </li>
                         </f:for>
                     </ul>

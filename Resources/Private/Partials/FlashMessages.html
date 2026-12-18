@@ -1,0 +1,14 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers"
+      data-namespace-typo3-fluid="true">
+<f:comment>
+    Download errors as Bootstrap alerts, the default markup of TYPO3 is a list and has no Bootstrap heading
+</f:comment>
+<f:flashMessages as="flashMessages">
+    <f:for each="{flashMessages}" as="flashMessage">
+        <div class="alert alert-{flashMessage.severity.cssClass}" role="alert">
+            <f:if condition="{flashMessage.title}"><h4 class="alert-heading">{flashMessage.title}</h4></f:if>
+            <p class="mb-0">{flashMessage.message}</p>
+        </div>
+    </f:for>
+</f:flashMessages>
+</html>

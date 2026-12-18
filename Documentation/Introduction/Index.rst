@@ -29,7 +29,8 @@ The download manager can handle multiple files and multiple file collections and
 
 The extension is compatible with `EXT:fal_securedownload <https://extensions.typo3.org/extension/fal_securedownload>`_ and file access could be defined via fe_user groups.
 
-The basic templates of the views are build for the `frontend toolkit Bootstrap 5 <https://getbootstrap.com>`_;
+The templates of the views are based on the `frontend toolkit Bootstrap 5.3 <https://getbootstrap.com/docs/5.3/>`_,
+which is not part of the extension and has to be included in your site (see :ref:`developer-bootstrap`);
 you can use the extension for example with `EXT:bootstrap_package <https://extensions.typo3.org/extension/bootstrap_package>`_.
 
 

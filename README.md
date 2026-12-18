@@ -40,6 +40,9 @@ Download and install the [extension][3] with the extension manager module.
 
 Just install the extension, include the TypoScript constants and setup and you are done.
 
+The frontend templates are based on [Bootstrap 5.3](https://getbootstrap.com/docs/5.3/), which has to be provided by
+your site. See the developer chapter of the documentation for details and for changing the templates.
+
 ### 2.3 Changes to file collections
 
 The extension makes **all** file collections (`sys_file_collection`) of the

@@ -9,7 +9,7 @@
 
 <f:section name="main">
 
-	<f:flashMessages/>
+	<f:render partial="FlashMessages" />
 
     <div class="row">
         <div class="col-12">
@@ -19,11 +19,11 @@
                     <f:for each="{fileCollections}" as="collection" iteration="i">
                         <div class="accordion-item">
                             <h2 class="accordion-header" id="heading-{contentUid}-{collection.uid}">
-                                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-{contentUid}-{collection.uid}" aria-expanded="{f:if(condition:'{i.isFirst}',then:'true',else:'false')}" aria-controls="collapse-{contentUid}-{collection.uid}">
+                                <button class="accordion-button{f:if(condition:'{i.isFirst}',else:' collapsed')}" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-{contentUid}-{collection.uid}" aria-expanded="{f:if(condition:'{i.isFirst}',then:'true',else:'false')}" aria-controls="collapse-{contentUid}-{collection.uid}">
                                     {collection.title}
                                 </button>
                             </h2>
-                            <div id="collapse-{contentUid}-{collection.uid}" class="accordion-collapse collapse{f:if(condition:'{i.isFirst}',then:' show')}" aria-labelledby="heading-{contentUid}-{collection.uid}" data-bs-parent="#accordion-{contentUid}">
+                            <div id="collapse-{contentUid}-{collection.uid}" class="accordion-collapse collapse{f:if(condition:'{i.isFirst}',then:' show')}" data-bs-parent="#accordion-{contentUid}">
                                 <div class="accordion-body">
                                     <f:if condition="{collection.description}"><f:format.html>{collection.description}</f:format.html></f:if>
                                     <ul class="collection-{collection.uid}-content">

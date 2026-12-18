@@ -9,19 +9,19 @@
 <f:section name="main">
 	<f:if condition="{config.includedefaultjs}"><f:asset.script identifier="dmJs" src="EXT:reint_downloadmanager/Resources/Public/JavaScript/dmjs.js" /></f:if>
 
-	<f:flashMessages/>
+	<f:render partial="FlashMessages" />
 
     <div class="row">
         <div class="col-12">
 
             <f:if condition="{fileCollections}">
                 <f:then>
-                    <form autocomplete="off" class="ui-filterable" role="search">
+                    <form autocomplete="off" role="search">
                         <label for="searchFileField-{contentUid}" class="visually-hidden"><f:translate key="searchlabel" /></label>
                         <input type="search" data-type="search" aria-controls="filterList-{contentUid}" class="form-control dmSearchFileField" data-searchid="filterList-{contentUid}" id="searchFileField-{contentUid}" placeholder="{f:if(condition:'{config.searchplaceholder}',then:'{config.searchplaceholder}',else:'{f:translate(key:\'searchplaceholder\')}')}" />
                     </form>
                     <div id="searchStatus-{contentUid}" class="dm-search-status" role="status" data-none="{f:translate(key: 'searchresult.none')}" data-one="{f:translate(key: 'searchresult.one')}" data-many="{f:translate(key: 'searchresult.many')}"></div>
-                    <div id="filterList-{contentUid}" class="list-group">
+                    <div id="filterList-{contentUid}">
                         <f:for each="{fileCollections}" as="collection" key="i">
                             <ul id="filterGroup-{contentUid}-{i}" class="list-group mt-2 mb-2">
                                 <li data-filtertext="{collection.title} {collectionSearchStrings.{i}}" class="list-item list-group-item d-none">{collection.title}</li>
