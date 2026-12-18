@@ -6,6 +6,7 @@ Following versions are supported with security updates:
 
 | Version | TYPO3 | Supported          |
 |---------|-------|--------------------|
+| 6.2.x   | 14.3  | :white_check_mark: |
 | 6.1.x   | 14.3  | :white_check_mark: |
 | 6.0.x   | 14.3  | :white_check_mark: |
 | 5.0.x   | 13.4  | :white_check_mark: |

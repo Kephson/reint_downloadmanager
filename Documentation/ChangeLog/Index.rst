@@ -5,7 +5,7 @@
 ChangeLog
 =========
 
-- **18.12.2026** -> 6.1.1
+- **18.12.2026** -> 6.2.0
 
   - added a site set, the options can be changed in the settings of the site, see
     :ref:`configuration-site-set`. The static template still works

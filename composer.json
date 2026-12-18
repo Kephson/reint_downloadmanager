@@ -70,7 +70,7 @@
 				"providesPackages": {}
 			},
 			"extension-key": "reint_downloadmanager",
-			"version": "6.1.1",
+			"version": "6.2.0",
 			"web-dir": ".Build/web"
 		}
 	},
