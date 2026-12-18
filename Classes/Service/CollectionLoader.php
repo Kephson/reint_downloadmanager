@@ -31,15 +31,15 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
 /**
  * Finds and loads the file collections which are configured in a content element.
  */
-final class CollectionLoader
+final readonly class CollectionLoader
 {
     private const TABLE = 'sys_file_collection';
 
     public function __construct(
-        private readonly ConnectionPool $connectionPool,
-        private readonly Context $context,
-        private readonly FileCollectionRepository $fileCollectionRepository,
-        private readonly PageRepository $pageRepository,
+        private ConnectionPool $connectionPool,
+        private Context $context,
+        private FileCollectionRepository $fileCollectionRepository,
+        private PageRepository $pageRepository,
     ) {}
 
     /**

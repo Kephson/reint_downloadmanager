@@ -19,12 +19,12 @@ use TYPO3\CMS\Core\Database\ConnectionPool;
 /**
  * Removes download counter records whose sys_file record does not exist anymore.
  */
-final class DownloadCleanupService
+final readonly class DownloadCleanupService
 {
     private const TABLE = 'tx_reintdownloadmanager_domain_model_download';
 
     public function __construct(
-        private readonly ConnectionPool $connectionPool,
+        private ConnectionPool $connectionPool,
     ) {}
 
     /**
@@ -51,7 +51,7 @@ final class DownloadCleanupService
             ->executeQuery()
             ->fetchFirstColumn();
 
-        return $this->deleteByUids(array_map('intval', $orphanedUids));
+        return $this->deleteByUids(array_map(intval(...), $orphanedUids));
     }
 
     /**

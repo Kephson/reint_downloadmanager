@@ -3,9 +3,7 @@
 declare(strict_types=1);
 
 use Rector\Config\RectorConfig;
-use Rector\PostRector\Rector\NameImportingPostRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\AddVoidReturnTypeWhereNoReturnRector;
-use Rector\ValueObject\PhpVersion;
 use Ssch\TYPO3Rector\CodeQuality\General\ExtEmConfRector;
 use Ssch\TYPO3Rector\Configuration\Typo3Option;
 use Ssch\TYPO3Rector\Notifications\Christmas2026;
@@ -20,9 +18,8 @@ return RectorConfig::configure()
         __DIR__ . '/ext_emconf.php',
         __DIR__ . '/ext_localconf.php',
     ])
-    // uncomment to reach your current PHP version
-    // ->withPhpSets()
-    ->withPhpVersion(PhpVersion::PHP_82)
+    // uses the lowest PHP version of composer.json
+    ->withPhpSets()
     ->withSets([
         Typo3SetList::CODE_QUALITY,
         Typo3SetList::GENERAL,
@@ -38,13 +35,8 @@ return RectorConfig::configure()
         ExtEmConfRector::TYPO3_VERSION_CONSTRAINT => '14.3.0-14.3.99',
         ExtEmConfRector::ADDITIONAL_VALUES_TO_BE_REMOVED => [],
     ])
-    // If you use withImportNames(), you should consider excluding some TYPO3 files.
     ->withSkip([
-        // @see https://github.com/sabbelasichon/typo3-rector/issues/2536
-        __DIR__ . '/**/Configuration/ExtensionBuilder/*',
         // donation notice, which aborts every run with exit code 1, skipped as described there
         Christmas2026::class,
-        NameImportingPostRector::class => [
-            'ClassAliasMap.php',
-        ],
-    ])->withImportNames(importShortClasses: false);
+    ])
+    ->withImportNames(importShortClasses: false);

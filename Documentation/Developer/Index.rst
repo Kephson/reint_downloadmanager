@@ -174,3 +174,20 @@ The code follows the `TYPO3 coding standards
 
 GitHub runs all checks for pull requests and for each push to the branches
 ``main`` and ``dev``, the tests with PHP 8.2 to 8.5.
+
+
+.. _developer-release:
+
+Release
+-------
+
+#. Add an entry for the new version at the top of the ChangeLog and, for a new
+   minor or major version, a row in :file:`SECURITY.md`.
+#. Set the version in all other files. The command also reports missing entries:
+
+   .. code-block:: bash
+
+      composer set:version 6.1.0
+
+#. Commit the changes and push a tag with the same version, e.g. ``6.1.0``.
+   GitHub compares the tag with all files and uploads the extension to the TER.

@@ -21,10 +21,10 @@ use TYPO3\CMS\Core\Resource\File;
  * Removes the download counter of a file as soon as it is deleted via FAL.
  */
 #[AsEventListener(identifier: 'reint-downloadmanager/remove-download-counter-of-deleted-file')]
-final class RemoveDownloadCounterOfDeletedFile
+final readonly class RemoveDownloadCounterOfDeletedFile
 {
     public function __construct(
-        private readonly DownloadCleanupService $downloadCleanupService,
+        private DownloadCleanupService $downloadCleanupService,
     ) {}
 
     public function __invoke(AfterFileDeletedEvent $event): void

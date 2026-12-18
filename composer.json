@@ -93,6 +93,7 @@
 		"check:xml": "@php Build/Scripts/lint-xml.php",
 		"check:yaml": "yaml-lint Configuration .github/workflows",
 		"fix:cs": "php-cs-fixer fix --config Build/php-cs-fixer/config.php",
+		"set:version": "@php Build/Scripts/set-version.php",
 		"test": [
 			"@test:unit",
 			"@test:functional"

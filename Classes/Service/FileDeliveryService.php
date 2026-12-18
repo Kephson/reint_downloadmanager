@@ -27,7 +27,7 @@ use TYPO3\CMS\Frontend\Authentication\FrontendUserAuthentication;
 /**
  * Checks if a file may be delivered and creates the download response.
  */
-final class FileDeliveryService
+final readonly class FileDeliveryService
 {
     /**
      * file extensions which are never delivered, additionally to the TYPO3 file deny pattern
@@ -63,7 +63,7 @@ final class FileDeliveryService
     ];
 
     public function __construct(
-        private readonly FileNameValidator $fileNameValidator,
+        private FileNameValidator $fileNameValidator,
     ) {}
 
     /**

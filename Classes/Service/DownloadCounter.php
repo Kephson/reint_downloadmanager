@@ -23,7 +23,7 @@ use TYPO3\CMS\Frontend\Authentication\FrontendUserAuthentication;
 /**
  * Counts the downloads of files, every file only once per frontend user session.
  */
-final class DownloadCounter
+final readonly class DownloadCounter
 {
     /**
      * key for the downloaded files in the frontend user session
@@ -31,8 +31,8 @@ final class DownloadCounter
     private const SESSION_KEY = 'reint_downloadmanager';
 
     public function __construct(
-        private readonly DownloadRepository $downloadRepository,
-        private readonly PersistenceManagerInterface $persistenceManager,
+        private DownloadRepository $downloadRepository,
+        private PersistenceManagerInterface $persistenceManager,
     ) {}
 
     /**

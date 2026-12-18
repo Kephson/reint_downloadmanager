@@ -31,6 +31,15 @@ foreach ($versions as $file => $version) {
     }
 }
 
+/* minor versions: "version" of the documentation and the list of supported versions */
+$minorVersion = implode('.', array_slice(explode('.', $expected), 0, 2));
+if ($match('/^version = (\S+)/m', 'Documentation/Settings.cfg') !== $minorVersion) {
+    $errors[] = sprintf('Documentation/Settings.cfg does not contain "version = %s"', $minorVersion);
+}
+if (!str_contains($read('SECURITY.md'), '| ' . $minorVersion . '.x ')) {
+    $errors[] = sprintf('SECURITY.md does not list the version %s.x', $minorVersion);
+}
+
 if ($errors !== []) {
     fwrite(STDERR, implode(PHP_EOL, $errors) . PHP_EOL);
     exit(1);

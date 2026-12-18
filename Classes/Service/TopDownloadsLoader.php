@@ -23,12 +23,12 @@ use TYPO3\CMS\Core\Resource\ResourceFactory;
 /**
  * Loads the files with the most downloads.
  */
-final class TopDownloadsLoader
+final readonly class TopDownloadsLoader
 {
     public function __construct(
-        private readonly ConnectionPool $connectionPool,
-        private readonly DownloadRepository $downloadRepository,
-        private readonly ResourceFactory $resourceFactory,
+        private ConnectionPool $connectionPool,
+        private DownloadRepository $downloadRepository,
+        private ResourceFactory $resourceFactory,
     ) {}
 
     /**
