@@ -32,8 +32,69 @@ With composer:
 Updates
 -------
 
-There are some migrations which should be done after upgrading the extension to a version newer than version 3.1.0.
-Have a look at the :ref:`Known Problems section <known-problems>` on how to upgrade.
+Always compare your own templates with the ones of the new version, see
+:ref:`developer-updates`.
+
+
+.. _admin-updates-6:
+
+Upgrade from 5.x (TYPO3 13.4) to 6.x (TYPO3 14.3)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. important::
+
+   Coming from a version older than 4.0? Update to 5.x first, see
+   :ref:`known-problems`.
+
+#. Create a backup of the database.
+#. If you use EXT:fal_securedownload, check if there is a version for TYPO3 14
+   before the upgrade, see :ref:`developer-securedownload`.
+#. Update TYPO3 and the extension.
+#. Update the database schema with "Admin Tools > Maintenance > Analyze Database
+   Structure" or ``vendor/bin/typo3 extension:setup``.
+#. Run the upgrade wizard "Download manager: migrate plugins to content
+   elements" in "Admin Tools > Upgrade", or on the command line:
+
+   .. code-block:: bash
+
+      vendor/bin/typo3 upgrade:run renolitReintDownloadmanagerCTypeMigration
+
+#. Flush all caches.
+
+
+.. _admin-updates-61:
+
+Changes in version 6.1
+^^^^^^^^^^^^^^^^^^^^^^
+
+*  The database fields of the download counter are numbers now, update the
+   database schema.
+*  The **top downloads** only show files of the selected folders, because other
+   files cannot be downloaded. The list is empty if no folder is selected.
+*  Files which are not public are always sent as a download, even if
+   :confval:`settings.redirecttofile <constant-redirecttofile>` is set.
+*  More types of configuration and source files are never delivered, even if they
+   are part of a file collection, e.g. ``.ini``, ``.env`` and ``.sh``.
+*  Download links open in a new tab only if
+   :confval:`settings.redirecttofile <constant-redirecttofile>` is set.
+*  The options ``disableDefaultPageTs`` and ``disableDefaultPlugin`` of the
+   extension configuration were removed.
+
+Links to downloads of older versions, e.g. in bookmarks, still work.
+
+
+.. _admin-cleanup:
+
+Remove counters of deleted files
+--------------------------------
+
+The download counter of a file is removed when the file is deleted in the
+backend. For files which were deleted in another way, there is a command. It can
+also be run regularly with the scheduler task "Execute console commands":
+
+.. code-block:: bash
+
+   vendor/bin/typo3 reintdownloadmanager:cleanup
 
 
 .. _admin-configuration:
@@ -89,17 +150,3 @@ The download counters are stored on the page configured in
 ``plugin.tx_reintdownloadmanager.persistence.storagePid`` (default: 0). After
 changing this setting the counting starts again, unless the existing counter
 records are moved to the new page.
-
-
-.. _admin-changes:
-
-Important changes
------------------
-
-.. important::
-
-   Upgrade to version >= 3.1: there are important changes since version 3.0 and later
-
-  - Please compare all the templates between the new version and your local templates
-  - Check the upgrade wizard in "Admin Tools -> Upgrade" section and execute them if needed
-  - Have a look at the :ref:`Known Problems section <known-problems>` on how to upgrade
