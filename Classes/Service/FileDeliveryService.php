@@ -109,7 +109,7 @@ final class FileDeliveryService
             return null;
         }
         if ((int)($settings['addfiletstamp'] ?? 0) === 1) {
-            $publicUrl = $this->addTimestamp($publicUrl, (int)$file->getProperty('tstamp'));
+            $publicUrl = $this->addTimestamp($publicUrl, $file->getModificationTime());
         }
 
         return GeneralUtility::locationHeaderUrl($publicUrl, $request);
