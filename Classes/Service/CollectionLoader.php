@@ -13,6 +13,7 @@ declare(strict_types=1);
 namespace RENOLIT\ReintDownloadmanager\Service;
 
 use Doctrine\DBAL\Exception;
+use Generator;
 use TYPO3\CMS\Core\Context\Context;
 use TYPO3\CMS\Core\Database\Connection;
 use TYPO3\CMS\Core\Database\ConnectionPool;
@@ -102,20 +103,41 @@ final class CollectionLoader
         if ($fileUid <= 0) {
             return false;
         }
-        foreach ($collectionUids as $collectionUid) {
-            foreach ($this->loadCollection($collectionUid) ?? [] as $fileObject) {
-                $collectionFileUid = match (true) {
-                    $fileObject instanceof FileReference => $fileObject->getOriginalFile()->getUid(),
-                    $fileObject instanceof File => $fileObject->getUid(),
-                    default => 0,
-                };
-                if ((int)$collectionFileUid === $fileUid) {
-                    return true;
-                }
+        foreach ($this->iterateFileUids($collectionUids) as $collectionFileUid) {
+            if ($collectionFileUid === $fileUid) {
+                return true;
             }
         }
 
         return false;
+    }
+
+    /**
+     * uids of all files (sys_file) of the collections
+     *
+     * @param int[] $collectionUids
+     * @return list<int>
+     */
+    public function getFileUids(array $collectionUids): array
+    {
+        return array_values(array_unique(iterator_to_array($this->iterateFileUids($collectionUids), false)));
+    }
+
+    /**
+     * @param int[] $collectionUids
+     * @return Generator<int>
+     */
+    private function iterateFileUids(array $collectionUids): Generator
+    {
+        foreach ($collectionUids as $collectionUid) {
+            foreach ($this->loadCollection($collectionUid) ?? [] as $fileObject) {
+                if ($fileObject instanceof FileReference) {
+                    yield (int)$fileObject->getOriginalFile()->getUid();
+                } elseif ($fileObject instanceof File) {
+                    yield (int)$fileObject->getUid();
+                }
+            }
+        }
     }
 
     /**

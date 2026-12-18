@@ -24,7 +24,6 @@ use TYPO3\CMS\Core\Resource\Collection\AbstractFileCollection;
 use TYPO3\CMS\Core\Resource\Exception\FileDoesNotExistException;
 use TYPO3\CMS\Core\Resource\ResourceFactory;
 use TYPO3\CMS\Core\Type\ContextualFeedbackSeverity;
-use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Extbase\Configuration\ConfigurationManagerInterface;
 use TYPO3\CMS\Extbase\Configuration\Exception\NoServerRequestGivenException;
 use TYPO3\CMS\Extbase\Mvc\Controller\ActionController;
@@ -68,7 +67,9 @@ class ManagerController extends ActionController
     {
         parent::initializeAction();
 
-        /* fallback to current pid or settings from FlexForm if no storagePid is defined */
+        /* fallback to current pid or settings from FlexForm if no storagePid is defined,
+         * only effective without the TypoScript of the extension: its empty "storagePid" overrules
+         * this value again, download counters are stored on pid 0 then */
         $configuration = $this->configurationManager->getConfiguration(ConfigurationManagerInterface::CONFIGURATION_TYPE_FRAMEWORK);
         if (empty($configuration['persistence']['storagePid'])) {
             if (isset($this->settings['dfolder']) && $this->settings['dfolder'] > 0) {
@@ -136,11 +137,17 @@ class ManagerController extends ActionController
             return $this->checkFileDownloadRequest();
         }
 
-        $storagePids = GeneralUtility::intExplode(',', (string)($this->settings['dfolder'] ?? ''), true);
+        /* only files of the configured collections can be downloaded, see downloadAction() */
+        $fileUids = null;
+        if (!empty($this->settings['lbpid']) || !empty($this->settings['dfolder'])) {
+            $fileUids = $this->collectionLoader->getFileUids(
+                $this->collectionLoader->getConfiguredCollectionUids($this->settings)
+            );
+        }
         $limit = (int)($this->settings['topdnum'] ?? 0);
 
         $this->assignToView([
-            'files' => $this->topDownloadsLoader->loadFiles($storagePids, $limit > 0 ? $limit : 10),
+            'files' => $this->topDownloadsLoader->loadFiles($fileUids, $limit > 0 ? $limit : 10),
         ]);
 
         return $this->htmlResponse();

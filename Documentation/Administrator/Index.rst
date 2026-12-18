@@ -83,6 +83,17 @@ What to do if there are no files shown in frontend?
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 Please check your storagePid settings in TypoScript or TSconfig or define the folder in the FlexForm in the plugin on the page.
 
+Which files are shown in the top downloads?
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+The most downloaded files of the file collections in the selected folders.
+Please always select a folder: files which are not part of a selected file
+collection can not be downloaded.
+
+The download counters are stored on the page configured in
+``plugin.tx_reintdownloadmanager.persistence.storagePid`` (default: 0). After
+changing this setting the counting starts again, unless the existing counter
+records are moved to the new page.
+
 
 .. _admin-changes:
 

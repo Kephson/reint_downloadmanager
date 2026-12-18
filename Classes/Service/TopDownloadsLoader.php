@@ -33,13 +33,16 @@ final class TopDownloadsLoader
     ) {}
 
     /**
-     * @param int[] $storagePids pages with the counter records, empty = storage pid of the plugin
+     * @param int[]|null $fileUids only consider these files, null = all files
      * @return array<int, File> files by rank, starting with 1
      * @throws Exception
      */
-    public function loadFiles(array $storagePids, int $limit): array
+    public function loadFiles(?array $fileUids, int $limit): array
     {
-        $downloads = $this->downloadRepository->findTopDownloadList($storagePids, $limit)->toArray();
+        if ($fileUids === []) {
+            return [];
+        }
+        $downloads = $this->downloadRepository->findTopDownloadList($fileUids, $limit)->toArray();
         /* load all sys_file records of the list with one query instead of one per file */
         $fileRows = $this->getFileRows(array_map(
             static fn(Download $download): int => $download->getSysFileUid(),

@@ -79,18 +79,19 @@ class DownloadRepository extends Repository
     }
 
     /**
-     * find the top ten downloads ordered by the counter
+     * find the top ten downloads ordered by the counter,
+     * the records are searched in the storage pid of the plugin, where they are also created
      *
-     * @param array $storagePids
+     * @param int[]|null $fileUids only consider these files, null = all files
      * @param int $limit
      * @return object
      */
-    public function findTopDownloadList(array $storagePids = [], int $limit = 10): object
+    public function findTopDownloadList(?array $fileUids = null, int $limit = 10): object
     {
 
         $query = $this->createQuery();
-        if (!empty($storagePids)) {
-            $query->getQuerySettings()->setStoragePageIds($storagePids);
+        if ($fileUids !== null) {
+            $query->matching($query->in('sys_file_uid', $fileUids));
         }
         $query->setLimit($limit);
         $query->setOrderings(
