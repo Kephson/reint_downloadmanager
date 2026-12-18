@@ -40,6 +40,7 @@ ChangeLog
   - the top downloads are no longer empty if a folder is selected
   - changes of file collections and files are visible immediately, the page cache
     is cleared automatically
+  - file collections with a start or end date are shown and hidden in time
   - the top downloads are updated once per hour (``topdcachelifetime``), before
     they did not change until the page cache was cleared
   - file collections which are selected individually are translated, too

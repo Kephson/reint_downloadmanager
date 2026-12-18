@@ -283,13 +283,58 @@ final class ManagerControllerTest extends AbstractDownloadManagerTestCase
         }
         $this->getBody($path);
 
-        $expires = (int)$this->getConnectionPool()->getConnectionForTable('cache_pages')
-            ->executeQuery('SELECT MAX(expires) FROM cache_pages')->fetchOne();
+        $expires = $this->getCacheExpiry();
         if ($expected === null) {
             self::assertGreaterThan(time() + 7200, $expires);
         } else {
             self::assertEqualsWithDelta(time() + $expected, $expires, 30);
         }
+    }
+
+    /**
+     * @return array<string, array{string, array<string, int>, int|null}>
+     */
+    public static function collectionDatesDataProvider(): array
+    {
+        /* full minutes like in the backend */
+        $minute = intdiv(time(), 60) * 60;
+        $past = $minute - 600;
+        $soon = $minute + 600;
+        $later = $minute + 1200;
+        return [
+            'start date' => ['/list', ['starttime' => $soon], $soon],
+            'end date' => ['/search', ['endtime' => $soon], $soon],
+            'first of both dates' => ['/list', ['starttime' => $soon, 'endtime' => $later], $soon],
+            'start date in the past' => ['/list', ['starttime' => $past, 'endtime' => $later], $later],
+            'not a full minute' => ['/list', ['starttime' => $soon + 10], $soon + 60],
+            'before the lifetime of the top downloads' => ['/top', ['endtime' => $soon], $soon],
+            'dates in the past' => ['/list', ['starttime' => $past, 'endtime' => $past], null],
+            'hidden collection' => ['/list', ['starttime' => $soon, 'hidden' => 1], null],
+        ];
+    }
+
+    /**
+     * @param array<string, int> $fields
+     */
+    #[DataProvider('collectionDatesDataProvider')]
+    #[Test]
+    public function cacheExpiresWithNextDateOfCollection(string $path, array $fields, ?int $expected): void
+    {
+        $this->getConnectionPool()->getConnectionForTable('sys_file_collection')
+            ->update('sys_file_collection', $fields, ['uid' => 1]);
+        $this->getBody($path);
+
+        if ($expected === null) {
+            self::assertGreaterThan(time() + 7200, $this->getCacheExpiry());
+        } else {
+            self::assertEqualsWithDelta($expected, $this->getCacheExpiry(), 5);
+        }
+    }
+
+    private function getCacheExpiry(): int
+    {
+        return (int)$this->getConnectionPool()->getConnectionForTable('cache_pages')
+            ->executeQuery('SELECT MAX(expires) FROM cache_pages')->fetchOne();
     }
 
     /**

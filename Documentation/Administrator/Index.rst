@@ -140,13 +140,8 @@ the cache expires, by default after one hour. The time can be changed with
 "File Abstraction Layer: Update storage index" regularly, it also clears the
 cache if it finds changes.
 
-*Start and end dates of file collections* are only considered when the cache is
-renewed. Add the folder with the file collections (here with the uid 2) to the
-TypoScript setup, so the cache expires in time:
-
-.. code-block:: typoscript
-
-   config.cache.all = sys_file_collection:2
+*Start and end dates of file collections:* the cache expires at the next start or
+end date, so file collections are shown and hidden in time.
 
 Downloads are never cached and always counted.
 
