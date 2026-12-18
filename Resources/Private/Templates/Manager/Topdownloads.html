@@ -2,7 +2,9 @@
       data-namespace-typo3-fluid="true">
 <f:layout name="Default" />
 
-This Template is responsible for displaying a top list of downloads
+<f:comment>
+    List of the most downloaded files
+</f:comment>
 
 <f:section name="main">
 
@@ -16,7 +18,7 @@ This Template is responsible for displaying a top list of downloads
                     <ul class="list-group">
                         <f:for each="{files}" as="record" key="num">
                             <li class="list-group-item">
-                                <span class="badge bg-secondary">{num}</span>&nbsp;&nbsp;<f:link.action action="download" arguments="{downloaduid: '{record.originalFile.uid -> f:or(alternative: record.uid)}'}" target="_blank"><f:if condition="{record.properties.title}"><f:then>{record.properties.title}</f:then><f:else>{record.properties.name}</f:else></f:if> [{record.properties.extension -> f:format.case(mode: 'lower')}]</f:link.action>
+                                <span class="badge bg-secondary">{num}</span>&nbsp;<f:render partial="FileLink" arguments="{file: record}" />
                             </li>
                         </f:for>
                     </ul>

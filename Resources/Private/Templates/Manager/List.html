@@ -2,8 +2,10 @@
 	  data-namespace-typo3-fluid="true">
 <f:layout name="Default" />
 
-This templates show a list of downloads, default displayed as accordions
-Bootstrap accordion see https://getbootstrap.com/docs/5.0/components/accordion/
+<f:comment>
+    List of downloads, each collection is an item of a Bootstrap accordion
+    https://getbootstrap.com/docs/5.3/components/accordion/
+</f:comment>
 
 <f:section name="main">
 
@@ -27,7 +29,7 @@ Bootstrap accordion see https://getbootstrap.com/docs/5.0/components/accordion/
                                     <ul class="collection-{collection.uid}-content">
                                         <f:for each="{collection.items}" as="record">
                                             <li class="link-item">
-                                                <f:link.action action="download" arguments="{downloaduid: '{record.originalFile.uid -> f:or(alternative: record.uid)}'}" target="_blank"><f:if condition="{record.properties.title}"><f:then>{record.properties.title}</f:then><f:else>{record.properties.name}</f:else></f:if> [{record.properties.extension -> f:format.case(mode: 'lower')}]</f:link.action>
+                                                <f:render partial="FileLink" arguments="{file: record}" />
                                             </li>
                                         </f:for>
                                     </ul>
