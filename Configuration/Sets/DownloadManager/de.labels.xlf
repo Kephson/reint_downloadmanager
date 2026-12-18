@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes" ?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+	<file source-language="en" target-language="de" datatype="plaintext" original="EXT:reint_downloadmanager/Configuration/Sets/DownloadManager/labels.xlf"
+		  date="2026-12-18T00:00:00Z" product-name="reint_downloadmanager">
+		<header/>
+		<body>
+			<trans-unit id="label">
+				<source>Download manager</source>
+				<target state="translated">Download-Manager</target>
+			</trans-unit>
+			<trans-unit id="categories.downloadManager">
+				<source>Download manager</source>
+				<target state="translated">Download-Manager</target>
+			</trans-unit>
+			<trans-unit id="categories.downloadManager.templates">
+				<source>Templates</source>
+				<target state="translated">Templates</target>
+			</trans-unit>
+			<trans-unit id="settings.plugin.tx_reintdownloadmanager.settings.fileinfo">
+				<source>Additional information per file</source>
+				<target state="translated">Zusätzliche Angaben pro Datei</target>
+			</trans-unit>
+			<trans-unit id="settings.description.plugin.tx_reintdownloadmanager.settings.fileinfo">
+				<source>Comma separated list of icon, size, date and description. Used if nothing is selected in the content element.</source>
+				<target state="translated">Kommagetrennte Liste aus icon, size, date und description. Wird verwendet, wenn im Inhaltselement nichts ausgewählt ist.</target>
+			</trans-unit>
+			<trans-unit id="settings.plugin.tx_reintdownloadmanager.settings.redirecttofile">
+				<source>Redirect to the file</source>
+				<target state="translated">Zur Datei weiterleiten</target>
+			</trans-unit>
+			<trans-unit id="settings.description.plugin.tx_reintdownloadmanager.settings.redirecttofile">
+				<source>The browser opens the public URL of the file instead of saving it, e.g. to show PDF files.</source>
+				<target state="translated">Der Browser öffnet die öffentliche URL der Datei, statt sie zu speichern, z. B. um PDF-Dateien anzuzeigen.</target>
+			</trans-unit>
+			<trans-unit id="settings.plugin.tx_reintdownloadmanager.settings.addfiletstamp">
+				<source>Add the modification date to the URL</source>
+				<target state="translated">Änderungsdatum an die URL anhängen</target>
+			</trans-unit>
+			<trans-unit id="settings.description.plugin.tx_reintdownloadmanager.settings.addfiletstamp">
+				<source>Browsers do not show an old version of a changed file. Only used together with the redirect.</source>
+				<target state="translated">Browser zeigen keine alte Version einer geänderten Datei an. Wirkt nur zusammen mit der Weiterleitung.</target>
+			</trans-unit>
+			<trans-unit id="settings.plugin.tx_reintdownloadmanager.settings.includedefaultjs">
+				<source>Include the script of the file search</source>
+				<target state="translated">Skript der Dateisuche einbinden</target>
+			</trans-unit>
+			<trans-unit id="settings.description.plugin.tx_reintdownloadmanager.settings.includedefaultjs">
+				<source>Only disable it if you include your own script.</source>
+				<target state="translated">Nur ausschalten, wenn ein eigenes Skript eingebunden wird.</target>
+			</trans-unit>
+			<trans-unit id="settings.plugin.tx_reintdownloadmanager.settings.topdcachelifetime">
+				<source>Update interval of the top downloads</source>
+				<target state="translated">Aktualisierung der Top-Downloads</target>
+			</trans-unit>
+			<trans-unit id="settings.description.plugin.tx_reintdownloadmanager.settings.topdcachelifetime">
+				<source>Maximum cache lifetime of the pages in seconds, 0 for no limit.</source>
+				<target state="translated">Maximale Cache-Lebensdauer der Seiten in Sekunden, 0 für keine Begrenzung.</target>
+			</trans-unit>
+			<trans-unit id="settings.plugin.tx_reintdownloadmanager.persistence.storagePid">
+				<source>Page for the download counters</source>
+				<target state="translated">Seite für die Download-Zähler</target>
+			</trans-unit>
+			<trans-unit id="settings.description.plugin.tx_reintdownloadmanager.persistence.storagePid">
+				<source>The counters are stored on this page. The file collections are selected in the content element.</source>
+				<target state="translated">Auf dieser Seite werden die Zähler gespeichert. Die Dateisammlungen werden im Inhaltselement ausgewählt.</target>
+			</trans-unit>
+			<trans-unit id="settings.plugin.tx_reintdownloadmanager.view.templateRootPath">
+				<source>Path to the templates</source>
+				<target state="translated">Pfad zu den Templates</target>
+			</trans-unit>
+			<trans-unit id="settings.description.plugin.tx_reintdownloadmanager.view.templateRootPath">
+				<source>Files which do not exist there are loaded from the extension.</source>
+				<target state="translated">Dateien, die dort fehlen, werden aus der Erweiterung geladen.</target>
+			</trans-unit>
+			<trans-unit id="settings.plugin.tx_reintdownloadmanager.view.partialRootPath">
+				<source>Path to the partials</source>
+				<target state="translated">Pfad zu den Partials</target>
+			</trans-unit>
+			<trans-unit id="settings.description.plugin.tx_reintdownloadmanager.view.partialRootPath">
+				<source>Files which do not exist there are loaded from the extension.</source>
+				<target state="translated">Dateien, die dort fehlen, werden aus der Erweiterung geladen.</target>
+			</trans-unit>
+			<trans-unit id="settings.plugin.tx_reintdownloadmanager.view.layoutRootPath">
+				<source>Path to the layouts</source>
+				<target state="translated">Pfad zu den Layouts</target>
+			</trans-unit>
+			<trans-unit id="settings.description.plugin.tx_reintdownloadmanager.view.layoutRootPath">
+				<source>Files which do not exist there are loaded from the extension.</source>
+				<target state="translated">Dateien, die dort fehlen, werden aus der Erweiterung geladen.</target>
+			</trans-unit>
+		</body>
+	</file>
+</xliff>

@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 namespace RENOLIT\ReintDownloadmanager\Tests\Functional;
 
+use Symfony\Component\Yaml\Yaml;
 use TYPO3\CMS\Core\Cache\Backend\Typo3DatabaseBackend;
 use TYPO3\CMS\Core\Cache\CacheManager;
 use TYPO3\CMS\Core\Configuration\SiteWriter;
@@ -91,30 +92,34 @@ abstract class AbstractDownloadManagerTestCase extends FunctionalTestCase
     /**
      * Site with three languages: English (default), German (fallback: English), Austrian (fallback: German, English).
      * The caches (site configuration, TypoScript, pages) are kept between the tests of a class.
+     *
+     * @param array<string, mixed>|null $siteSettings use the site set with these settings instead of importing the TypoScript
      */
-    protected function writeSite(string $additionalSetup = ''): void
+    protected function writeSite(string $additionalSetup = '', ?array $siteSettings = null): void
     {
         $path = Environment::getConfigPath() . '/sites/main';
         GeneralUtility::mkdir_deep($path);
         file_put_contents(
             $path . '/constants.typoscript',
-            "@import 'EXT:reint_downloadmanager/Configuration/TypoScript/constants.typoscript'\n"
+            $siteSettings === null ? "@import 'EXT:reint_downloadmanager/Configuration/TypoScript/constants.typoscript'\n" : ''
         );
         file_put_contents(
             $path . '/setup.typoscript',
-            "@import 'EXT:reint_downloadmanager/Configuration/TypoScript/setup.typoscript'\n"
+            ($siteSettings === null ? "@import 'EXT:reint_downloadmanager/Configuration/TypoScript/setup.typoscript'\n" : '')
             . "@import 'EXT:reint_downloadmanager/Tests/Functional/Fixtures/setup.typoscript'\n"
             . $additionalSetup . "\n"
         );
         $this->get(SiteWriter::class)->write('main', [
             'rootPageId' => 1,
             'base' => 'https://website.local/',
+            'dependencies' => $siteSettings === null ? [] : ['renolit/reint-downloadmanager'],
             'languages' => [
                 $this->buildLanguage(0, 'en_US.UTF-8', '/'),
                 $this->buildLanguage(1, 'de_DE.UTF-8', '/de/', '0'),
                 $this->buildLanguage(2, 'de_AT.UTF-8', '/at/', '1,0'),
             ],
         ]);
+        file_put_contents($path . '/settings.yaml', Yaml::dump($siteSettings ?? []));
         $this->get(CacheManager::class)->flushCaches();
     }
 

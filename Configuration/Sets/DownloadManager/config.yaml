@@ -1,0 +1,3 @@
+name: renolit/reint-downloadmanager
+# the same TypoScript as the static template "Download manager"
+typoscript: 'EXT:reint_downloadmanager/Configuration/TypoScript/'

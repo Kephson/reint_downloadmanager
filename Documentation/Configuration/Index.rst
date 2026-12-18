@@ -7,15 +7,58 @@ Configuration Reference
 
 Target group: **Administrators**
 
-The extension is configured with TypoScript constants, which apply to all
-content elements, and with the settings of each content element. It has no
-options in "System > Settings > Extension Configuration".
+The extension is configured with site settings or TypoScript constants, which
+apply to all content elements, and with the settings of each content element. It
+has no options in "System > Settings > Extension Configuration".
 
 
 .. _configuration-include:
 
 Include the TypoScript
 ----------------------
+
+Use **one** of these ways.
+
+
+.. _configuration-site-set:
+
+Site set (recommended)
+^^^^^^^^^^^^^^^^^^^^^^
+
+Add the site set "Download manager" to your site in the module "Sites > Setup",
+or in the configuration of the site:
+
+.. code-block:: yaml
+   :caption: config/sites/<your-site>/config.yaml
+
+   dependencies:
+     - renolit/reint-downloadmanager
+
+If your site package has its own site set, add it to the ``dependencies`` in the
+``config.yaml`` of this set instead.
+
+The options can then be changed in the module "Sites > Setup" with "Edit site
+settings":
+
+.. figure:: ../Images/Configuration/site_settings.png
+   :width: 700px
+   :alt: Form with the options of the download manager
+
+   Site settings of the download manager
+
+Clear the page cache after changing the settings.
+
+.. important::
+
+   Remove the static template "Download manager" and the imports described below
+   when you change to the site set. They would reset the site settings to the
+   default values.
+
+
+.. _configuration-static-template:
+
+Static template or import
+^^^^^^^^^^^^^^^^^^^^^^^^^
 
 Add the static template "Download manager" to the TypoScript record of your
 site, or import the files in your site package:
@@ -40,10 +83,12 @@ site, or import the files in your site package:
 
 .. _configuration-typoscript:
 
-TypoScript constants
---------------------
+Site settings and TypoScript constants
+--------------------------------------
 
-All constants start with ``plugin.tx_reintdownloadmanager``.
+The names are the same for both. All of them start with
+``plugin.tx_reintdownloadmanager``, e.g.
+``plugin.tx_reintdownloadmanager.settings.fileinfo``.
 
 .. confval:: view.templateRootPath
    :name: constant-templaterootpath

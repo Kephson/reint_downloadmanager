@@ -45,8 +45,8 @@ Download and install the [extension][3] with the extension manager module.
 
 ### 2.2 Minimal setup
 
-Install the extension, include the TypoScript (static template "Download manager") and add one of the content elements
-to a page. All options are described in the [configuration chapter][12].
+Install the extension, add the site set `renolit/reint-downloadmanager` to your site (or the static template
+"Download manager") and add one of the content elements to a page. All options are described in the [configuration chapter][12].
 
 The frontend templates are based on [Bootstrap 5.3](https://getbootstrap.com/docs/5.3/), which has to be provided by
 your site. See the [developer chapter][13] for details and for changing the templates.

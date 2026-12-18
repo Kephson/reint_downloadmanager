@@ -8,9 +8,9 @@ declare(strict_types=1);
  */
 
 $root = dirname(__DIR__, 2);
-$languagePath = $root . '/Resources/Private/Language/';
 $files = array_merge(
-    glob($languagePath . '*.xlf') ?: [],
+    glob($root . '/Resources/Private/Language/*.xlf') ?: [],
+    glob($root . '/Configuration/Sets/*/*.xlf') ?: [],
     glob($root . '/Configuration/FlexForms/ContentElements/*.xml') ?: []
 );
 libxml_use_internal_errors(true);
@@ -42,7 +42,7 @@ foreach ($files as $file) {
         $errors[] = sprintf('%s: label "%s" exists more than once', $name, $id);
     }
     if (preg_match('/^([a-z]{2})\.(.+)$/', basename($file), $matches) !== 1) {
-        if (!is_file($languagePath . 'de.' . basename($file))) {
+        if (!is_file(dirname($file) . '/de.' . basename($file))) {
             $errors[] = sprintf('%s: German translation is missing', $name);
         }
         continue;
@@ -52,7 +52,7 @@ foreach ($files as $file) {
         $errors[] = sprintf('%s: attribute target-language="%s" is missing', $name, $matches[1]);
     }
     $source = new DOMDocument();
-    if ($source->load($languagePath . $matches[2])) {
+    if ($source->load(dirname($file) . '/' . $matches[2])) {
         foreach (array_diff($ids, $getIds($source)) as $id) {
             $errors[] = sprintf('%s: label "%s" does not exist in %s', $name, $id, $matches[2]);
         }

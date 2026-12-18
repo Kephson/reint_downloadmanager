@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes" ?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+	<file source-language="en" datatype="plaintext" original="EXT:reint_downloadmanager/Configuration/Sets/DownloadManager/labels.xlf"
+		  date="2026-12-18T00:00:00Z" product-name="reint_downloadmanager">
+		<header/>
+		<body>
+			<trans-unit id="label">
+				<source>Download manager</source>
+			</trans-unit>
+			<trans-unit id="categories.downloadManager">
+				<source>Download manager</source>
+			</trans-unit>
+			<trans-unit id="categories.downloadManager.templates">
+				<source>Templates</source>
+			</trans-unit>
+			<trans-unit id="settings.plugin.tx_reintdownloadmanager.settings.fileinfo">
+				<source>Additional information per file</source>
+			</trans-unit>
+			<trans-unit id="settings.description.plugin.tx_reintdownloadmanager.settings.fileinfo">
+				<source>Comma separated list of icon, size, date and description. Used if nothing is selected in the content element.</source>
+			</trans-unit>
+			<trans-unit id="settings.plugin.tx_reintdownloadmanager.settings.redirecttofile">
+				<source>Redirect to the file</source>
+			</trans-unit>
+			<trans-unit id="settings.description.plugin.tx_reintdownloadmanager.settings.redirecttofile">
+				<source>The browser opens the public URL of the file instead of saving it, e.g. to show PDF files.</source>
+			</trans-unit>
+			<trans-unit id="settings.plugin.tx_reintdownloadmanager.settings.addfiletstamp">
+				<source>Add the modification date to the URL</source>
+			</trans-unit>
+			<trans-unit id="settings.description.plugin.tx_reintdownloadmanager.settings.addfiletstamp">
+				<source>Browsers do not show an old version of a changed file. Only used together with the redirect.</source>
+			</trans-unit>
+			<trans-unit id="settings.plugin.tx_reintdownloadmanager.settings.includedefaultjs">
+				<source>Include the script of the file search</source>
+			</trans-unit>
+			<trans-unit id="settings.description.plugin.tx_reintdownloadmanager.settings.includedefaultjs">
+				<source>Only disable it if you include your own script.</source>
+			</trans-unit>
+			<trans-unit id="settings.plugin.tx_reintdownloadmanager.settings.topdcachelifetime">
+				<source>Update interval of the top downloads</source>
+			</trans-unit>
+			<trans-unit id="settings.description.plugin.tx_reintdownloadmanager.settings.topdcachelifetime">
+				<source>Maximum cache lifetime of the pages in seconds, 0 for no limit.</source>
+			</trans-unit>
+			<trans-unit id="settings.plugin.tx_reintdownloadmanager.persistence.storagePid">
+				<source>Page for the download counters</source>
+			</trans-unit>
+			<trans-unit id="settings.description.plugin.tx_reintdownloadmanager.persistence.storagePid">
+				<source>The counters are stored on this page. The file collections are selected in the content element.</source>
+			</trans-unit>
+			<trans-unit id="settings.plugin.tx_reintdownloadmanager.view.templateRootPath">
+				<source>Path to the templates</source>
+			</trans-unit>
+			<trans-unit id="settings.description.plugin.tx_reintdownloadmanager.view.templateRootPath">
+				<source>Files which do not exist there are loaded from the extension.</source>
+			</trans-unit>
+			<trans-unit id="settings.plugin.tx_reintdownloadmanager.view.partialRootPath">
+				<source>Path to the partials</source>
+			</trans-unit>
+			<trans-unit id="settings.description.plugin.tx_reintdownloadmanager.view.partialRootPath">
+				<source>Files which do not exist there are loaded from the extension.</source>
+			</trans-unit>
+			<trans-unit id="settings.plugin.tx_reintdownloadmanager.view.layoutRootPath">
+				<source>Path to the layouts</source>
+			</trans-unit>
+			<trans-unit id="settings.description.plugin.tx_reintdownloadmanager.view.layoutRootPath">
+				<source>Files which do not exist there are loaded from the extension.</source>
+			</trans-unit>
+		</body>
+	</file>
+</xliff>

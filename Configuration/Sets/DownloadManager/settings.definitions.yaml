@@ -1,0 +1,44 @@
+# labels and descriptions are in labels.xlf, the names and defaults are the same as in
+# Configuration/TypoScript/constants.typoscript
+categories:
+  downloadManager: ~
+  downloadManager.templates:
+    parent: downloadManager
+
+settings:
+  plugin.tx_reintdownloadmanager.settings.fileinfo:
+    default: ''
+    type: string
+    category: downloadManager
+  plugin.tx_reintdownloadmanager.settings.redirecttofile:
+    default: false
+    type: bool
+    category: downloadManager
+  plugin.tx_reintdownloadmanager.settings.addfiletstamp:
+    default: false
+    type: bool
+    category: downloadManager
+  plugin.tx_reintdownloadmanager.settings.includedefaultjs:
+    default: true
+    type: bool
+    category: downloadManager
+  plugin.tx_reintdownloadmanager.settings.topdcachelifetime:
+    default: 3600
+    type: int
+    category: downloadManager
+  plugin.tx_reintdownloadmanager.persistence.storagePid:
+    default: 0
+    type: page
+    category: downloadManager
+  plugin.tx_reintdownloadmanager.view.templateRootPath:
+    default: 'EXT:reint_downloadmanager/Resources/Private/Templates/'
+    type: string
+    category: downloadManager.templates
+  plugin.tx_reintdownloadmanager.view.partialRootPath:
+    default: 'EXT:reint_downloadmanager/Resources/Private/Partials/'
+    type: string
+    category: downloadManager.templates
+  plugin.tx_reintdownloadmanager.view.layoutRootPath:
+    default: 'EXT:reint_downloadmanager/Resources/Private/Layouts/'
+    type: string
+    category: downloadManager.templates

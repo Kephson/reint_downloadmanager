@@ -24,7 +24,7 @@ Installation
    Without Composer, install it from the `TYPO3 Extension Repository
    <https://extensions.typo3.org/extension/reint_downloadmanager>`_ with the
    extension manager.
-#. Include the TypoScript, see :ref:`configuration-include`.
+#. Add the site set "Download manager" to your site, see :ref:`configuration-include`.
 #. Make sure that your site includes Bootstrap 5.3, or use your own templates, see
    :ref:`developer-bootstrap`.
 

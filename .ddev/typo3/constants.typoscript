@@ -1,5 +1,3 @@
-@import 'EXT:reint_downloadmanager/Configuration/TypoScript/constants.typoscript'
-
 [page["uid"] in [13, 15]]
   plugin.tx_reintdownloadmanager.settings.redirecttofile = 1
 [end]

@@ -1,5 +1,7 @@
 base: '%BASE%'
 rootPageId: 1
+dependencies:
+  - renolit/reint-downloadmanager
 languages:
   -
     title: English
