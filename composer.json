@@ -21,12 +21,12 @@
 	"homepage": "https://github.com/Kephson/reint_downloadmanager",
 	"require": {
 		"php": "^8.2",
+		"ext-intl": "*",
 		"typo3/cms-backend": "^14.3",
 		"typo3/cms-core": "^14.3",
 		"typo3/cms-extbase": "^14.3",
 		"typo3/cms-fluid": "^14.3",
-		"typo3/cms-frontend": "^14.3",
-		"ext-intl": "*"
+		"typo3/cms-frontend": "^14.3"
 	},
 	"require-dev": {
 		"ergebnis/composer-normalize": "^2.52",
@@ -79,6 +79,7 @@
 	},
 	"scripts": {
 		"check": [
+			"@composer normalize --dry-run",
 			"@check:version",
 			"@check:php",
 			"@check:xml",
