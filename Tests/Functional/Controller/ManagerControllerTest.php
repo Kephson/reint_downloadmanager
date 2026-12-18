@@ -24,6 +24,9 @@ use TYPO3\TestingFramework\Core\Functional\Framework\Frontend\InternalRequest;
  */
 final class ManagerControllerTest extends AbstractDownloadManagerTestCase
 {
+    /**
+     * @return array<string, array{string, string[], string[]}>
+     */
     public static function viewsDataProvider(): array
     {
         return [
@@ -53,6 +56,9 @@ final class ManagerControllerTest extends AbstractDownloadManagerTestCase
         }
     }
 
+    /**
+     * @return array<string, array{string, int}>
+     */
     public static function downloadsDataProvider(): array
     {
         return [
@@ -127,6 +133,9 @@ final class ManagerControllerTest extends AbstractDownloadManagerTestCase
         self::assertSame([], $this->getCounters());
     }
 
+    /**
+     * @return array<string, array{int}>
+     */
     public static function filesOutsideOfCollectionsDataProvider(): array
     {
         return [
@@ -214,7 +223,10 @@ final class ManagerControllerTest extends AbstractDownloadManagerTestCase
         [$path, $query] = explode('?', $link, 2);
         parse_str($query, $parameters);
         unset($parameters['cHash']);
-        $parameters['tx_reintdownloadmanager_dmlist']['downloaduid'] = (string)$fileUid;
+        $parameters = array_replace_recursive(
+            $parameters,
+            ['tx_reintdownloadmanager_dmlist' => ['downloaduid' => (string)$fileUid]]
+        );
         $cacheHash = $this->get(CacheHashCalculator::class)->generateForParameters(
             http_build_query(['id' => 10] + $parameters)
         );
@@ -245,7 +257,12 @@ final class ManagerControllerTest extends AbstractDownloadManagerTestCase
     {
         preg_match_all('/href="([^"]+downloaduid%5D=(\d+)&amp;[^"]+)"/', $this->getBody($path), $matches);
 
-        return array_map(htmlspecialchars_decode(...), array_combine($matches[2], $matches[1]));
+        $links = [];
+        foreach ($matches[2] as $index => $fileUid) {
+            $links[(int)$fileUid] = htmlspecialchars_decode($matches[1][$index]);
+        }
+
+        return $links;
     }
 
     /**

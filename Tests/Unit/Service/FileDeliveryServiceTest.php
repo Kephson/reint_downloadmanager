@@ -34,6 +34,9 @@ final class FileDeliveryServiceTest extends UnitTestCase
         $this->subject = new FileDeliveryService(new FileNameValidator());
     }
 
+    /**
+     * @return array<string, array{string, bool}>
+     */
     public static function fileNamesDataProvider(): array
     {
         return [
@@ -74,6 +77,9 @@ final class FileDeliveryServiceTest extends UnitTestCase
         self::assertNull($this->subject->getRedirectUrl($file, ['redirecttofile' => '1'], new ServerRequest()));
     }
 
+    /**
+     * @return array<string, array{string, string, int, string}>
+     */
     public static function redirectUrlDataProvider(): array
     {
         return [
@@ -93,6 +99,9 @@ final class FileDeliveryServiceTest extends UnitTestCase
         self::assertSame($expected, $this->subject->getRedirectUrl($file, $settings, new ServerRequest()));
     }
 
+    /**
+     * @return array<string, array{string, string}>
+     */
     public static function contentDispositionDataProvider(): array
     {
         return [

@@ -44,5 +44,5 @@ return RectorConfig::configure()
         __DIR__ . '/**/Configuration/ExtensionBuilder/*',
         NameImportingPostRector::class => [
             'ClassAliasMap.php',
-        ]
-    ])->withImportNames();
+        ],
+    ])->withImportNames(importShortClasses: false);

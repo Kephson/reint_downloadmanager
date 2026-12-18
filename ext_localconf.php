@@ -1,7 +1,7 @@
 <?php
 
-use TYPO3\CMS\Extbase\Utility\ExtensionUtility;
 use RENOLIT\ReintDownloadmanager\Controller\ManagerController;
+use TYPO3\CMS\Extbase\Utility\ExtensionUtility;
 
 if (!defined('TYPO3')) {
     die('Access denied.');

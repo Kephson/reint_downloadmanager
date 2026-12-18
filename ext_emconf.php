@@ -1,4 +1,6 @@
-<?php /** @noinspection PhpUndefinedVariableInspection */
+<?php
+
+/** @noinspection PhpUndefinedVariableInspection */
 /*
  * Extension configuration for the TYPO3 Extension Repository (TER).
  *
@@ -32,7 +34,7 @@ $EM_CONF[$_EXTKEY] = [
     'author_company' => 'https://www.renolit.com',
     'autoload' => [
         'psr-4' => [
-            'RENOLIT\\ReintDownloadmanager\\' => 'Classes'
+            'RENOLIT\\ReintDownloadmanager\\' => 'Classes',
         ],
     ],
 ];

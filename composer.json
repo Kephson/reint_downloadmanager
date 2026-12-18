@@ -29,9 +29,12 @@
 	},
 	"require-dev": {
 		"ergebnis/composer-normalize": "^2.52",
+		"phpstan/phpstan-phpunit": "^2.1",
+		"saschaegerer/phpstan-typo3": "^3.1",
 		"ssch/typo3-rector": "^3.14",
 		"typo3/cms-filemetadata": "^14.3",
 		"typo3/cms-install": "^14.3",
+		"typo3/coding-standards": "^0.9.0",
 		"typo3/testing-framework": "^9.2"
 	},
 	"replace": {
@@ -72,6 +75,14 @@
 		}
 	},
 	"scripts": {
+		"check": [
+			"@check:cs",
+			"@check:phpstan",
+			"@test"
+		],
+		"check:cs": "php-cs-fixer fix --config Build/php-cs-fixer/config.php --dry-run --diff",
+		"check:phpstan": "phpstan analyse -c Build/phpstan/phpstan.neon --memory-limit=1G",
+		"fix:cs": "php-cs-fixer fix --config Build/php-cs-fixer/config.php",
 		"test": [
 			"@test:unit",
 			"@test:functional"

@@ -130,3 +130,25 @@ the TYPO3 testing framework to use another database, e.g. in ddev:
    ddev exec typo3DatabaseDriver=mysqli typo3DatabaseHost=db \
      typo3DatabaseUsername=root typo3DatabasePassword=root \
      typo3DatabaseName=func composer test:functional
+
+
+.. _developer-code-quality:
+
+Code quality
+------------
+
+The code follows the `TYPO3 coding standards
+<https://github.com/TYPO3/coding-standards>`_ and is checked with PHPStan
+(level 8).
+
+.. code-block:: bash
+
+   # coding standards, PHPStan and all tests
+   composer check
+
+   # single checks
+   composer check:cs
+   composer check:phpstan
+
+   # fix the coding standards
+   composer fix:cs

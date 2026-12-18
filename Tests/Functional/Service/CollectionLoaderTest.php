@@ -37,6 +37,9 @@ final class CollectionLoaderTest extends AbstractDownloadManagerTestCase
         parent::tearDown();
     }
 
+    /**
+     * @return array<string, array{array<string, string>, int, string, int[], int[]}>
+     */
     public static function configuredCollectionsDataProvider(): array
     {
         $fallback = LanguageAspect::OVERLAYS_MIXED;

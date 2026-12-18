@@ -13,7 +13,6 @@ declare(strict_types=1);
 namespace RENOLIT\ReintDownloadmanager\Service;
 
 use Doctrine\DBAL\Exception;
-use Generator;
 use TYPO3\CMS\Core\Context\Context;
 use TYPO3\CMS\Core\Context\Exception\AspectNotFoundException;
 use TYPO3\CMS\Core\Context\LanguageAspect;
@@ -131,9 +130,9 @@ final class CollectionLoader
 
     /**
      * @param int[] $collectionUids
-     * @return Generator<int>
+     * @return \Generator<int>
      */
-    private function iterateFileUids(array $collectionUids): Generator
+    private function iterateFileUids(array $collectionUids): \Generator
     {
         foreach ($collectionUids as $collectionUid) {
             foreach ($this->loadCollection($collectionUid) ?? [] as $fileObject) {

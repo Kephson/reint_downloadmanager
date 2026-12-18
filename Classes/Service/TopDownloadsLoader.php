@@ -15,7 +15,6 @@ namespace RENOLIT\ReintDownloadmanager\Service;
 use Doctrine\DBAL\Exception;
 use RENOLIT\ReintDownloadmanager\Domain\Model\Download;
 use RENOLIT\ReintDownloadmanager\Domain\Repository\DownloadRepository;
-use RuntimeException;
 use TYPO3\CMS\Core\Database\Connection;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\Resource\File;
@@ -59,7 +58,7 @@ final class TopDownloadsLoader
             }
             try {
                 $file = $this->resourceFactory->getFileObject($download->getSysFileUid(), $fileRow);
-            } catch (RuntimeException) {
+            } catch (\RuntimeException) {
                 continue;
             }
             if (!$file->isMissing()) {

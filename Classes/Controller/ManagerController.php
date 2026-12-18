@@ -23,6 +23,7 @@ use TYPO3\CMS\Core\Resource\Collection\AbstractFileCollection;
 use TYPO3\CMS\Core\Resource\Exception\FileDoesNotExistException;
 use TYPO3\CMS\Core\Resource\FileInterface;
 use TYPO3\CMS\Core\Resource\ResourceFactory;
+use TYPO3\CMS\Core\Routing\PageArguments;
 use TYPO3\CMS\Core\Type\ContextualFeedbackSeverity;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Extbase\Configuration\ConfigurationManagerInterface;
@@ -75,7 +76,7 @@ class ManagerController extends ActionController
                 $storagePids = $this->settings['dfolder'];
             } else {
                 $pageArguments = $this->request->getAttribute('routing');
-                $storagePids = $pageArguments->getPageId();
+                $storagePids = $pageArguments instanceof PageArguments ? $pageArguments->getPageId() : 0;
             }
             $configuration['persistence']['storagePid'] = $storagePids;
             $this->configurationManager->setConfiguration($configuration);
@@ -288,6 +289,9 @@ class ManagerController extends ActionController
         return $searchStrings;
     }
 
+    /**
+     * @param non-empty-string $property
+     */
     private function getFileProperty(FileInterface $file, string $property): string
     {
         return $file->hasProperty($property) ? (string)$file->getProperty($property) : '';

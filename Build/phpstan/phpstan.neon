@@ -1,0 +1,16 @@
+includes:
+  - ../../.Build/vendor/saschaegerer/phpstan-typo3/extension.neon
+  - ../../.Build/vendor/phpstan/phpstan-phpunit/extension.neon
+  - ../../.Build/vendor/phpstan/phpstan-phpunit/rules.neon
+
+parameters:
+  level: 8
+  tmpDir: ../../.Build/.phpstan.cache
+  paths:
+    - ../../Classes
+    - ../../Configuration
+    - ../../Tests
+    - ../../ext_localconf.php
+  scanFiles:
+    # optional extension, not installed for development
+    - stubs/fal_securedownload.php

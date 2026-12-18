@@ -44,7 +44,8 @@ class SimpleDisplayViewHelper extends AbstractViewHelper implements ViewHelperNo
         $prop = $this->arguments['prop'];
         if (is_object($obj)) {
             return $obj->$prop;
-        } elseif (is_array($obj)) {
+        }
+        if (is_array($obj)) {
             if (array_key_exists($prop, $obj)) {
                 return $obj[$prop];
             }
