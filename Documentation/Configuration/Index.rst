@@ -154,6 +154,19 @@ The names are the same for both. All of them start with
    library. All files are hidden until the script finds them, so only disable it
    if you include your own script.
 
+.. confval:: settings.filelink
+   :name: constant-filelink
+   :type: string
+   :default: download
+
+   Link of the files:
+
+   - ``download``: starts the download
+   - ``detail``: shows a page with details and a download button, see
+     :ref:`user-detail-view`
+
+   It can also be selected in each content element.
+
 .. confval:: settings.fileinfo
    :name: constant-fileinfo
    :type: string
@@ -231,6 +244,8 @@ Number of items                 Top downloads  Number of files (default: 10)
 Period                          Top downloads  Only downloads of the last days
 Title for top downloads         Top downloads  Heading above the files
 Placeholder of the search       File search    Text in the empty search field
+Link of the files               All            Overwrites
+                                               ``settings.filelink``
 Additional information per file All            Overwrites
                                                ``settings.fileinfo``
 =============================== ============== ==============================

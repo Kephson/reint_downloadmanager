@@ -42,6 +42,8 @@ final readonly class ViewCache
     private const TABLES = [
         'sys_file_collection',
         'sys_file_metadata',
+        /* titles of files in static collections, images of the detail view */
+        'sys_file_reference',
         'sys_category',
         'tx_reintdownloadmanager_domain_model_download',
     ];

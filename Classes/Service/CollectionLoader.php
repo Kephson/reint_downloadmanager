@@ -27,6 +27,7 @@ use TYPO3\CMS\Core\Resource\Exception\FileDoesNotExistException;
 use TYPO3\CMS\Core\Resource\Exception\ResourceDoesNotExistException;
 use TYPO3\CMS\Core\Resource\File;
 use TYPO3\CMS\Core\Resource\FileCollectionRepository;
+use TYPO3\CMS\Core\Resource\FileInterface;
 use TYPO3\CMS\Core\Resource\FileReference;
 use TYPO3\CMS\Core\Schema\LanguageMarker;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
@@ -112,16 +113,26 @@ final readonly class CollectionLoader
      */
     public function isFileInCollections(array $collectionUids, int $fileUid): bool
     {
+        return $this->findFile($collectionUids, $fileUid) !== null;
+    }
+
+    /**
+     * @param int[] $collectionUids
+     * @param int $fileUid uid of the sys_file record
+     * @return FileInterface|null the file reference of static collections, it may have its own title
+     */
+    public function findFile(array $collectionUids, int $fileUid): ?FileInterface
+    {
         if ($fileUid <= 0) {
-            return false;
+            return null;
         }
-        foreach ($this->iterateFileUids($collectionUids) as $collectionFileUid) {
+        foreach ($this->iterateFiles($collectionUids) as $collectionFileUid => $file) {
             if ($collectionFileUid === $fileUid) {
-                return true;
+                return $file;
             }
         }
 
-        return false;
+        return null;
     }
 
     /**
@@ -132,21 +143,26 @@ final readonly class CollectionLoader
      */
     public function getFileUids(array $collectionUids): array
     {
-        return array_values(array_unique(iterator_to_array($this->iterateFileUids($collectionUids), false)));
+        $fileUids = [];
+        foreach ($this->iterateFiles($collectionUids) as $fileUid => $file) {
+            $fileUids[$fileUid] = $fileUid;
+        }
+
+        return array_values($fileUids);
     }
 
     /**
      * @param int[] $collectionUids
-     * @return \Generator<int>
+     * @return \Generator<int, FileInterface> files by sys_file uid, the same file may be in several collections
      */
-    private function iterateFileUids(array $collectionUids): \Generator
+    private function iterateFiles(array $collectionUids): \Generator
     {
         foreach ($collectionUids as $collectionUid) {
             foreach ($this->loadCollection($collectionUid) ?? [] as $fileObject) {
                 if ($fileObject instanceof FileReference) {
-                    yield (int)$fileObject->getOriginalFile()->getUid();
+                    yield (int)$fileObject->getOriginalFile()->getUid() => $fileObject;
                 } elseif ($fileObject instanceof File) {
-                    yield (int)$fileObject->getUid();
+                    yield (int)$fileObject->getUid() => $fileObject;
                 }
             }
         }

@@ -1,0 +1,51 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers"
+      data-namespace-typo3-fluid="true">
+<f:layout name="Default" />
+
+<f:comment>
+    Details of a single file with a download link, shown instead of the files of the content element
+</f:comment>
+
+<f:section name="main">
+
+    <f:variable name="title" value="{file.properties.title -> f:or(alternative: file.name)}" />
+    <f:variable name="decimalSeparator"><f:translate key="fileinfo.decimalSeparator" /></f:variable>
+    <f:variable name="dateFormat"><f:translate key="fileinfo.dateFormat" /></f:variable>
+
+    <div class="dm-detail">
+        <h2>{title}</h2>
+        <div class="row">
+            <f:if condition="{image}">
+                <div class="col-md-4 mb-3">
+                    <f:image image="{image}" maxWidth="800" alt="{f:if(condition: image.properties.alternative, then: image.properties.alternative)}" class="dm-detail-image img-fluid" />
+                </div>
+            </f:if>
+            <div class="{f:if(condition: image, then: 'col-md-8', else: 'col-12')}">
+                <f:if condition="{file.properties.tx_reintdownloadmanager_description}">
+                    <f:then>
+                        <div class="dm-detail-description"><f:format.html>{file.properties.tx_reintdownloadmanager_description}</f:format.html></div>
+                    </f:then>
+                    <f:else if="{file.properties.description}">
+                        <p class="dm-detail-description">{file.properties.description -> f:format.nl2br()}</p>
+                    </f:else>
+                </f:if>
+                <dl class="row">
+                    <dt class="col-sm-4"><f:translate key="detail.filename" /></dt>
+                    <dd class="col-sm-8 text-break">{file.name}</dd>
+                    <dt class="col-sm-4"><f:translate key="fileinfo.size" /></dt>
+                    <dd class="col-sm-8">{file.size -> f:format.bytes(decimals: '{f:if(condition: \'{file.size} < 1024\', then: 0, else: 1)}', decimalSeparator: decimalSeparator)}</dd>
+                    <f:if condition="{file.modificationTime}">
+                        <dt class="col-sm-4"><f:translate key="fileinfo.date" /></dt>
+                        <dd class="col-sm-8"><time datetime="{f:format.date(date: '@{file.modificationTime}', format: 'Y-m-d')}">{f:format.date(date: '@{file.modificationTime}', format: dateFormat)}</time></dd>
+                    </f:if>
+                </dl>
+                <p>
+                    <f:link.action action="download" arguments="{downloaduid: '{file.originalFile.uid -> f:or(alternative: file.uid)}'}" target="{f:if(condition: config.opensfile, then: '_blank')}" class="btn btn-primary"><f:translate key="detail.download" /></f:link.action>
+                    <f:link.page class="btn btn-link"><f:translate key="detail.back" /></f:link.page>
+                </p>
+            </div>
+        </div>
+    </div>
+
+</f:section>
+</html>

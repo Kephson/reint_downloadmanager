@@ -20,12 +20,18 @@ use RENOLIT\ReintDownloadmanager\Service\BotDetector;
 use RENOLIT\ReintDownloadmanager\Service\CollectionLoader;
 use RENOLIT\ReintDownloadmanager\Service\DownloadCounter;
 use RENOLIT\ReintDownloadmanager\Service\FileDeliveryService;
+use RENOLIT\ReintDownloadmanager\Service\PreviewImageFinder;
 use RENOLIT\ReintDownloadmanager\Service\TopDownloadsLoader;
 use RENOLIT\ReintDownloadmanager\Service\ViewCache;
+use TYPO3\CMS\Core\Context\Exception\AspectNotFoundException;
+use TYPO3\CMS\Core\Error\Http\PageNotFoundException;
 use TYPO3\CMS\Core\Http\PropagateResponseException;
+use TYPO3\CMS\Core\PageTitle\RecordTitleProvider;
 use TYPO3\CMS\Core\Resource\Collection\AbstractFileCollection;
 use TYPO3\CMS\Core\Resource\Exception\FileDoesNotExistException;
+use TYPO3\CMS\Core\Resource\File;
 use TYPO3\CMS\Core\Resource\FileInterface;
+use TYPO3\CMS\Core\Resource\FileReference;
 use TYPO3\CMS\Core\Resource\ResourceFactory;
 use TYPO3\CMS\Core\Routing\PageArguments;
 use TYPO3\CMS\Core\Site\Entity\SiteLanguage;
@@ -37,6 +43,7 @@ use TYPO3\CMS\Extbase\Http\ForwardResponse;
 use TYPO3\CMS\Extbase\Mvc\Controller\ActionController;
 use TYPO3\CMS\Extbase\Persistence\Exception\IllegalObjectTypeException;
 use TYPO3\CMS\Extbase\Utility\LocalizationUtility;
+use TYPO3\CMS\Frontend\Controller\ErrorController;
 
 /**
  * Actions of the download manager content elements, the work is done by the services:
@@ -58,6 +65,7 @@ class ManagerController extends ActionController
         'includedefaultjs' => 1,
         'fileinfo' => [],
         'opensfile' => false,
+        'detail' => false,
     ];
 
     public function __construct(
@@ -68,6 +76,9 @@ class ManagerController extends ActionController
         private readonly FileDeliveryService $fileDeliveryService,
         private readonly ViewCache $viewCache,
         private readonly BotDetector $botDetector,
+        private readonly PreviewImageFinder $previewImageFinder,
+        private readonly RecordTitleProvider $recordTitleProvider,
+        private readonly ErrorController $errorController,
     ) {}
 
     /**
@@ -107,6 +118,9 @@ class ManagerController extends ActionController
 
         /* the browser may display the file instead of downloading it, the links open a new tab then */
         $this->defaultTsConfig['opensfile'] = (int)($this->settings['redirecttofile'] ?? 0) === 1;
+
+        /* link the files to the detail view instead of downloading them directly */
+        $this->defaultTsConfig['detail'] = ($this->settings['filelink'] ?? '') === 'detail';
 
         /* other settings */
         if (isset($this->settings['topdtitle'])) {
@@ -203,6 +217,46 @@ class ManagerController extends ActionController
     }
 
     /**
+     * shows the details of a file with a download link, instead of the files of the content element
+     *
+     * @return ResponseInterface
+     * @throws Exception
+     * @throws PropagateResponseException
+     * @throws AspectNotFoundException
+     * @throws PageNotFoundException
+     */
+    public function detailAction(): ResponseInterface
+    {
+        /* the link belongs to another content element of the same type on this page */
+        if ($this->getIntegerArgument('element') !== $this->getContentUid()) {
+            return (new ForwardResponse($this->getReturnAction()))->withArguments([]);
+        }
+
+        $file = $this->defaultTsConfig['detail']
+            ? $this->collectionLoader->findFile(
+                $this->collectionLoader->getConfiguredCollectionUids($this->settings),
+                $this->getIntegerArgument('fileuid')
+            )
+            : null;
+        $originalFile = $file instanceof FileReference ? $file->getOriginalFile() : $file;
+        if ($file === null || !$originalFile instanceof File || !$this->fileDeliveryService->isAvailable($originalFile)) {
+            throw new PropagateResponseException(
+                $this->errorController->pageNotFoundAction($this->request, 'The file is not available.'),
+                404
+            );
+        }
+
+        $this->viewCache->tagPage($this->request);
+        $this->recordTitleProvider->setTitle($this->getFileProperty($file, 'title') ?: $file->getName());
+        $this->assignToView([
+            'file' => $file,
+            'image' => $this->previewImageFinder->find($originalFile),
+        ]);
+
+        return $this->htmlResponse();
+    }
+
+    /**
      * counts the download and delivers the file or redirects to it
      *
      * @throws Exception
@@ -289,8 +343,20 @@ class ManagerController extends ActionController
             'extAdditionalParams' => $this->getUrlExtParam(),
             'contentobj' => $contentObject,
             /* {contentobj.data.uid} is not possible in Fluid, it would call ContentObjectRenderer::getData() */
-            'contentUid' => (int)($contentObject?->data['uid'] ?? 0),
+            'contentUid' => $this->getContentUid(),
         ]);
+    }
+
+    private function getContentUid(): int
+    {
+        return (int)($this->request->getAttribute('currentContentObject')?->data['uid'] ?? 0);
+    }
+
+    private function getIntegerArgument(string $name): int
+    {
+        $value = $this->request->hasArgument($name) ? $this->request->getArgument($name) : 0;
+
+        return is_scalar($value) ? (int)$value : 0;
     }
 
     /**

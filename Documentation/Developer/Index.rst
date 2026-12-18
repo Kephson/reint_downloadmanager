@@ -29,6 +29,7 @@ List               Accordion, grid                          Collapse
 Top downloads      List group, badge, grid                  --
 File search        List group, form control, grid,          --
                    ``d-none``, ``visually-hidden``
+Details            Grid, button, ``img-fluid``              --
 All views          Alert (download errors),                 --
                    ``small``, ``text-body-secondary``
 ================== ======================================== ================
@@ -57,7 +58,8 @@ Files which do not exist there are still loaded from the extension.
 - ``Templates/Manager/List.html``: list of downloads
 - ``Templates/Manager/Topdownloads.html``: top downloads
 - ``Templates/Manager/Filesearch.html``: file search
-- ``Partials/FileLink.html``: download link of a file, used by all views
+- ``Templates/Manager/Detail.html``: details of a file
+- ``Partials/FileLink.html``: link of a file, used by all views
 - ``Partials/FileInfo.html``: additional information of a file
 - ``Partials/FlashMessages.html``: error messages of downloads
 
@@ -107,6 +109,10 @@ Variable                     View           Content
                                             the same keys as
                                             ``fileCollections``
 ``files``                    Top downloads  Files by rank, starting with 1
+``file``                     Details        File or file reference of the collection
+``image``                    Details        Image of the file, may be empty
+``config.detail``            All            True if the files are linked to the
+                                            details
 ``config.fileinfo``          All            Selected information, e.g.
                                             ``{config.fileinfo.size}``
 ``config.opensfile``         All            True if the links open in a new tab
@@ -127,7 +133,22 @@ files, file references of static collections and files of folders:
 
 .. code-block:: html
 
-   <f:render partial="FileLink" arguments="{file: record, fileinfo: config.fileinfo, newTab: config.opensfile}" />
+   <f:render partial="FileLink" arguments="{file: record, fileinfo: config.fileinfo, newTab: config.opensfile, detail: config.detail, contentUid: contentUid}" />
+
+
+.. _developer-detail-view:
+
+Details of a file
+^^^^^^^^^^^^^^^^^
+
+The arguments ``detail`` and ``contentUid`` of the partial ``FileLink.html`` are new
+in version 6.2. Add them to your own templates, and compare your own version of
+the partial. Without them, the links always start the download.
+
+The details are shown by the action ``detail`` of each content element. The
+argument ``element`` is the uid of the content element, so other elements on the
+same page still show their files. Only files of the selected file collections have
+details, the page is not found (404) for all other files.
 
 
 .. _developer-updates:
@@ -167,6 +188,7 @@ views are cached, the action ``download`` is not. The work is done by services i
 - ``DownloadCounter``: counts each file once per session of a visitor
 - ``DailyDownloads``: stores and reads the downloads per day
 - ``DownloadStatistics``: download numbers for the dashboard widgets
+- ``PreviewImageFinder``: finds the image for the details of a file
 - ``BotDetector``: recognizes bots by their user agent
 - ``TopDownloadsLoader``: loads the files with the most downloads
 - ``DownloadCleanupService``: removes counters of deleted files

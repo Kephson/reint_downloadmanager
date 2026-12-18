@@ -44,6 +44,18 @@
 				<source>By date, oldest first</source>
 				<target state="translated">Nach Datum, älteste zuerst</target>
 			</trans-unit>
+			<trans-unit id="sys_file_metadata.tab">
+				<source>Download manager</source>
+				<target state="translated">Download-Manager</target>
+			</trans-unit>
+			<trans-unit id="sys_file_metadata.tx_reintdownloadmanager_image">
+				<source>Image (used in the detail view)</source>
+				<target state="translated">Bild (für die Detailansicht)</target>
+			</trans-unit>
+			<trans-unit id="sys_file_metadata.tx_reintdownloadmanager_description">
+				<source>Detailed description (used in the detail view)</source>
+				<target state="translated">Ausführliche Beschreibung (für die Detailansicht)</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

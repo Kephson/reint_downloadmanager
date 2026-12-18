@@ -69,6 +69,8 @@ Edit the files in the module "Media" to improve the output:
 *  **Description:** shown if it is selected in the content element
 *  **Keywords:** additional words for the file search, not visible for visitors.
    This field needs the extension "filemetadata"
+*  **Tab "Download manager":** image and detailed description for the
+   :ref:`page with details <user-detail-view>`
 
 .. figure:: ../Images/User/file_metadata.png
    :width: 700px
@@ -92,6 +94,33 @@ new content elements.
    Wizard for new content elements
 
 All settings are in the tab "Plugin".
+
+
+.. _user-detail-view:
+
+Page with details
+^^^^^^^^^^^^^^^^^
+
+A click on a file starts the download by default. Select "Show a page with
+details" in the field "Link of the files" to show more information before the
+download. The details replace the files of the content element, the rest of the
+page does not change.
+
+.. figure:: ../Images/User/detail_view.png
+   :width: 700px
+   :alt: Details of a file with image, description, file name, size, date and a download button
+
+   Details of a file
+
+Edit the file in the module "Media" to add the content:
+
+*  **Title:** also used as title of the page in the browser
+*  **Image:** in the tab "Download manager". Without it, the file itself is shown
+   if it is an image in a public storage
+*  **Detailed description:** in the tab "Download manager", with formatting.
+   Without it, the normal description is shown
+
+File name, size and modification date are always shown.
 
 
 List of downloads

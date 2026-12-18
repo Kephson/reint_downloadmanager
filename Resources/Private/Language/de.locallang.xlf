@@ -136,6 +136,38 @@
 				<source>Y-m-d</source>
 				<target state="translated">d.m.Y</target>
 			</trans-unit>
+			<trans-unit id="filelink">
+				<source>Link of the files</source>
+				<target state="translated">Link der Dateien</target>
+			</trans-unit>
+			<trans-unit id="filelink.hint">
+				<source>The page with details shows title, image, description and a download button.</source>
+				<target state="translated">Die Detailansicht zeigt Titel, Bild, Beschreibung und einen Download-Button.</target>
+			</trans-unit>
+			<trans-unit id="filelink.default">
+				<source>Default of the website</source>
+				<target state="translated">Standard der Website</target>
+			</trans-unit>
+			<trans-unit id="filelink.download">
+				<source>Download the file</source>
+				<target state="translated">Datei herunterladen</target>
+			</trans-unit>
+			<trans-unit id="filelink.detail">
+				<source>Show a page with details</source>
+				<target state="translated">Detailansicht anzeigen</target>
+			</trans-unit>
+			<trans-unit id="detail.filename">
+				<source>File name</source>
+				<target state="translated">Dateiname</target>
+			</trans-unit>
+			<trans-unit id="detail.download">
+				<source>Download</source>
+				<target state="translated">Herunterladen</target>
+			</trans-unit>
+			<trans-unit id="detail.back">
+				<source>Back to the overview</source>
+				<target state="translated">Zurück zur Übersicht</target>
+			</trans-unit>
 			<trans-unit id="searchlabel">
 				<source>Search files</source>
 				<target state="translated">Dateien suchen</target>

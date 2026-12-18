@@ -10,6 +10,9 @@ ChangeLog
   The database schema has to be updated, see
   :ref:`changes in version 6.2 <admin-updates-62>`.
 
+  - optional page with details of a file before the download: image, description
+    with formatting, file name, size and date, see :ref:`user-detail-view`
+    (`issue 17 <https://github.com/Kephson/reint_downloadmanager/issues/17>`_)
   - the top downloads can be limited to a period, e.g. the last 30 days. Downloads
     are counted per day for this
   - added dashboard widgets with the downloads per day and the top downloads, see
@@ -24,6 +27,7 @@ ChangeLog
     :ref:`developer-events`
   - file collections with a category have their own icon, and the content elements
     explain the types of file collections, see :ref:`user-collections`
+  - changed titles of files in a file collection are visible immediately
   - a removed file which is still assigned to a category does not cause an error
     anymore
 

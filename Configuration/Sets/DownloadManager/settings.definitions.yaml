@@ -10,6 +10,13 @@ settings:
     default: ''
     type: string
     category: downloadManager
+  plugin.tx_reintdownloadmanager.settings.filelink:
+    default: download
+    type: string
+    category: downloadManager
+    enum:
+      download: 'LLL:EXT:reint_downloadmanager/Resources/Private/Language/locallang.xlf:filelink.download'
+      detail: 'LLL:EXT:reint_downloadmanager/Resources/Private/Language/locallang.xlf:filelink.detail'
   plugin.tx_reintdownloadmanager.settings.redirecttofile:
     default: false
     type: bool

@@ -34,6 +34,15 @@
 			<trans-unit id="sys_file_collection.files_sorting.date_asc">
 				<source>By date, oldest first</source>
 			</trans-unit>
+			<trans-unit id="sys_file_metadata.tab">
+				<source>Download manager</source>
+			</trans-unit>
+			<trans-unit id="sys_file_metadata.tx_reintdownloadmanager_image">
+				<source>Image (used in the detail view)</source>
+			</trans-unit>
+			<trans-unit id="sys_file_metadata.tx_reintdownloadmanager_description">
+				<source>Detailed description (used in the detail view)</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

@@ -19,6 +19,12 @@
 			<trans-unit id="settings.description.plugin.tx_reintdownloadmanager.settings.fileinfo">
 				<source>Comma separated list of icon, size, date and description. Used if nothing is selected in the content element.</source>
 			</trans-unit>
+			<trans-unit id="settings.plugin.tx_reintdownloadmanager.settings.filelink">
+				<source>Link of the files</source>
+			</trans-unit>
+			<trans-unit id="settings.description.plugin.tx_reintdownloadmanager.settings.filelink">
+				<source>Can be changed in each content element.</source>
+			</trans-unit>
 			<trans-unit id="settings.plugin.tx_reintdownloadmanager.settings.redirecttofile">
 				<source>Redirect to the file</source>
 			</trans-unit>

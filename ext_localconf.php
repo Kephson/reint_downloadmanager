@@ -12,7 +12,7 @@ if (!defined('TYPO3')) {
         $extKey,
         'DmList',
         [
-            ManagerController::class => 'list, download',
+            ManagerController::class => 'list, detail, download',
         ],
         [
             ManagerController::class => 'download',
@@ -22,7 +22,7 @@ if (!defined('TYPO3')) {
         $extKey,
         'DmTopdownloads',
         [
-            ManagerController::class => 'topdownloads, download',
+            ManagerController::class => 'topdownloads, detail, download',
         ],
         [
             ManagerController::class => 'download',
@@ -32,7 +32,7 @@ if (!defined('TYPO3')) {
         $extKey,
         'DmFilesearch',
         [
-            ManagerController::class => 'filesearch, download',
+            ManagerController::class => 'filesearch, detail, download',
         ],
         [
             ManagerController::class => 'download',

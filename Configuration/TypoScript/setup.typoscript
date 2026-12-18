@@ -32,14 +32,16 @@ plugin.tx_reintdownloadmanager {
     includedefaultjs = {$plugin.tx_reintdownloadmanager.settings.includedefaultjs}
     # show additional information per file: icon, size, date, description (comma separated)
     fileinfo = {$plugin.tx_reintdownloadmanager.settings.fileinfo}
+    # link of the files: "download" or "detail" for a page with details
+    filelink = {$plugin.tx_reintdownloadmanager.settings.filelink}
     # maximum cache lifetime of pages with top downloads in seconds
     topdcachelifetime = {$plugin.tx_reintdownloadmanager.settings.topdcachelifetime}
     # count downloads of bots, e.g. search engines
     countbots = {$plugin.tx_reintdownloadmanager.settings.countbots}
   }
 
-  # an empty selection in the content element uses the value of "settings.fileinfo"
-  ignoreFlexFormSettingsIfEmpty = fileinfo
+  # an empty selection in the content element uses the values of the settings above
+  ignoreFlexFormSettingsIfEmpty = fileinfo, filelink
 }
 
 plugin.tx_reintdownloadmanager_dmlist < plugin.tx_reintdownloadmanager

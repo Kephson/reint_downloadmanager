@@ -40,7 +40,8 @@ Backend user groups need these permissions:
 *  **Page content types:** "List of downloads", "Top downloads view" and
    "Downloads file search", if the content types are restricted
 *  **Excluded fields:** "Description (used in frontend of website)" and "Order of
-   the files" of the file collection
+   the files" of the file collection, "Image" and "Detailed description" of the
+   file metadata for the :ref:`page with details <user-detail-view>`
 *  Access to the folder with the file collections and a file mount for the files
 
 
@@ -85,9 +86,13 @@ Changes in version 6.2
 ^^^^^^^^^^^^^^^^^^^^^^
 
 *  **Update the database schema** directly after the update, see step 4 above.
-   Without the new field and the new table, the lists are not shown and downloads
+   Without the new fields and the new table, the lists are not shown and downloads
    are not possible.
 *  File collections have a new field "Order of the files".
+*  Files have a new tab "Download manager" with an image and a detailed
+   description for the optional :ref:`page with details <user-detail-view>`.
+*  Own versions of the templates and of the partial ``FileLink.html`` still work,
+   but always start the download. See :ref:`developer-detail-view`.
 *  Downloads of bots are not counted anymore. This can be changed with
    :confval:`settings.countbots <constant-countbots>`.
 *  Downloads are also counted per day, for the top downloads of a period. Existing

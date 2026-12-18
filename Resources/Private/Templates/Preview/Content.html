@@ -25,6 +25,13 @@
     </dl>
 </f:if>
 
+<f:if condition="{settings.filelink}">
+    <p class="mb-2">
+        <strong><f:translate key="LLL:EXT:reint_downloadmanager/Resources/Private/Language/locallang.xlf:filelink" />:</strong>
+        <f:translate key="LLL:EXT:reint_downloadmanager/Resources/Private/Language/locallang.xlf:filelink.{settings.filelink}" default="{settings.filelink}" />
+    </p>
+</f:if>
+
 <f:if condition="{fileinfo}">
     <p class="mb-2">
         <strong><f:translate key="LLL:EXT:reint_downloadmanager/Resources/Private/Language/locallang.xlf:fileinfo" />:</strong>
