@@ -1,5 +1,4 @@
 <html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers"
-	  xmlns:r="http://typo3.org/ns/RENOLIT/ReintDownloadmanager/ViewHelpers"
 	  data-namespace-typo3-fluid="true">
 <f:layout name="Default" />
 
@@ -28,7 +27,7 @@ Bootstrap accordion see https://getbootstrap.com/docs/5.0/components/accordion/
                                     <ul class="collection-{collection.uid}-content">
                                         <f:for each="{collection.items}" as="record">
                                             <li class="link-item">
-                                                <f:link.action action="download" arguments="{downloaduid: '{record.originalFile.uid -> f:or(alternative: record.uid)}'}" target="_blank"><f:if condition="{record.properties.title}"><f:then>{record.properties.title}</f:then><f:else>{record.properties.name}</f:else></f:if> [{record.properties.extension -> r:format.strtolower()}]</f:link.action>
+                                                <f:link.action action="download" arguments="{downloaduid: '{record.originalFile.uid -> f:or(alternative: record.uid)}'}" target="_blank"><f:if condition="{record.properties.title}"><f:then>{record.properties.title}</f:then><f:else>{record.properties.name}</f:else></f:if> [{record.properties.extension -> f:format.case(mode: 'lower')}]</f:link.action>
                                             </li>
                                         </f:for>
                                     </ul>

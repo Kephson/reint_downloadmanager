@@ -12,7 +12,10 @@ declare(strict_types=1);
 
 namespace RENOLIT\ReintDownloadmanager\ViewHelpers\Format;
 
+use TYPO3Fluid\Fluid\Core\Parser\ParsingState;
+use TYPO3Fluid\Fluid\Core\Parser\SyntaxTree\ViewHelperNode;
 use TYPO3Fluid\Fluid\Core\ViewHelper\AbstractViewHelper;
+use TYPO3Fluid\Fluid\Core\ViewHelper\ViewHelperNodeInitializedEventInterface;
 
 /**
  * Formats string with all alphabetic characters converted to lowercase.
@@ -27,8 +30,10 @@ use TYPO3Fluid\Fluid\Core\ViewHelper\AbstractViewHelper;
  * </output>
  * @license http://www.gnu.org/licenses/lgpl.html GNU Lesser General Public License, version 3 or later
  * @api
+ *
+ * @deprecated since 6.1, will be removed in 7.0. Use <f:format.case mode="lower"> instead.
  */
-class StrtolowerViewHelper extends AbstractViewHelper
+class StrtolowerViewHelper extends AbstractViewHelper implements ViewHelperNodeInitializedEventInterface
 {
 
     /**
@@ -41,5 +46,16 @@ class StrtolowerViewHelper extends AbstractViewHelper
     public function render(): string
     {
         return strtolower((string)$this->renderChildren());
+    }
+
+    /**
+     * called once when the template is parsed, not on every rendering
+     */
+    public static function nodeInitializedEvent(ViewHelperNode $node, array $arguments, ParsingState $parsingState): void
+    {
+        trigger_error(
+            '<r:format.strtolower> of EXT:reint_downloadmanager is deprecated since 6.1 and will be removed in 7.0. Use <f:format.case mode="lower"> instead.',
+            E_USER_DEPRECATED
+        );
     }
 }

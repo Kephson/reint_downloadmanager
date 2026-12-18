@@ -12,7 +12,10 @@ declare(strict_types=1);
 
 namespace RENOLIT\ReintDownloadmanager\ViewHelpers;
 
+use TYPO3Fluid\Fluid\Core\Parser\ParsingState;
+use TYPO3Fluid\Fluid\Core\Parser\SyntaxTree\ViewHelperNode;
 use TYPO3Fluid\Fluid\Core\ViewHelper\AbstractViewHelper;
+use TYPO3Fluid\Fluid\Core\ViewHelper\ViewHelperNodeInitializedEventInterface;
 
 /**
  * ViewHelper to output an object property or and array element with key
@@ -27,8 +30,10 @@ use TYPO3Fluid\Fluid\Core\ViewHelper\AbstractViewHelper;
  *
  * @package TYPO3
  * @subpackage reint_downloadmanager
+ *
+ * @deprecated since 6.1, will be removed in 7.0. Use the argument "arguments" of <f:link.action> or a Fluid array instead.
  */
-class PluginArgArrayViewHelper extends AbstractViewHelper
+class PluginArgArrayViewHelper extends AbstractViewHelper implements ViewHelperNodeInitializedEventInterface
 {
 
     /**
@@ -55,5 +60,16 @@ class PluginArgArrayViewHelper extends AbstractViewHelper
         return [
             $pluginParam => $valueArray,
         ];
+    }
+
+    /**
+     * called once when the template is parsed, not on every rendering
+     */
+    public static function nodeInitializedEvent(ViewHelperNode $node, array $arguments, ParsingState $parsingState): void
+    {
+        trigger_error(
+            '<r:pluginArgArray> of EXT:reint_downloadmanager is deprecated since 6.1 and will be removed in 7.0. Use the argument "arguments" of <f:link.action> or a Fluid array instead.',
+            E_USER_DEPRECATED
+        );
     }
 }
