@@ -16,11 +16,11 @@ Showing a input field to search for files, search is done with Vanilla JavaScrip
             <f:if condition="{fileCollections}">
                 <f:then>
                     <form autocomplete="off" class="ui-filterable">
-                        <input data-type="search" class="form-control dmSearchFileField" data-searchid="filterList-{contentobj.data.uid}" id="searchFileField-{contentobj.data.uid}" placeholder="{f:if(condition:'{config.searchplaceholder}',then:'{config.searchplaceholder}',else:'{f:translate(key:\'searchplaceholder\')}')}" />
+                        <input data-type="search" class="form-control dmSearchFileField" data-searchid="filterList-{contentUid}" id="searchFileField-{contentUid}" placeholder="{f:if(condition:'{config.searchplaceholder}',then:'{config.searchplaceholder}',else:'{f:translate(key:\'searchplaceholder\')}')}" />
                     </form>
-                    <div id="filterList-{contentobj.data.uid}" class="list-group">
+                    <div id="filterList-{contentUid}" class="list-group">
                         <f:for each="{fileCollections}" as="collection" key="i">
-                            <ul id="filterGroup-{contentobj.data.uid}-{i}" class="list-group mt-2 mb-2">
+                            <ul id="filterGroup-{contentUid}-{i}" class="list-group mt-2 mb-2">
                                 <li data-filtertext="{collection.title} {r:SimpleDisplay(obj:'{collectionSearchStrings}',prop:'{i}')}" class="list-item list-group-item d-none">{collection.title}</li>
                                 <f:for each="{collection.items}" as="record">
                                     <li data-filtertext="{collection.title} {f:if(condition:'{record.properties.title}',then:'{record.properties.title}',else:'{record.properties.name}')}{f:if(condition:'{record.properties.keywords}',then:' {record.properties.keywords}')}" class="list-item list-group-item d-none">

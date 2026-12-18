@@ -14,15 +14,15 @@ Bootstrap accordion see https://getbootstrap.com/docs/5.0/components/accordion/
         <div class="col-12">
             <f:if condition="{fileCollections}">
                 <f:then>
-                    <div class="accordion" id="accordion-{contentobj.data.uid}">
+                    <div class="accordion" id="accordion-{contentUid}">
                     <f:for each="{fileCollections}" as="collection" iteration="i">
                         <div class="accordion-item">
-                            <h2 class="accordion-header" id="heading-{contentobj.data.uid}-{collection.uid}">
-                                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-{contentobj.data.uid}-{collection.uid}" aria-expanded="{f:if(condition:'{i.isFirst}',then:'true',else:'false')}" aria-controls="collapse-{contentobj.data.uid}-{collection.uid}">
+                            <h2 class="accordion-header" id="heading-{contentUid}-{collection.uid}">
+                                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-{contentUid}-{collection.uid}" aria-expanded="{f:if(condition:'{i.isFirst}',then:'true',else:'false')}" aria-controls="collapse-{contentUid}-{collection.uid}">
                                     {collection.title}
                                 </button>
                             </h2>
-                            <div id="collapse-{contentobj.data.uid}-{collection.uid}" class="accordion-collapse collapse{f:if(condition:'{i.isFirst}',then:' show')}" aria-labelledby="heading-{contentobj.data.uid}-{collection.uid}" data-bs-parent="#accordion-{contentobj.data.uid}">
+                            <div id="collapse-{contentUid}-{collection.uid}" class="accordion-collapse collapse{f:if(condition:'{i.isFirst}',then:' show')}" aria-labelledby="heading-{contentUid}-{collection.uid}" data-bs-parent="#accordion-{contentUid}">
                                 <div class="accordion-body">
                                     <f:if condition="{collection.description}"><f:format.html>{collection.description}</f:format.html></f:if>
                                     <ul class="collection-{collection.uid}-content">
