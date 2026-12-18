@@ -17,7 +17,7 @@ This Template is responsible for displaying a top list of downloads
                     <ul class="list-group">
                         <f:for each="{files}" as="record" key="num">
                             <li class="list-group-item">
-                                <span class="badge bg-secondary">{num}</span>&nbsp;&nbsp;<f:link.action action="download" arguments="{downloaduid: record.properties.file}" target="_blank"><f:if condition="{record.properties.title}"><f:then>{record.properties.title}</f:then><f:else>{record.properties.name}</f:else></f:if> [{record.properties.extension -> r:format.strtolower()}]</f:link.action>
+                                <span class="badge bg-secondary">{num}</span>&nbsp;&nbsp;<f:link.action action="download" arguments="{downloaduid: '{record.originalFile.uid -> f:or(alternative: record.uid)}'}" target="_blank"><f:if condition="{record.properties.title}"><f:then>{record.properties.title}</f:then><f:else>{record.properties.name}</f:else></f:if> [{record.properties.extension -> r:format.strtolower()}]</f:link.action>
                             </li>
                         </f:for>
                     </ul>
